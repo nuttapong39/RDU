@@ -566,4 +566,14 @@ main table tbody tr:hover { background-color: rgba(139, 92, 246, .06); }
 @media (max-width: 1100px) { .ov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ov-strip > div { border-right: 0 !important; border-bottom: 1px solid #ece8f7 !important; } }
 @media (max-width: 900px) { .ov-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ov-filters .lbl { grid-column: 1 / -1; } }
 @media (max-width: 800px) { .ov-row-3, .ov-row-2 { grid-template-columns: minmax(0, 1fr); } }
+/* Phone: each KPI row becomes a small card so the result and status are visible without sideways scrolling. */
+@media (max-width: 700px) {
+  .ov-tbl-head { display: none; }
+  .ov-row { min-width: 0; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; row-gap: 6px; padding: 13px 8px;
+    grid-template-areas: "code . pill" "name name name" "bar bar bar" "pct tgt spark" "cnt cnt cnt"; }
+  .ov-row > :nth-child(1) { grid-area: code; } .ov-row > :nth-child(2) { grid-area: name; } .ov-row > :nth-child(3) { grid-area: bar; }
+  .ov-row > :nth-child(4) { grid-area: pct; font-size: 1.25rem; } .ov-row > :nth-child(5) { grid-area: tgt; }
+  .ov-row > :nth-child(6) { grid-area: cnt; } .ov-row > :nth-child(7) { grid-area: spark; } .ov-row > :nth-child(8) { grid-area: pill; justify-self: end; }
+  .ov-row .num { text-align: left; }
+}
 @media (prefers-reduced-motion: reduce) { .ov-bar > i { animation: none !important; } .ov-chip, .ov-li, .ov-quick a { transition: none !important; transform: none !important; } }
