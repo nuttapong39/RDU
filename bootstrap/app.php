@@ -4,7 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
@@ -28,3 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
+
+// The packaged Windows install keeps its data (.env, SQLite file, storage, logs) outside the program folder so an
+// upgrade never touches it (ADR 0005). The installer's service and tools set RDU_DATA_DIR; nothing else does.
+if (($dataDir = getenv('RDU_DATA_DIR')) !== false && $dataDir !== '') {
+    $app->useEnvironmentPath($dataDir)->useStoragePath($dataDir.DIRECTORY_SEPARATOR.'storage');
+}
+
+return $app;

@@ -31,3 +31,7 @@ Thumbs.db
 *.bak-*
 resources/views/**/*.bak-*
 resources/views/**/*.bak
+
+# Windows package build output (packaging/build-package.ps1)
+/dist
+/packaging/cache

@@ -68,6 +68,12 @@
 
 ## 5. Phase 2 — แพ็กเกจและตัวติดตั้ง Windows
 
+**สถานะ (2026-12-15): เขียนสคริปต์แล้วใน `packaging/` — ทดสอบการสร้างแพ็กเกจ + ตัวคุม worker บนเครื่อง dev ผ่าน; ยังไม่ได้คอมไพล์ตัวติดตั้ง `.exe` (ต้องมี Inno Setup) และยังไม่ได้ทดสอบ Windows Service จริง (ต้องมี VM + สิทธิ์ผู้ดูแล)**
+- `packaging/build-package.ps1` — ดึง PHP/Caddy/WinSW (ตรึงเวอร์ชันและ SHA-256), `composer install --no-dev` ด้วย PHP ตัวที่แพ็ก, สร้างโฟลเดอร์ `dist\stage\RDU` (~150 MB ก่อนบีบอัด), รันทดสอบบูตด้วยโฟลเดอร์ข้อมูลชั่วคราว, แล้วเรียก Inno Setup
+- `packaging/runtime/` — `rdu-supervisor.ps1` (php-cgi หลายตัว + Caddy, เริ่มตัวที่ตายใหม่ภายใน 1 วินาที, สลับ worker ทุก ~500 คำขอแบบเหลื่อมกัน: ทดสอบ 2,400 คำขอผ่านครบ), `rdu-service.xml` (WinSW, เริ่มเองตอนบูต), `post-install.ps1`, `pre-uninstall.ps1`, `php.ini`, `rdu.cmd`
+- `packaging/RDU.iss` — ตัวติดตั้ง: เลือกพอร์ต (ค่าตั้งต้น 80, ถอยไป 8080), รัน `post-install.ps1`, แสดงรหัสติดตั้งที่หน้าสุดท้าย, เปิดเบราว์เซอร์ไป `/setup`; ถอนการติดตั้งไม่ลบโฟลเดอร์ข้อมูล
+- โฟลเดอร์ข้อมูลแยกจากโปรแกรม: `RDU_DATA_DIR` (`bootstrap/app.php`) ชี้ `.env` + `storage` ไปที่ `C:\ProgramData\RDU`; `php artisan rdu:init-env` สร้าง `.env` (APP_KEY ใหม่ ไม่ทับของเดิม), ฐาน SQLite ว่าง และโฟลเดอร์ storage
+
 - โครงโฟลเดอร์: โปรแกรมแยกจากข้อมูล (`...\RDU` กับ `C:\ProgramData\RDU` ที่มี `.env`, SQLite, ไฟล์ตั้งค่า HOSxP, โลโก้, log)
 - สคริปต์สร้างแพ็กเกจ (PowerShell): `composer install --no-dev`, `npm ci && npm run build`, รวม PHP/เว็บเซิร์ฟเวอร์ และ VC++ runtime ที่ PHP ต้องใช้
 - ตัวติดตั้ง (Inno Setup หรือเทียบเท่า): ตรวจพอร์ต, สร้างกฎ firewall, สร้าง `APP_KEY` และเก็บสำรองได้, สร้าง SQLite + migrate + seed ตัวชี้วัด, ติดตั้ง Windows Service,

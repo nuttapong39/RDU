@@ -1,0 +1,20 @@
+<!-- WinSW service definition (ADR 0005). The installer copies this next to RDU-Service.exe and fills the @ values. -->
+<service>
+  <id>RDUDashboard</id>
+  <name>RDU Dashboard</name>
+  <description>RDU Dashboard (Rational Drug Use) web service</description>
+  <executable>%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe</executable>
+  <arguments>-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "@INSTALL_DIR@\runtime\rdu-supervisor.ps1" -InstallDir "@INSTALL_DIR@" -DataDir "@DATA_DIR@" -Port @PORT@</arguments>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>15 sec</stoptimeout>
+  <logpath>@DATA_DIR@\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>5120</sizeThreshold>
+    <keepFiles>3</keepFiles>
+  </log>
+</service>
