@@ -316,13 +316,10 @@ class RduCalculationService
             ], $months);
         }
 
-        // Load all stored results for this indicator + FY in one query
-        $prevYear = $fyYear - 1;
+        // Load all stored results for this indicator + FY in one query. Every month, October–December
+        // included, is stored under the fiscal-year label (see fiscalYearMonths()).
         $stored = RduIndicatorResult::where('indicator_id', $indicator->id)
-            ->where(function ($q) use ($prevYear, $fyYear) {
-                $q->where(fn ($s) => $s->where('year', $prevYear)->whereIn('month', [10, 11, 12]))
-                  ->orWhere(fn ($s) => $s->where('year', $fyYear)->whereBetween('month', [1, 9]));
-            })
+            ->where('year', $fyYear)
             ->get()
             ->keyBy(fn ($r) => "{$r->year}-{$r->month}");
 
