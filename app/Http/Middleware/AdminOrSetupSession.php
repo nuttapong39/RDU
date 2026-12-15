@@ -18,7 +18,7 @@ class AdminOrSetupSession
 
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $this->setup->isComplete() && $request->session()->get('setup_authorized')) {
+        if (! $this->setup->isComplete() && $this->setup->sessionAuthorized($request->session())) {
             return $next($request);
         }
 

@@ -34,7 +34,7 @@ class SetupController extends Controller
 
     public function index(Request $request): View
     {
-        if (! $this->mayUseWizard($request)) {
+        if (! $this->setup->mayUseWizard($request)) {
             return view('setup.code', ['hasCode' => $this->setup->hasCode()]);
         }
 
@@ -50,7 +50,7 @@ class SetupController extends Controller
         }
 
         $request->session()->regenerate();
-        $request->session()->put('setup_authorized', true);
+        $this->setup->authorizeSession($request->session());
 
         return redirect()->route('setup.index');
     }
@@ -148,24 +148,16 @@ class SetupController extends Controller
         }
 
         $this->setup->markComplete();
-        $request->session()->forget('setup_authorized');
+        $this->setup->forgetSession($request->session());
         AuditLog::record('setup.finish', ['subject' => 'Setup wizard']);
 
         return redirect()->route('dashboard')->with('success', 'ตั้งค่าเสร็จแล้ว');
     }
 
-    private function mayUseWizard(Request $request): bool
-    {
-        $user = $request->user();
-
-        return (bool) $request->session()->get('setup_authorized')
-            || ($user !== null && Gate::forUser($user)->allows('manage-settings'));
-    }
-
     /** @return array<string, mixed> */
     private function hubData(): array
     {
-        $user       = auth()->user();
+        $user          = auth()->user();
         $signedInAdmin = $user !== null && Gate::forUser($user)->allows('manage-settings');
         $hasDb      = $this->database->hasConfig();
         $facility   = app(FacilityProfileService::class)->profile();
@@ -186,7 +178,8 @@ class SetupController extends Controller
                 ['n' => 4, 'title' => 'ข้อมูลสถานบริการ', 'done' => $facility['configured'], 'enabled' => $signedInAdmin,
                  'href' => route('admin.facility.show'), 'note' => 'ชื่อ จังหวัด รหัสหน่วยบริการ และโลโก้'],
                 ['n' => 5, 'title' => 'ชุดรหัสยา', 'done' => $kpiCodes->isNotEmpty() && $configured === $kpiCodes->count(), 'enabled' => $signedInAdmin,
-                 'href' => route('drug-code-sets.index'), 'note' => "ตั้งแล้ว {$configured}/{$kpiCodes->count()} ตัวชี้วัด — ตัวที่ยังไม่ตั้งแสดง \"ยังไม่ตั้งค่า\" และกลับมาตั้งภายหลังได้"],
+                 'href' => route('drug-code-sets.index'), 'note' => "ตั้งแล้ว {$configured}/{$kpiCodes->count()} ตัวชี้วัด — ตัวที่ยังไม่ตั้งแสดง \"ยังไม่ตั้งค่า\" และกลับมาตั้งภายหลังได้",
+                 'extra' => ['href' => route('admin.drug-code-editors.index'), 'label' => 'กำหนดผู้ตั้งค่ารหัสยา (เภสัชกร)']],
             ],
         ];
     }

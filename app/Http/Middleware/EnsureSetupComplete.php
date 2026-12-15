@@ -23,7 +23,7 @@ class EnsureSetupComplete
             return $next($request);
         }
 
-        if ($request->routeIs('login', 'logout', 'facility.logo', 'setup.*') || $request->session()->get('setup_authorized')) {
+        if ($request->routeIs('login', 'logout', 'facility.logo', 'setup.*') || $this->setup->sessionAuthorized($request->session())) {
             return $next($request);
         }
 

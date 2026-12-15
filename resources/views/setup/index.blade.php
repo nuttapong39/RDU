@@ -23,6 +23,9 @@
                         @if($step['done'])<span class="ml-1 text-xs font-medium text-green-700">เสร็จแล้ว</span>@endif
                     </h2>
                     <p class="text-xs text-gray-500 mt-0.5">{{ $step['note'] }}</p>
+                    @if(! empty($step['extra']) && $step['enabled'])
+                        <a href="{{ $step['extra']['href'] }}" class="inline-block mt-1 text-xs font-medium text-blue-700 hover:text-blue-900 underline underline-offset-2 cursor-pointer">{{ $step['extra']['label'] }}</a>
+                    @endif
                 </div>
                 @if($step['enabled'])
                     <a href="{{ $step['href'] }}" class="flex-shrink-0 text-sm font-medium text-blue-700 hover:text-blue-900 underline underline-offset-2 cursor-pointer">

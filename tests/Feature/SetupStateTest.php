@@ -27,9 +27,16 @@ class SetupStateTest extends TestCase
 
     // ---- Is the setup finished? ----
 
+    private function hosxpConfigFile(): string
+    {
+        return storage_path('app/private/config/rdu_database.json');
+    }
+
     public function test_a_new_install_with_no_admins_is_not_set_up(): void
     {
         config(['rdu.settings_admins' => []]);
+        $this->assertStringContainsString(sys_get_temp_dir(), $this->hosxpConfigFile());   // tests never touch the real storage
+        @unlink($this->hosxpConfigFile());
 
         $this->assertFalse($this->state()->isComplete());
     }
@@ -47,6 +54,50 @@ class SetupStateTest extends TestCase
 
         $this->assertFalse(Gate::forUser(User::factory()->create(['username' => 'pharma01']))->allows('manage-settings'));
         $this->assertSame(['nuttapong'], SystemAdmin::pluck('username')->all());
+    }
+
+    public function test_an_install_that_already_has_a_hosxp_connection_counts_as_set_up_even_without_env_admins(): void
+    {
+        config(['rdu.settings_admins' => []]);
+        $this->assertStringContainsString(sys_get_temp_dir(), $this->hosxpConfigFile());
+        @mkdir(dirname($this->hosxpConfigFile()), 0700, true);
+        file_put_contents($this->hosxpConfigFile(), '{}');
+
+        try {
+            $this->assertTrue($this->state()->isComplete());   // otherwise its existing users would be locked out by the wizard
+        } finally {
+            @unlink($this->hosxpConfigFile());
+        }
+    }
+
+    public function test_a_connection_saved_by_the_wizard_does_not_close_it(): void
+    {
+        config(['rdu.settings_admins' => []]);
+        $this->assertStringContainsString(sys_get_temp_dir(), $this->hosxpConfigFile());
+        @unlink($this->hosxpConfigFile());
+        $this->assertFalse($this->state()->isComplete());   // first look: nothing there, so it is a new install
+
+        @mkdir(dirname($this->hosxpConfigFile()), 0700, true);
+        file_put_contents($this->hosxpConfigFile(), '{}');
+        $this->app->forgetInstance(SetupState::class);
+
+        try {
+            $this->assertFalse($this->state()->isComplete());   // the "legacy" look happens once only
+        } finally {
+            @unlink($this->hosxpConfigFile());
+        }
+    }
+
+    public function test_a_session_that_entered_an_old_code_stops_working_when_a_new_code_is_issued(): void
+    {
+        $session = $this->app['session.store'];
+        $this->state()->issueCode();
+        $this->state()->authorizeSession($session);
+        $this->assertTrue($this->state()->sessionAuthorized($session));
+
+        $this->state()->issueCode();   // rdu:setup-reopen or rdu:setup-code again
+
+        $this->assertFalse($this->state()->sessionAuthorized($session));
     }
 
     public function test_marking_it_complete_and_reopening_it(): void

@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Models\Setting;
 use App\Models\SystemAdmin;
+use Illuminate\Contracts\Session\Session;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 
 /**
@@ -15,6 +18,7 @@ class SetupState
     private const COMPLETED_AT   = 'setup.completed_at';
     private const CODE_HASH      = 'setup.code_hash';
     private const LEGACY_DONE    = 'setup.legacy_imported';
+    private const SESSION_KEY    = 'setup_authorized';
     /** No 0/O/1/I/L: the code is read off a screen and typed. */
     private const CODE_ALPHABET  = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
@@ -47,6 +51,39 @@ class SetupState
         $this->importLegacyAdmins();
 
         return SystemAdmin::isAdmin($username);
+    }
+
+    // ---- Who may use the wizard ----
+
+    /**
+     * Entering the code authorizes the browser session for THAT code only: reopening the wizard issues a new code,
+     * and sessions that entered the old one stop working.
+     */
+    public function authorizeSession(Session $session): void
+    {
+        $session->put(self::SESSION_KEY, Setting::getValue(self::CODE_HASH));
+    }
+
+    public function forgetSession(Session $session): void
+    {
+        $session->forget(self::SESSION_KEY);
+    }
+
+    public function sessionAuthorized(Session $session): bool
+    {
+        $granted = $session->get(self::SESSION_KEY);
+        $current = Setting::getValue(self::CODE_HASH);
+
+        return is_string($granted) && $current !== null && hash_equals($current, $granted);
+    }
+
+    /** The code was entered in this session, or a system admin is signed in. */
+    public function mayUseWizard(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $this->sessionAuthorized($request->session())
+            || ($user !== null && Gate::forUser($user)->allows('manage-settings'));
     }
 
     // ---- The one-time setup code ----
@@ -112,7 +149,9 @@ class SetupState
             foreach ($legacy as $username) {
                 SystemAdmin::firstOrCreate(['username' => SystemAdmin::normalize($username)]);
             }
-            if ($legacy !== [] && Setting::getValue(self::COMPLETED_AT) === null) {
+            // Installed before the wizard: admins in .env, or a HOSxP connection already saved (ADR 0006).
+            $installed = $legacy !== [] || app(DatabaseConfigService::class)->hasConfig();
+            if ($installed && Setting::getValue(self::COMPLETED_AT) === null) {
                 Setting::putValue(self::COMPLETED_AT, now()->toIso8601String());
             }
             Setting::putValue(self::LEGACY_DONE, '1');

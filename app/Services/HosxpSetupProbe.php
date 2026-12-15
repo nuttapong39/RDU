@@ -86,8 +86,11 @@ class HosxpSetupProbe
         }
         sort($tables);
 
+        // Schema-qualified, so it works whatever the DBA's own search_path is.
+        $qualified = array_map(fn ($t) => "{$schema}.{$t}", $tables);
+
         return "GRANT USAGE ON SCHEMA {$schema} TO {$username};\n"
-            .'GRANT SELECT ON '.implode(', ', $tables)." TO {$username};";
+            .'GRANT SELECT ON '.implode(', ', $qualified)." TO {$username};";
     }
 
     public static function classify(\Throwable $e): string

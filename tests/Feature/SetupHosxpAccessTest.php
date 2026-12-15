@@ -94,7 +94,7 @@ class SetupHosxpAccessTest extends TestCase
         $sql = HosxpSetupProbe::grantSql(['ward', 'lab_order'], 'rdu_readonly', 'public');
 
         $this->assertStringContainsString('GRANT USAGE ON SCHEMA public TO rdu_readonly;', $sql);
-        $this->assertStringContainsString('GRANT SELECT ON lab_order, ward TO rdu_readonly;', $sql);   // sorted
+        $this->assertStringContainsString('GRANT SELECT ON public.lab_order, public.ward TO rdu_readonly;', $sql);   // sorted
         $this->assertStringNotContainsString('INSERT', $sql);
         $this->assertSame('', HosxpSetupProbe::grantSql([], 'rdu_readonly', 'public'));
     }

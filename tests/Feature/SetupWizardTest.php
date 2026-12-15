@@ -32,6 +32,7 @@ class SetupWizardTest extends TestCase
         if (file_exists($path)) {
             unlink($path);                              // the temp test storage, never the real one
         }
+        $this->assertFalse(app(SetupState::class)->isComplete());   // the first look, as on a real first visit
     }
 
     private function enterWithCode(): static
@@ -109,6 +110,27 @@ class SetupWizardTest extends TestCase
         $this->get(route('admin.database.show'))->assertRedirect(route('setup.index'));   // closed to guests until the code is entered
     }
 
+    public function test_the_drug_code_step_points_to_choosing_who_may_set_the_codes(): void
+    {
+        $this->hosxpConfigured();
+        $admin = User::factory()->create(['username' => 'somchai']);
+        SystemAdmin::create(['username' => 'somchai']);
+
+        $this->actingAs($admin)->get(route('setup.index'))->assertSee(route('admin.drug-code-editors.index'), false);
+    }
+
+    public function test_choosing_admins_is_rate_limited_because_it_checks_a_password(): void
+    {
+        $this->hosxpConfigured();
+        $this->enterWithCode();
+        $this->fakeProbe();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post(route('setup.admins.save'), ['admins' => ['nobody'], 'password' => 'x'])->assertStatus(302);
+        }
+        $this->post(route('setup.admins.save'), ['admins' => ['nobody'], 'password' => 'x'])->assertStatus(429);
+    }
+
     public function test_codes_are_rate_limited(): void
     {
         for ($i = 0; $i < 5; $i++) {
@@ -156,7 +178,7 @@ class SetupWizardTest extends TestCase
 
         $this->enterWithCode()->get(route('setup.permissions'))->assertOk()
             ->assertSee('KPI03 (หอผู้ป่วย)')
-            ->assertSee('GRANT SELECT ON lab_order, ward TO rdu_readonly;', false)
+            ->assertSee('GRANT SELECT ON public.lab_order, public.ward TO rdu_readonly;', false)
             ->assertDontSee('secret');
     }
 
