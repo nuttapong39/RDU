@@ -21,6 +21,8 @@ $logDir = Join-Path $DataDir 'logs'
 New-Item -ItemType Directory -Force $logDir, (Join-Path $DataDir 'tmp'), (Join-Path $DataDir 'caddy') | Out-Null
 $log = Join-Path $logDir 'supervisor.log'
 
+function Q([string] $value) { '"' + $value + '"' }
+
 function Write-Log([string] $message) {
     if ((Test-Path $log) -and (Get-Item $log).Length -gt 2MB) { Move-Item $log "$log.1" -Force }
     Add-Content -Path $log -Value ("{0} {1}" -f (Get-Date -Format 's'), $message)
@@ -47,7 +49,7 @@ $caddyfile = Join-Path $DataDir 'Caddyfile'
 	}
 }
 :$Port {
-	root * $($public -replace '\\','/')
+	root * "$($public -replace '\\','/')"
 	encode gzip
 	php_fastcgi $($upstreams -join ' ') {
 		lb_policy least_conn
@@ -63,34 +65,47 @@ $caddyfile = Join-Path $DataDir 'Caddyfile'
 function Start-Worker([int] $port) {
     # Different limits per worker, so they do not all recycle in the same second (that gave 1% failed requests in a load test).
     $env:PHP_FCGI_MAX_REQUESTS = "$($MaxRequestsPerWorker + 137 * ($port - $FirstWorkerPort))"
-    $args = @('-c', (Join-Path $InstallDir 'php\php.ini'),
-              '-d', "extension_dir=$(Join-Path $InstallDir 'php\ext')",
-              '-d', "error_log=$(Join-Path $logDir 'php-error.log')",
-              '-d', "sys_temp_dir=$(Join-Path $DataDir 'tmp')",
-              '-d', "upload_tmp_dir=$(Join-Path $DataDir 'tmp')",
+    # Start-Process (Windows PowerShell 5.1) joins the array with spaces and adds no quotes, and the install folder is
+    # "C:\Program Files\RDU Dashboard", so every value that holds a path is quoted here.
+    $procArgs = @('-c', (Q (Join-Path $InstallDir 'php\php.ini')),
+              '-d', (Q "extension_dir=$(Join-Path $InstallDir 'php\ext')"),
+              '-d', (Q "error_log=$(Join-Path $logDir 'php-error.log')"),
+              '-d', (Q "sys_temp_dir=$(Join-Path $DataDir 'tmp')"),
+              '-d', (Q "upload_tmp_dir=$(Join-Path $DataDir 'tmp')"),
               '-b', "127.0.0.1:$port")
-    Start-Process -FilePath $php -ArgumentList $args -WorkingDirectory $public -WindowStyle Hidden -PassThru
+    Start-Process -FilePath $php -ArgumentList $procArgs -WorkingDirectory $public -WindowStyle Hidden -PassThru
 }
 
 function Start-Caddy {
-    Start-Process -FilePath $caddy -ArgumentList @('run', '--config', $caddyfile, '--adapter', 'caddyfile') `
+    Start-Process -FilePath $caddy -ArgumentList @('run', '--config', (Q $caddyfile), '--adapter', 'caddyfile') `
         -WorkingDirectory $InstallDir -WindowStyle Hidden -PassThru
 }
 
-$procs = @{}
+$procs = @{}; $fails = @{}; $startedAt = @{}; $nextTry = @{}
+function Start-One([string] $key) {
+    $procs[$key] = if ($key -eq 'caddy') { Start-Caddy } else { Start-Worker ($FirstWorkerPort + [int]$key.Substring(1)) }
+    $startedAt[$key] = Get-Date
+}
 try {
     Write-Log "starting: port=$Port workers=$Workers install=$InstallDir data=$DataDir"
-    foreach ($i in 0..($Workers - 1)) { $procs["w$i"] = Start-Worker ($FirstWorkerPort + $i) }
-    $procs['caddy'] = Start-Caddy
+    foreach ($i in 0..($Workers - 1)) { $fails["w$i"] = 0; Start-One "w$i" }
+    $fails['caddy'] = 0; Start-One 'caddy'
 
     while ($true) {
         Start-Sleep -Seconds 1
         foreach ($key in @($procs.Keys)) {
-            if ($procs[$key].HasExited) {
-                # A worker that reached its request limit is normal; anything else is worth a line in the log.
-                Write-Log ("{0} exited with code {1}; restarting" -f $key, $procs[$key].ExitCode)
-                $procs[$key] = if ($key -eq 'caddy') { Start-Caddy } else { Start-Worker ($FirstWorkerPort + [int]$key.Substring(1)) }
+            if (-not $procs[$key].HasExited) {
+                if (((Get-Date) - $startedAt[$key]).TotalSeconds -gt 30) { $fails[$key] = 0 }   # it has been healthy for a while
+                continue
             }
+            if ($nextTry[$key] -and (Get-Date) -lt $nextTry[$key]) { continue }
+            # A worker that reached its request limit is normal; one that dies at once, again and again, is not: wait longer each time.
+            $lived = ((Get-Date) - $startedAt[$key]).TotalSeconds
+            $fails[$key] = if ($lived -lt 10) { $fails[$key] + 1 } else { 0 }
+            $wait = [Math]::Min(30, [Math]::Pow(2, $fails[$key]))
+            $nextTry[$key] = (Get-Date).AddSeconds($wait)
+            Write-Log ("{0} exited with code {1} after {2:n0}s; restarting{3}" -f $key, $procs[$key].ExitCode, $lived, $(if ($fails[$key] -gt 1) { " (attempt $($fails[$key]), next wait ${wait}s)" } else { '' }))
+            Start-One $key
         }
     }
 }

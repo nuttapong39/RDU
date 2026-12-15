@@ -9,10 +9,11 @@ param(
     [int] $Port = 80
 )
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8   # artisan prints Thai; without this the log shows mojibake
 $serviceName = 'RDUDashboard'
 $log = Join-Path $DataDir 'logs\install.log'
 
-function Say([string] $m) { Write-Host $m; if (Test-Path (Split-Path $log)) { Add-Content $log ("{0} {1}" -f (Get-Date -Format 's'), $m) } }
+function Say([string] $m) { Write-Host $m; if (Test-Path (Split-Path $log)) { Add-Content $log ("{0} {1}" -f (Get-Date -Format 's'), $m) -Encoding utf8 } }
 # The installer shows last-error.txt in its error box, so the person installing sees the cause without opening the log.
 function Fail([string] $m) { Say "ERROR: $m"; try { Set-Content (Join-Path $DataDir 'logs\last-error.txt') $m -Encoding ascii } catch { }; exit 1 }
 function PortBusy([int] $p) { [bool](Get-NetTCPConnection -State Listen -LocalPort $p -ErrorAction SilentlyContinue) }
