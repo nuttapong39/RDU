@@ -109,14 +109,15 @@
                                 @endphp
                                 <a href="{{ route('dashboard.kpi', $item['indicator']->code) }}"
                                    title="{{ $item['indicator']->code }} — {{ $item['indicator']->name }}"
-                                   class="flex items-center gap-2.5 px-3 py-2 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500
+                                   class="flex items-start gap-2.5 px-3 py-2 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500
                                           {{ $isActive ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
                                    aria-current="{{ $isActive ? 'page' : 'false' }}">
 
-                                    <span class="w-2 h-2 rounded-full flex-shrink-0 {{ $statusDot }}" role="img" aria-label="{{ $statusText }}"></span>
+                                    <span class="w-2 h-2 mt-1.5 rounded-full flex-shrink-0 {{ $statusDot }}" role="img" aria-label="{{ $statusText }}"></span>
 
-                                    <span class="font-mono text-xs font-semibold flex-shrink-0">{{ $item['indicator']->code }}</span>
-                                    <span class="text-xs truncate min-w-0">{{ $item['indicator']->name }}</span>
+                                    <span class="font-mono text-xs font-semibold flex-shrink-0 leading-snug">{{ $item['indicator']->code }}</span>
+                                    {{-- Short label, up to two lines; the full name is in the link's title. --}}
+                                    <span class="text-xs leading-snug line-clamp-2 min-w-0">{{ $item['indicator']->shortName() }}</span>
                                     @if(($item['source'] ?? 'hosxp') === 'hdc')
                                         <span class="ml-auto flex-shrink-0 text-[.6rem] font-bold px-1 rounded bg-hdc/10 text-hdc-ink" title="แสดงผลจาก HDC (ยังไม่มี query HOSxP)">HDC</span>
                                     @endif

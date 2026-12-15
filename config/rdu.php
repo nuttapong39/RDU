@@ -125,6 +125,24 @@ return [
         'KPI10' => 'patient',
     ],
 
+    // Short labels for the narrow sidebar, where the full indicator name (50–115 characters) cannot fit.
+    // Keep each under ~42 characters so it wraps to at most two lines. A KPI not listed here falls back
+    // to its full name. Read through RduIndicator::shortName(); the full name stays in the tooltip.
+    'kpi_short_names' => [
+        'KPI01' => 'ยาปฏิชีวนะ: แผลอุบัติเหตุทุกชนิด',
+        'KPI02' => 'ยาปฏิชีวนะ: แผลสดอุบัติเหตุ',
+        'KPI03' => 'ยาปฏิชีวนะ: หญิงคลอดปกติครบกำหนด',
+        'KPI04' => 'ยาปฏิชีวนะ: URI/หลอดลมอักเสบเฉียบพลัน',
+        'KPI05' => 'ยาปฏิชีวนะ: อุจจาระร่วงเฉียบพลัน',
+        'KPI07' => 'NSAIDs ซ้ำซ้อนในผู้ป่วยนอก',
+        'KPI08' => 'โรคหืดที่ได้ Inhaled Corticosteroid',
+        'KPI09' => 'CKD ระดับ 3+ ที่ได้ NSAIDs',
+        'KPI10' => 'เบาหวานที่ใช้ Metformin',
+        'KPI11' => 'เด็กติดเชื้อหายใจ ได้ยาน้ำ non-sedating',
+        'KPI12' => 'ความดันฯ ที่ได้ RAS Blockade 2 ชนิด',
+        'KPI13' => 'สูงอายุที่ใช้ Long-acting Benzodiazepine',
+    ],
+
     // MOPH Open Data (HDC) — comparison modal, and the stand-in result for KPIs listed above as not yet on HOSxP
     'hdc' => [
         'base_url'  => env('HDC_BASE_URL', 'https://opendata.moph.go.th/api'),

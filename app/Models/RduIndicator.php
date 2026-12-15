@@ -40,6 +40,12 @@ class RduIndicator extends Model
         return $query->where('category', $category);
     }
 
+    /** Label for narrow spaces such as the sidebar (config rdu.kpi_short_names); the full name when none is set. */
+    public function shortName(): string
+    {
+        return (string) config('rdu.kpi_short_names.'.$this->code, $this->name);
+    }
+
     /** Whether this KPI's HOSxP query is implemented (config rdu.hosxp_kpis); the rest are still query stubs. */
     public function hasHosxpQuery(): bool
     {
