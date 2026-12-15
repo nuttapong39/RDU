@@ -6,6 +6,7 @@ use App\Exceptions\HdcUnavailableException;
 use App\Models\RduIndicator;
 use App\Models\RduIndicatorResult;
 use App\Support\FiscalDateRange;
+use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
@@ -360,6 +361,102 @@ class RduCalculationService
         }
 
         return $this->withYearToDate($trend, $indicator, $fyYear);
+    }
+
+    /**
+     * Month-by-month figures of every KPI for one fiscal year, for the overview's trend chart, sparklines and
+     * heatmap. getTrend() does the same for one KPI and recounts live; this reads every KPI's stored results in
+     * ONE query, counts live (cached by RduQueryService) only a month that has started and has no current stored
+     * result, and never counts a month that is still ahead.
+     *
+     * A KPI with no drug code sets, or one that shows an HDC whole-year figure instead of HOSxP counts, has no
+     * monthly figures: its entry is null. Year-to-date (`cum_*`) is a running total for KPIs counted in visits and
+     * null for KPIs counted in patients (one patient seen in two months would be added twice).
+     *
+     * @param  Collection<int, RduIndicator>  $indicators
+     * @return array<string, list<array{year: int, month: int, label: string, started: bool, pct: ?float, num: int, den: int, status: string, cum_num: ?int, cum_den: ?int, cum_pct: ?float}>|null>  KPI code => 12 fiscal months
+     */
+    public function getOverviewTrends(Collection $indicators, int $fyYear): array
+    {
+        $labels = self::thaiMonthsShort();
+        $months = $this->fiscalYearMonths($fyYear);
+
+        $countable = $indicators->filter(fn (RduIndicator $ind) => $this->isConfigured($ind) && ! $this->showsHdcStandIn($ind));
+        $stored = RduIndicatorResult::whereIn('indicator_id', $countable->pluck('id'))
+            ->where('year', $fyYear)
+            ->get()
+            ->groupBy('indicator_id')
+            ->map(fn ($rows) => $rows->keyBy('month'));
+
+        $now    = now();
+        $starts = [];
+        foreach ($months as ['month' => $m]) {
+            $starts[$m] = FiscalDateRange::toGregorian($fyYear, $m)[0];
+        }
+
+        $trends = [];
+        foreach ($indicators as $ind) {
+            if (! $countable->contains('id', $ind->id)) {
+                $trends[$ind->code] = null;
+                continue;
+            }
+
+            $additive = $ind->countUnit()['additive'];
+            $cumNum   = 0;
+            $cumDen   = 0;
+            $series   = [];
+
+            foreach ($months as ['year' => $y, 'month' => $m]) {
+                $started = $now->gte(Carbon::parse($starts[$m]));
+                $point   = ['year' => $y, 'month' => $m, 'label' => $labels[$m], 'started' => $started, 'pct' => null, 'num' => 0, 'den' => 0,
+                    'status' => 'na', 'cum_num' => null, 'cum_den' => null, 'cum_pct' => null];
+
+                if (! $started) {
+                    $series[] = $point;   // not started yet: nothing to count
+                    continue;
+                }
+
+                $row = $stored->get($ind->id)?->get($m);
+                if ($row !== null && $this->isStoredCurrent($ind, $row)) {
+                    $num = (int) $row->numerator;
+                    $den = (int) $row->denominator;
+                } else {
+                    // liveResult(): a failing HOSxP query makes this KPI "no data" instead of a 500 for the page.
+                    $live = $this->liveResult($ind, fn () => [
+                        $this->queryService->getNumerator($ind->code, $y, $m),
+                        $this->queryService->getDenominator($ind->code, $y, $m),
+                    ]);
+                    $num = $live['numerator'];
+                    $den = $live['denominator'];
+                }
+
+                $pct = self::percentage($num, $den);
+                $point['pct']    = $pct;
+                $point['num']    = $num;
+                $point['den']    = $den;
+                $point['status'] = $this->getStatus($pct, $ind->target_value, $ind->target_direction);
+
+                if ($additive) {
+                    $cumNum += $num;
+                    $cumDen += $den;
+                    $point['cum_num'] = $cumNum;
+                    $point['cum_den'] = $cumDen;
+                    $point['cum_pct'] = self::percentage($cumNum, $cumDen);
+                }
+
+                $series[] = $point;
+            }
+
+            $trends[$ind->code] = $series;
+        }
+
+        return $trends;
+    }
+
+    /** Whether this KPI shows an HDC whole-year figure rather than HOSxP counts (see hdcFallback()), without calling HDC. */
+    private function showsHdcStandIn(RduIndicator $indicator): bool
+    {
+        return ! $indicator->hasHosxpQuery() && $this->hdc->isLinked($indicator->code);
     }
 
     /**

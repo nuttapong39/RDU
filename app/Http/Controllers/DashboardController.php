@@ -45,6 +45,10 @@ class DashboardController extends Controller
             'small_sample' => $i['denominator'] > 0 && $i['denominator'] < self::SMALL_SAMPLE_MIN,
         ]);
 
+        // Month-by-month figures for the trend chart, sparklines and heatmap: always the whole fiscal year,
+        // whatever month the cards above are filtered to.
+        $trends = $this->calcService->getOverviewTrends($indicators, $year);
+
         $summary       = $this->calcService->summarize($kpiData->pluck('status')->all());
         $kpiByCategory = $kpiData->groupBy(fn ($i) => $i['indicator']->category);
 
@@ -64,11 +68,21 @@ class DashboardController extends Controller
             'summary'        => $summary,
             'attention'      => $attention,
             'smallSampleMin' => self::SMALL_SAMPLE_MIN,
+            'trends'         => $trends,
+            'fiscalMonths'   => $this->fiscalMonthLabels($year),
             'year'           => $year,
             'month'          => $month,
             'yearOptions'    => $this->calcService->fiscalYearOptions(4),
             'monthOptions'   => RduCalculationService::thaiMonths(),
         ]);
+    }
+
+    /** @return list<string> short Thai month names of a fiscal year, October first */
+    private function fiscalMonthLabels(int $year): array
+    {
+        $short = RduCalculationService::thaiMonthsShort();
+
+        return array_map(fn (array $m) => $short[$m['month']], $this->calcService->fiscalYearMonths($year));
     }
 
     /** Percentage points a result falls short of its target; negative when it meets it. */

@@ -5,7 +5,12 @@
 
 ## [Unreleased]
 
+### Changed
+- หน้า `/dashboard` ปรับเป็นแบบ Executive Hub: hero, ตัวกรอง, แถบสรุป 10 ช่อง, กราฟแนวโน้มรายเดือนรายตัวชี้วัด, โดนัทสถานะ, ตารางทุกตัวชี้วัด, heatmap KPI × เดือน และรายการต้องดูก่อน (SVG ฝั่งเซิร์ฟเวอร์ ไม่ใช้ Chart.js)
+- Sidebar แสดงชื่อย่อของตัวชี้วัด (`config/rdu.php` → `kpi_short_names`) ขึ้นบรรทัดใหม่ได้ 2 บรรทัด แทนชื่อเต็มที่ถูกตัดเป็น "…"
+
 ### Added
+- `RduCalculationService::getOverviewTrends()` — ผลรายเดือนของทุก KPI ทั้งปีงบในหนึ่ง query (ไม่นับเดือนที่ยังมาไม่ถึง)
 - Initial project specification
 - Database security requirements (Read-Only enforcement)
 - XAMPP environment configuration (replaced Docker)

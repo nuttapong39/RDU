@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หน้าปัจจุบัน (จำลอง) · RDU Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+<div id="shell"></div>
+<main id="main">
+  <div class="m-banner-note"><span class="msi">draw</span><span><b>หน้าปัจจุบัน (จำลอง)</b> — จำลองจาก <code>resources/views/dashboard/index.blade.php</code> ไว้เทียบกับ 3 แบบ ไม่ใช่หน้าจริง · <a href="index.html" style="text-decoration:underline">กลับหน้าเลือกแบบ</a></span></div>
+
+  <section class="card" style="margin-bottom:16px">
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+      <div style="display:flex;gap:14px;align-items:center;flex:1 1 300px;min-width:0">
+        <svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#059669"/></linearGradient></defs>
+          <rect width="64" height="64" rx="16" fill="url(#g)"/><g transform="rotate(-40 29 29)"><path d="M19 21h10v16H19a8 8 0 0 1 0-16z" fill="#fff"/><path d="M29 21h10a8 8 0 0 1 0 16H29z" fill="#fff" fill-opacity=".5"/></g>
+          <circle cx="46" cy="46" r="10" fill="#10b981" stroke="#fff" stroke-width="3"/><path d="M41.5 46.2l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><h1 style="margin:0;font-size:24px">RDU Dashboard</h1><div style="font-size:14px;color:var(--ink-2)" id="sub"></div><div class="muted small">ข้อมูลจาก HOSxP · อัปเดตทุก 1 ชั่วโมง</div></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="sel" style="width:auto"><option>ปีงบ 2570</option></select><select class="sel" style="width:auto"><option>ทั้งปี</option></select><button class="btn"><span class="msi">refresh</span>รีเฟรช</button></div>
+    </div>
+    <div id="counts" style="display:flex;gap:24px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
+  </section>
+
+  <section id="attn" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:22px"></section>
+  <div id="groups"></div>
+</main>
+<script src="mock-data.js"></script><script src="mock.js"></script>
+<script>
+(function () {
+  const { D, K, CAT, CAT_ICON, ST, catOrder, fmt, attention, counts, gapText, icon, esc } = M;
+  M.shell('หน้าปัจจุบัน'); M.initTips();
+  const $ = id => document.getElementById(id);
+  $('sub').textContent = 'การใช้ยาอย่างสมเหตุสมผล (Rational Drug Use) · ' + D.facility;
+  const c = counts(), col = { pass: '#10b981', warning: '#f59e0b', fail: '#ef4444', na: '#94a3b8' }, tx = { pass: 'pass-c', warning: 'warn-c', fail: 'fail-c', na: 'na-c' };
+  $('counts').innerHTML = ['pass', 'warning', 'fail', 'na'].map(s => `<div style="display:flex;gap:8px;align-items:center;${c[s] ? '' : 'opacity:.5'}"><i style="width:8px;height:8px;border-radius:50%;background:${col[s]}"></i><span class="small muted">${ST[s].label}</span><b class="tnum ${tx[s]}" style="font-size:18px">${c[s]}</b></div>`).join('');
+  $('attn').innerHTML = '<span class="small muted" style="font-weight:600;margin-right:4px">ต้องดูก่อน</span>' + attention().map(k => {
+    const f = k.status === 'fail';
+    return `<a href="#" class="pill" style="padding:5px 12px;border:1px solid ${f ? '#fecaca' : '#fde68a'};background:${f ? '#fef2f2' : '#fffbeb'};color:${f ? '#b91c1c' : '#92400e'}"><b style="font-family:ui-monospace,monospace">${k.code}</b> <b>${k.pct}%</b> <span style="opacity:.75;font-weight:500">(เป้า ${esc(k.label)})</span>${k.small ? ' <span class="pill violet">เคสน้อย</span>' : ''}</a>`;
+  }).join('');
+  $('groups').innerHTML = catOrder.map(cat => `<div class="sec-head"><span class="msi" style="color:var(--violet)">${CAT_ICON[cat]}</span>หมวด${CAT[cat]} (${K.filter(k => k.cat === cat).length} ตัวชี้วัด)</div>
+    <div class="cur-grid" style="margin-bottom:8px">${K.filter(k => k.cat === cat).map(k => `<a href="#" class="kcard lift ${k.status}">
+      <div style="display:flex;gap:6px;align-items:center"><span class="code">${k.code}</span><span class="small ${tx[k.status]}" style="margin-left:auto;font-weight:600">${ST[k.status].label}</span></div>
+      <div class="clamp2" style="font-size:12.5px;color:var(--ink-2);min-height:2.6em">${esc(k.short)}</div>
+      <div style="display:flex;align-items:baseline;gap:8px"><b class="tnum ${tx[k.status]}" style="font-size:30px;line-height:1">${k.pct == null ? '—' : k.pct + '%'}</b>${k.small ? '<span class="pill violet">เคสน้อย · n=' + k.den + '</span>' : ''}</div>
+      <div class="bar ${k.status}" style="height:6px"><i style="width:${k.pct == null ? 0 : Math.min(k.pct, 100)}%"></i><b style="left:${Math.min(k.target, 100)}%"></b></div>
+      <div class="cap" style="display:flex;justify-content:space-between"><span>เป้า ${esc(k.label)}</span><span class="tnum">${fmt(k.num)} / ${fmt(k.den)} ${k.unit}</span></div></a>`).join('')}</div>`).join('');
+})();
+</script>
+</body>
+</html>

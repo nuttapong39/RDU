@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup C — Status Story · RDU Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+<div id="shell"></div>
+<main id="main">
+  <div class="m-banner-note"><span class="msi">draw</span><span><b>Mockup C · Status Story</b> — เล่าสถานการณ์ก่อน แล้วค่อยลงรายละเอียด เหมาะกับผู้บริหาร · ข้อมูลตัวอย่างจากค่าจริง ปีงบ 2570 · <a href="index.html" style="text-decoration:underline">กลับหน้าเลือกแบบ</a></span></div>
+
+  <!-- STORY -->
+  <section class="card story" style="margin-bottom:16px" aria-labelledby="sh">
+    <div id="ring" style="justify-self:center"></div>
+    <div>
+      <div class="chip-eyebrow"><b id="fac"></b><span id="when"></span></div>
+      <h1 id="sh"></h1>
+      <ul id="points"></ul>
+      <div class="months" id="months" role="group" aria-label="เลือกช่วงเวลา"></div>
+    </div>
+  </section>
+
+  <!-- STATUS COLUMNS -->
+  <section class="cols3" id="cols" style="margin-bottom:16px" aria-label="ตัวชี้วัดแยกตามสถานะ"></section>
+
+  <section class="card" style="margin-bottom:16px" id="naBox"></section>
+
+  <!-- HEATMAP -->
+  <section class="card" style="margin-bottom:16px">
+    <div class="card-h"><span class="tile"><span class="msi msi-o">grid_view</span></span><h2>เส้นทางตลอดปีงบ</h2><span class="sub">แต่ละช่องคือผลรายเดือน (%) · สีคือสถานะ</span><span class="grow"></span>
+      <div class="seg" id="hmSeg"><button class="on" data-g="1">แบ่งตามหมวด</button><button data-g="0">เรียงตามรหัส</button></div></div>
+    <div class="hscroll" id="hm"></div>
+    <div class="legend" style="margin-top:12px"><span><i style="background:#a7f3d0"></i>ผ่านเกณฑ์</span><span><i style="background:#fde68a"></i>ใกล้เป้าหมาย</span><span><i style="background:#fca5a5"></i>ไม่ผ่านเกณฑ์</span><span><i style="background:#f1f5f9;border:1px dashed #cbd5e1"></i>ไม่มีข้อมูล</span></div>
+  </section>
+
+  <!-- SHORTCUTS -->
+  <section class="card" style="padding:14px 18px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="small muted" style="font-weight:600">ไปต่อ</span>
+      <a class="btn" href="#"><span class="msi">menu_book</span>วิธีนับทุกตัวชี้วัด</a><a class="btn" href="#"><span class="msi">medication</span>ตั้งค่ารหัสยา</a>
+      <a class="btn" href="#"><span class="msi">compare_arrows</span>เทียบกับ HDC</a><a class="btn primary" href="#"><span class="msi">download</span>ส่งออกรายงาน</a></div>
+  </section>
+</main>
+
+<script src="mock-data.js"></script><script src="mock.js"></script>
+<script>
+(function () {
+  const { D, K, CAT, ST, catOrder, fmt, icon, pill, esc, ring, spark, heatmap, monthsLabels, lastMonthIdx } = M;
+  M.shell('Status Story'); M.initTips();
+  const $ = id => document.getElementById(id);
+  $('fac').innerHTML = icon('local_hospital') + D.facility;
+  let view = -1; // -1 = whole fiscal year, else month index
+
+  // KPI as seen in the chosen period
+  const asOf = k => {
+    if (view < 0) return k;
+    const t = k.trend[view];
+    return Object.assign({}, k, { pct: t.pct, status: t.status, num: t.num, den: t.den, small: t.den > 0 && t.den < M.SMALL });
+  };
+  const gapOf = k => k.pct == null ? null : (k.dir === 'higher' ? -(k.pct - k.target) : (k.pct - k.target));
+  const gapTx = k => { const g = gapOf(k); if (g == null) return 'ยังไม่มีข้อมูลในช่วงนี้'; const a = Math.abs(g).toFixed(1); return g > 0 ? (k.dir === 'higher' ? 'ต่ำกว่าเป้า ' : 'เกินเป้า ') + a + ' จุด' : g === 0 ? 'พอดีเป้า' : 'ดีกว่าเป้า ' + a + ' จุด'; };
+
+  // month chips
+  $('months').innerHTML = `<button data-v="-1" class="on">ทั้งปีงบ</button>` + monthsLabels.map((m, i) => `<button data-v="${i}" class="${i > lastMonthIdx ? 'off' : ''}" ${i > lastMonthIdx ? 'disabled aria-disabled="true"' : ''}>${m}</button>`).join('');
+  $('months').querySelectorAll('button:not(.off)').forEach(b => b.onclick = () => { view = +b.dataset.v; $('months').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+
+  function render() {
+    const L = K.map(asOf), by = s => L.filter(k => k.status === s).sort((a, b) => (gapOf(b) ?? -999) - (gapOf(a) ?? -999));
+    const pass = by('pass'), warn = by('warning'), fail = by('fail'), na = by('na');
+    const withData = L.length - na.length, rate = withData ? Math.round(pass.length * 100 / withData) : 0;
+    const period = view < 0 ? `ปีงบประมาณ ${D.year}` : `เดือน${monthsLabels[view]} (ปีงบ ${D.year})`;
+    $('when').textContent = `ข้อมูล ณ ${D.asOf}`;
+    $('ring').innerHTML = ring(rate, 210, 'ผ่านเกณฑ์', 'ผ่านเกณฑ์');
+    $('sh').textContent = withData ? `${period}: ผ่านเกณฑ์ ${pass.length} จาก ${withData} ตัวชี้วัดที่มีข้อมูล` : `${period}: ยังไม่มีข้อมูล`;
+    const pts = [];
+    if (fail.length) pts.push(`<span class="tile sm fail"><span class="msi">cancel</span></span><span><b>${fail.length} ตัวไม่ผ่านเกณฑ์</b> — ห่างเป้ามากสุดคือ <b>${fail[0].code}</b> (${gapTx(fail[0])})</span>`);
+    if (warn.length) pts.push(`<span class="tile sm warn"><span class="msi">error</span></span><span><b>${warn.length} ตัวใกล้เป้าหมาย</b> — ${warn.map(k => k.code).join(', ')} ห่างเป้าไม่เกิน 5 จุด</span>`);
+    if (pass.length) pts.push(`<span class="tile sm pass"><span class="msi">check_circle</span></span><span><b>${pass.length} ตัวผ่านเกณฑ์</b> — ${pass.slice(0, 5).map(k => k.code).join(', ')}${pass.length > 5 ? ' …' : ''}</span>`);
+    if (na.length) pts.push(`<span class="tile sm na"><span class="msi">do_not_disturb_on</span></span><span><b>${na.length} ตัวยังไม่มีข้อมูล</b> — ${na.map(k => k.code).join(', ')}</span>`);
+    $('points').innerHTML = pts.map(p => `<li>${p}</li>`).join('');
+
+    const card = k => `<a class="kc ${k.status} lift" href="#" title="${esc(k.name)}">
+        <div class="top"><span class="code">${k.code}</span>${k.small ? `<span class="pill violet">เคสน้อย · n=${k.den}</span>` : ''}<span class="cap" style="margin-left:auto">เป้า ${esc(k.label)}</span></div>
+        <div class="nm clamp2">${esc(k.short)}</div>
+        <div class="val"><b class="tnum ${k.status === 'pass' ? 'pass-c' : k.status === 'warning' ? 'warn-c' : 'fail-c'}">${k.pct}%</b><span class="small muted">${gapTx(k)}</span></div>
+        <div class="bar ${k.status}"><i style="width:${Math.min(k.pct, 100)}%"></i><b style="left:${Math.min(k.target, 100)}%"></b></div>
+        <div class="ft"><span class="tnum">${fmt(k.num)} / ${fmt(k.den)} ${k.unit}</span><span>${spark(k, 70, 22)}</span></div></a>`;
+    const col = (s, list, ico, msg) => `<div class="col"><div class="col-h"><span class="tile sm ${ST[s].cls}"><span class="msi">${ico}</span></span>${ST[s].label}<span class="badge ${s === 'fail' ? '' : 'v'} n">${list.length}</span></div>${list.map(card).join('') || `<div class="empty">${msg}</div>`}</div>`;
+    $('cols').innerHTML = col('fail', fail, 'cancel', 'ไม่มีตัวชี้วัดที่ไม่ผ่านเกณฑ์ 🎉') + col('warning', warn, 'error', 'ไม่มีตัวชี้วัดที่ใกล้เป้าหมาย') + col('pass', pass, 'check_circle', 'ยังไม่มีตัวชี้วัดที่ผ่านเกณฑ์');
+    $('naBox').style.display = na.length ? '' : 'none';
+    $('naBox').innerHTML = `<div class="card-h" style="margin-bottom:10px"><span class="tile na"><span class="msi">do_not_disturb_on</span></span><h2>ยังไม่มีข้อมูล</h2><span class="sub">ไม่มีวิสิตเข้าเงื่อนไขในช่วงที่เลือก — ไม่ใช่ผลที่ผ่านหรือไม่ผ่าน</span></div>
+      <div class="na-strip">${na.map(k => `<a class="li" href="#" style="margin:0;flex:1 1 260px"><span class="code">${k.code}</span><div class="tx"><b class="clamp2" style="font-size:13px;font-weight:600">${esc(k.short)}</b><span>เป้า ${esc(k.label)}</span></div></a>`).join('')}</div>`;
+  }
+
+  function hm(g) { $('hm').innerHTML = ''; heatmap($('hm'), { grouped: g }); }
+  $('hmSeg').querySelectorAll('button').forEach(b => b.onclick = () => { $('hmSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); hm(b.dataset.g === '1'); });
+  render(); hm(true);
+})();
+</script>
+</body>
+</html>

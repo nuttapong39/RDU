@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A — Executive Hub · RDU Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+<div id="shell"></div>
+<main id="main">
+  <div class="m-banner-note"><span class="msi">draw</span><span><b>Mockup A · Executive Hub</b> — ใกล้ Reference ที่สุด · ข้อมูลตัวอย่างจากค่าจริง ปีงบ 2570 · <a href="index.html" style="text-decoration:underline">กลับหน้าเลือกแบบ</a></span></div>
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="h1" style="margin-bottom:16px">
+    <div class="l">
+      <div class="chip-eyebrow"><b id="fac"></b><span>สวัสดีตอนบ่าย</span></div>
+      <h1 id="h1">Dashboard ผู้บริหาร · การใช้ยาอย่างสมเหตุผล (RDU)</h1>
+      <div class="meta"><span id="metaFy"></span><span id="metaQ"></span><span id="metaAsOf"></span></div>
+      <div class="chips">
+        <a class="chip" href="#attn"><span class="msi" style="color:var(--violet)">hourglass_top</span>ต้องดูก่อน <span class="badge" id="attnN"></span></a>
+        <a class="chip" href="#"><span class="msi" style="color:var(--violet)">menu_book</span>วิธีนับ</a>
+        <a class="chip" href="#"><span class="msi" style="color:var(--violet)">compare_arrows</span>เทียบ HDC</a>
+      </div>
+    </div>
+    <div class="art" aria-hidden="false" id="art"></div>
+    <div class="r">
+      <div class="row"><select class="sel" aria-label="ปีงบประมาณ" style="flex:1"><option>ปีงบประมาณ 2570 (ต.ค. 69 – ก.ย. 70)</option><option>ปีงบประมาณ 2569</option></select></div>
+      <div class="row"><select class="sel" aria-label="เดือน" style="flex:1"><option>ทั้งปี</option><option>ต.ค.</option><option>พ.ย.</option><option>ธ.ค.</option></select>
+        <button class="btn"><span class="msi">download</span>ส่งออก</button></div>
+      <span class="live"><i></i>อัปเดตอัตโนมัติ · ทุก 1 ชม.</span>
+    </div>
+  </section>
+
+  <!-- FILTERS -->
+  <section class="card" style="padding:12px 18px;margin-bottom:12px" aria-label="ตัวกรอง">
+    <div class="filters">
+      <div class="lbl"><span class="msi msi-o">filter_alt</span>กรองทั้งหน้า</div>
+      <select class="sel" id="fCat" aria-label="หมวด"><option value="">ทุกหมวดตัวชี้วัด</option></select>
+      <select class="sel" id="fSt" aria-label="สถานะ"><option value="">ทุกสถานะ</option><option value="fail">ไม่ผ่านเกณฑ์</option><option value="warning">ใกล้เป้าหมาย</option><option value="pass">ผ่านเกณฑ์</option><option value="na">ไม่มีข้อมูล</option></select>
+      <select class="sel" id="fDir" aria-label="ทิศทาง"><option value="">ทุกทิศทางเป้า</option><option value="lower">ยิ่งต่ำยิ่งดี</option><option value="higher">ยิ่งสูงยิ่งดี</option></select>
+      <select class="sel" id="fSmall" aria-label="ขนาดตัวอย่าง"><option value="">ทุกขนาดตัวอย่าง</option><option value="small">เคสน้อย (n &lt; 5)</option><option value="ok">ตัวหารเพียงพอ</option></select>
+    </div>
+  </section>
+
+  <div class="notice" style="margin-bottom:14px" id="notice"></div>
+
+  <!-- SUMMARY STRIP -->
+  <section class="card strip" id="strip" style="margin-bottom:16px" aria-label="สรุปตัวชี้วัด"></section>
+
+  <!-- TREND | DONUT | QUICK -->
+  <div class="grid row-3" style="margin-bottom:16px">
+    <section class="card chart">
+      <div class="card-h"><span class="tile"><span class="msi msi-o">monitoring</span></span><h2>แนวโน้มรายเดือน</h2><span class="sub" id="trSub"></span><span class="grow"></span>
+        <select class="sel" id="trKpi" aria-label="เลือกตัวชี้วัด" style="width:auto;max-width:260px"></select></div>
+      <div class="legend"><span><i style="background:#5b34a8"></i>ผลรายเดือน (%)</span><span><i class="ln" style="background:#c99a2e"></i>สะสมในปีงบ</span><span><i class="dash"></i>เป้าหมาย</span></div>
+      <div id="trChart"></div>
+      <div class="small muted" id="trFoot" style="margin-top:6px"></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><span class="tile"><span class="msi msi-o">donut_large</span></span><h2>สัดส่วนสถานะ</h2><span class="grow"></span>
+        <div class="seg" role="tablist"><button class="on">ตัวชี้วัด</button><button>หมวด</button></div></div>
+      <div class="donut-wrap"><div id="donut"></div><ul id="donutLegend"></ul></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><span class="tile"><span class="msi msi-o">apps</span></span><h2>เมนูที่ใช้บ่อย</h2></div>
+      <div class="quick">
+        <a href="#"><span class="tile sm"><span class="msi">menu_book</span></span>วิธีนับทุกตัวชี้วัด</a>
+        <a href="#"><span class="tile sm"><span class="msi">medication</span></span>ตั้งค่ารหัสยา</a>
+        <a href="#"><span class="tile sm"><span class="msi">compare_arrows</span></span>เทียบกับ HDC</a>
+        <a href="#"><span class="tile sm"><span class="msi">download</span></span>ส่งออกรายงาน</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- TABLE -->
+  <section class="card" style="margin-bottom:16px">
+    <div class="card-h"><span class="tile"><span class="msi msi-o">layers</span></span><h2>วิเคราะห์ทุกตัวชี้วัด</h2><span class="sub" id="tbSub"></span><span class="grow"></span>
+      <button class="btn"><span class="msi">download</span>Excel</button></div>
+    <div class="seg" id="tbTabs" style="margin-bottom:10px"></div>
+    <div class="hscroll"><table class="t" id="tbl"><thead><tr><th>รหัส</th><th>ตัวชี้วัด</th><th style="min-width:170px">ผลเทียบเป้า</th><th class="num">ผล</th><th class="num">เป้า</th><th class="num">ตัวตั้ง / ตัวหาร</th><th>แนวโน้ม</th><th>สถานะ</th></tr></thead><tbody></tbody></table></div>
+    <div class="cap" style="margin-top:10px" id="tbFoot"></div>
+  </section>
+
+  <!-- HEATMAP | ATTENTION -->
+  <div class="grid row-2">
+    <section class="card">
+      <div class="card-h"><span class="tile"><span class="msi msi-o">grid_view</span></span><h2>สถานะรายเดือนของทุกตัวชี้วัด</h2><span class="sub">(ผลรายเดือน %)</span></div>
+      <div class="hscroll" id="hm"></div>
+      <div class="legend" style="margin-top:12px"><span><i style="background:#a7f3d0"></i>ผ่านเกณฑ์</span><span><i style="background:#fde68a"></i>ใกล้เป้าหมาย</span><span><i style="background:#fca5a5"></i>ไม่ผ่านเกณฑ์</span><span><i style="background:#f1f5f9;border:1px dashed #cbd5e1"></i>ไม่มีข้อมูล</span></div>
+    </section>
+    <section class="card" id="attn">
+      <div class="card-h"><span class="tile fail"><span class="msi">priority_high</span></span><h2>ต้องดูก่อน</h2><span class="badge" id="attnN2"></span><span class="grow"></span><a class="btn" href="#">ดูทั้งหมด</a></div>
+      <div id="attnList"></div>
+    </section>
+  </div>
+</main>
+
+<script src="mock-data.js"></script><script src="mock.js"></script>
+<script>
+(function () {
+  const { D, K, CAT, ST, catOrder, fmt, gap, gapText, counts, attention, icon, pill, esc, series, trendChart, donut, spark, heatmap, monthsLabels, lastMonthIdx } = M;
+  M.shell('Executive Hub'); M.initTips();
+  const $ = id => document.getElementById(id);
+  $('fac').innerHTML = icon('local_hospital') + D.facility;
+  $('art').innerHTML = M.heroArt;
+  $('metaFy').innerHTML = icon('event', 1) + ' ปีงบประมาณ ' + D.year;
+  $('metaQ').innerHTML = icon('calendar_view_month', 1) + ' ไตรมาสที่ 1';
+  $('metaAsOf').innerHTML = icon('schedule', 1) + ' ข้อมูล ณ ' + D.asOf;
+
+  const f = { cat: '', st: '', dir: '', small: '' };
+  const filtered = () => K.filter(k => (!f.cat || k.cat === f.cat) && (!f.st || k.status === f.st) && (!f.dir || k.dir === f.dir) &&
+    (!f.small || (f.small === 'small' ? k.small : !k.small)));
+  catOrder.forEach(c => $('fCat').insertAdjacentHTML('beforeend', `<option value="${c}">${CAT[c]}</option>`));
+  [['fCat','cat'],['fSt','st'],['fDir','dir'],['fSmall','small']].forEach(([id, key]) => $(id).onchange = e => { f[key] = e.target.value; renderFiltered(); });
+
+  // notice + attention
+  const att = attention(), c0 = counts();
+  $('attnN').textContent = att.length; $('attnN2').textContent = att.length;
+  $('notice').innerHTML = `${icon('hourglass_top')}<span>ปีงบ ${D.year}: <b>${c0.fail + c0.warning} ตัวชี้วัด</b>ยังไม่ถึงเป้า (ไม่ผ่าน ${c0.fail} · ใกล้เป้า ${c0.warning}) และ <b>${c0.na} ตัวชี้วัด</b>ยังไม่มีข้อมูลในช่วงที่เลือก — กดดูรายการที่ “ต้องดูก่อน” ด้านล่าง</span>`;
+
+  // strip
+  const withData = K.length - c0.na, passRate = withData ? Math.round(c0.pass * 100 / withData) : 0;
+  const worst = att[0], smallN = K.filter(k => k.small).length;
+  const cell = (tile, k, v, s, cls) => `<div><span class="tile ${cls || ''}"><span class="msi msi-o">${tile}</span></span><div><div class="k">${k}</div><div class="v tnum">${v}</div><div class="s">${s}</div></div></div>`;
+  $('strip').innerHTML = [
+    cell('monitoring', 'ตัวชี้วัดทั้งหมด', `${K.length}<small>ตัว</small>`, `${catOrder.length} หมวด`),
+    cell('check_circle', 'ผ่านเกณฑ์', `${c0.pass}<small>ตัว</small>`, `${passRate}% ของที่มีข้อมูล`, 'pass'),
+    cell('error', 'ใกล้เป้าหมาย', `${c0.warning}<small>ตัว</small>`, 'ห่างเป้าไม่เกิน 5 จุด', 'warn'),
+    cell('cancel', 'ไม่ผ่านเกณฑ์', `${c0.fail}<small>ตัว</small>`, 'ห่างเป้าเกิน 5 จุด', 'fail'),
+    cell('do_not_disturb_on', 'ไม่มีข้อมูล', `${c0.na}<small>ตัว</small>`, 'ยังไม่มีวิสิตในช่วงนี้', 'na'),
+    cell('percent', 'ผ่านเกณฑ์ (ของที่มีข้อมูล)', `${passRate}<small>%</small>`, `${c0.pass} จาก ${withData} ตัว`),
+    cell('data_alert', 'เคสน้อย (n &lt; 5)', `${smallN}<small>ตัว</small>`, 'ผลแกว่งแรงจากเคสเดียว'),
+    cell('settings_suggest', 'ยังไม่ตั้งค่า', `0<small>ตัว</small>`, 'ตั้งค่ารหัสยาครบแล้ว'),
+    cell('flag', 'ห่างเป้ามากสุด', worst ? worst.code : '—', worst ? gapText(worst) : ''),
+    cell('date_range', 'เดือนล่าสุดที่มีข้อมูล', monthsLabels[lastMonthIdx], `${lastMonthIdx + 1} เดือนในปีงบ`),
+  ].join('');
+
+  // trend
+  const sorted = [...K].sort((a, b) => (a.status === 'na') - (b.status === 'na'));
+  $('trKpi').innerHTML = sorted.map(k => `<option value="${k.code}">${k.code} · ${esc(k.short.slice(0, 34))}</option>`).join('');
+  const drawTrend = code => {
+    const k = K.find(x => x.code === code);
+    $('trSub').textContent = k.code + ' · เป้า ' + k.label;
+    $('trChart').innerHTML = trendChart(k);
+    $('trFoot').innerHTML = `${esc(k.short)} — ${pill(k.status)} · ปีงบนี้ ${k.pct ?? '—'}% (${fmt(k.num)}/${fmt(k.den)} ${k.unit})`;
+  };
+  $('trKpi').onchange = e => drawTrend(e.target.value);
+  $('trKpi').value = (att[0] || sorted[0]).code; drawTrend($('trKpi').value);
+
+  // donut
+  const items = ['pass','warning','fail','na'].map(s => ({ label: ST[s].label, value: c0[s], color: ST[s].color }));
+  $('donut').innerHTML = donut(items, 168, K.length, 'ตัวชี้วัด');
+  $('donutLegend').innerHTML = items.map(i => `<li><i style="background:${i.color}"></i>${i.label}<b>${i.value}</b><span class="p">${(i.value * 100 / K.length).toFixed(1)}%</span></li>`).join('');
+
+  // table
+  let tab = 'all';
+  const tabs = [['all', 'ทั้งหมด']].concat(catOrder.map(c => [c, CAT[c]]));
+  function renderTable() {
+    $('tbTabs').innerHTML = tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-t="${k}">${l}</button>`).join('');
+    $('tbTabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; renderTable(); });
+    const rows = filtered().filter(k => tab === 'all' || k.cat === tab);
+    $('tbl').tBodies[0].innerHTML = rows.map(k => {
+      const w = k.pct == null ? 0 : Math.min(k.pct, 100);
+      return `<tr title="${esc(k.name)}"><td><span class="code">${k.code}</span></td>
+        <td class="nm"><div class="clamp2">${esc(k.short)}</div>${k.small ? '<span class="pill violet" style="margin-top:3px">เคสน้อย · n=' + k.den + '</span>' : ''}</td>
+        <td><div class="bar ${k.status}"><i style="width:${w}%"></i><b style="left:${Math.min(k.target, 100)}%"></b></div><div class="cap" style="margin-top:4px">${gapText(k)}</div></td>
+        <td class="num tnum"><b>${k.pct == null ? '—' : k.pct + '%'}</b></td><td class="num tnum muted">${esc(k.label)}</td>
+        <td class="num tnum muted">${fmt(k.num)} / ${fmt(k.den)} <span class="cap">${k.unit}</span></td>
+        <td>${spark(k)}</td><td>${pill(k.status)}</td></tr>`;
+    }).join('') || `<tr><td colspan="8"><div class="empty">ไม่พบตัวชี้วัดตามตัวกรองที่เลือก</div></td></tr>`;
+    $('tbSub').textContent = `(${rows.length} ตัวชี้วัด · กดแถวเพื่อดูรายละเอียด)`;
+    $('tbFoot').textContent = `แท่งเทียบเป้า: เส้นดำ = ค่าเป้าหมาย · สีตามสถานะ · แสดง ${rows.length} จาก ${K.length} ตัวชี้วัด`;
+  }
+
+  // heatmap + attention
+  function renderHM() { const l = filtered(); $('hm').innerHTML = ''; l.length ? heatmap($('hm'), { list: l }) : ($('hm').innerHTML = '<div class="empty">ไม่พบตัวชี้วัดตามตัวกรอง</div>'); }
+  $('attnList').innerHTML = att.map(k => `<a class="li" href="#"><span class="tile sm ${ST[k.status].cls}"><span class="msi">${ST[k.status].icon}</span></span>
+    <div class="tx"><b>${k.code} · ${esc(k.short)}</b><span>${gapText(k)} · เป้า ${esc(k.label)}${k.small ? ' · เคสน้อย' : ''}</span></div>
+    <div class="pct ${k.status === 'fail' ? 'fail-c' : 'warn-c'}">${k.pct}%<small>n=${fmt(k.den)}</small></div></a>`).join('');
+  function renderFiltered() { renderTable(); renderHM(); }
+  renderFiltered();
+})();
+</script>
+</body>
+</html>
