@@ -1,0 +1,283 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\SystemAdmin;
+use App\Models\User;
+use App\Services\DatabaseConfigService;
+use App\Services\HisAuthService;
+use App\Services\HosxpSetupProbe;
+use App\Services\SetupState;
+use Database\Seeders\RduIndicatorSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** The setup wizard from the installer's one-time code to the last step (ADR 0006, CONTEXT.md "ตัวช่วยติดตั้ง"). */
+class SetupWizardTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+    protected string $seeder = RduIndicatorSeeder::class;
+
+    private string $code;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['rdu.settings_admins' => []]);          // a brand-new install
+        $this->code = app(SetupState::class)->issueCode();
+
+        $path = storage_path('app/private/config/rdu_database.json');
+        if (file_exists($path)) {
+            unlink($path);                              // the temp test storage, never the real one
+        }
+    }
+
+    private function enterWithCode(): static
+    {
+        $this->post(route('setup.code'), ['code' => $this->code])->assertRedirect(route('setup.index'));
+
+        return $this;
+    }
+
+    private function hosxpConfigured(): void
+    {
+        app(DatabaseConfigService::class)->save([
+            'host' => '10.0.0.5', 'port' => 5432, 'database' => 'hosxp', 'schema' => 'public',
+            'username' => 'rdu_readonly', 'password' => 'secret',
+        ]);
+    }
+
+    private function fakeProbe(array $access = [], array $officers = []): void
+    {
+        $this->mock(HosxpSetupProbe::class, function ($mock) use ($access, $officers) {
+            $mock->shouldReceive('tableAccess')->andReturn($access);
+            $mock->shouldReceive('looksLikeHosxp')->andReturn(true);
+            $mock->shouldReceive('officers')->andReturnUsing(fn ($q) => array_values(array_filter($officers, fn ($o) => stripos($o['username'].$o['name'], $q) !== false)));
+            $mock->shouldReceive('officer')->andReturnUsing(fn ($u) => collect($officers)->first(fn ($o) => strtolower($o['username']) === strtolower($u)));
+        });
+    }
+
+    /** The first admin signs in with their HOSxP password. */
+    private function hosxpLogin(string $username, string $password, ?User $as = null): void
+    {
+        $user = $as ?? User::factory()->create(['username' => $username]);
+        $this->mock(HisAuthService::class, function ($mock) use ($username, $password, $user) {
+            $mock->shouldReceive('isAvailable')->andReturn(true);
+            $mock->shouldReceive('attempt')->andReturnUsing(fn ($u, $p) => (strtolower($u) === strtolower($username) && $p === $password) ? $user : null);
+        });
+    }
+
+    // ---- Before the code ----
+
+    public function test_a_guest_is_sent_to_the_wizard_until_the_setup_is_finished(): void
+    {
+        $this->get(route('dashboard'))->assertRedirect(route('setup.index'));
+        $this->get('/')->assertRedirect();
+        $this->get(route('login'))->assertOk();
+    }
+
+    public function test_the_login_page_still_opens_when_the_app_database_cannot_be_read(): void
+    {
+        \Illuminate\Support\Facades\Schema::drop('settings');
+
+        $this->get(route('login'))->assertOk();
+    }
+
+    public function test_the_wizard_asks_for_the_code(): void
+    {
+        $this->get(route('setup.index'))->assertOk()->assertSee('รหัสติดตั้ง')->assertDontSee($this->code);
+    }
+
+    public function test_without_an_issued_code_the_page_says_how_to_get_one(): void
+    {
+        app(SetupState::class)->markComplete();
+        app(SetupState::class)->reopen();
+        \App\Models\Setting::forgetKeys(['setup.code_hash']);
+
+        $this->get(route('setup.index'))->assertOk()->assertSee('php artisan rdu:setup-code');
+        $this->post(route('setup.code'), ['code' => ''])->assertSessionHasErrors('code');
+    }
+
+    public function test_a_wrong_code_opens_nothing(): void
+    {
+        $this->from(route('setup.index'))->post(route('setup.code'), ['code' => 'AAAA-AAAA'])
+            ->assertRedirect(route('setup.index'))->assertSessionHasErrors('code');
+
+        $this->get(route('setup.permissions'))->assertRedirect(route('setup.index'));
+        $this->get(route('admin.database.show'))->assertRedirect(route('setup.index'));   // closed to guests until the code is entered
+    }
+
+    public function test_codes_are_rate_limited(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post(route('setup.code'), ['code' => 'AAAA-AAAA']);
+        }
+
+        $this->post(route('setup.code'), ['code' => $this->code])->assertStatus(429);
+    }
+
+    // ---- With the code ----
+
+    public function test_the_right_code_shows_the_steps(): void
+    {
+        $this->enterWithCode()->get(route('setup.index'))->assertOk()
+            ->assertSee('เชื่อมฐานข้อมูล HOSxP')->assertSee('ตรวจสิทธิ์ตาราง')->assertSee('ผู้ดูแลระบบ')
+            ->assertSee('ข้อมูลสถานบริการ')->assertSee('ชุดรหัสยา');
+    }
+
+    public function test_the_database_step_works_with_the_code_and_returns_to_the_wizard(): void
+    {
+        $this->enterWithCode();
+
+        $this->get(route('admin.database.show'))->assertOk();
+        $this->post(route('admin.database.update'), [
+            'host' => '10.0.0.5', 'port' => 5432, 'database' => 'hosxp', 'schema' => 'public',
+            'username' => 'rdu_readonly', 'password' => 'secret',
+        ])->assertRedirect(route('setup.index'));
+
+        $this->assertTrue(app(DatabaseConfigService::class)->hasConfig());
+    }
+
+    public function test_the_permission_step_needs_the_database_first(): void
+    {
+        $this->enterWithCode()->get(route('setup.permissions'))->assertRedirect(route('admin.database.show'));
+    }
+
+    public function test_the_permission_step_lists_what_is_missing_and_the_grant_for_the_dba(): void
+    {
+        $this->hosxpConfigured();
+        $this->fakeProbe([
+            ['table' => 'patient', 'scope' => 'ตัวชี้วัดทุกตัว', 'status' => 'ok'],
+            ['table' => 'ward', 'scope' => 'KPI03 (หอผู้ป่วย)', 'status' => 'denied'],
+            ['table' => 'lab_order', 'scope' => 'KPI10 (ผล eGFR)', 'status' => 'missing'],
+        ]);
+
+        $this->enterWithCode()->get(route('setup.permissions'))->assertOk()
+            ->assertSee('KPI03 (หอผู้ป่วย)')
+            ->assertSee('GRANT SELECT ON lab_order, ward TO rdu_readonly;', false)
+            ->assertDontSee('secret');
+    }
+
+    public function test_the_permission_step_says_so_when_the_database_is_not_hosxp(): void
+    {
+        $this->hosxpConfigured();
+        $this->mock(HosxpSetupProbe::class, function ($mock) {
+            $mock->shouldReceive('tableAccess')->andReturn([['table' => 'patient', 'scope' => 'x', 'status' => 'missing']]);
+            $mock->shouldReceive('looksLikeHosxp')->andReturn(false);
+        });
+
+        $this->enterWithCode()->get(route('setup.permissions'))->assertOk()->assertSee('ไม่ใช่ฐานข้อมูล HOSxP');
+    }
+
+    // ---- Admins ----
+
+    public function test_officers_are_searched_by_term(): void
+    {
+        $this->hosxpConfigured();
+        $this->fakeProbe(officers: [['username' => 'somchai', 'name' => 'สมชาย ใจดี'], ['username' => 'nurse1', 'name' => 'พยาบาล']]);
+
+        $this->enterWithCode()->getJson(route('setup.officers', ['q' => 'somch']))
+            ->assertOk()->assertExactJson([['username' => 'somchai', 'name' => 'สมชาย ใจดี']]);
+    }
+
+    public function test_choosing_admins_needs_the_first_admin_to_prove_their_password(): void
+    {
+        $this->hosxpConfigured();
+        $this->fakeProbe(officers: [['username' => 'somchai', 'name' => 'สมชาย'], ['username' => 'pharma1', 'name' => 'เภสัช']]);
+        $this->hosxpLogin('somchai', 'right-password');
+
+        $this->enterWithCode()->post(route('setup.admins.save'), ['admins' => ['somchai', 'pharma1'], 'password' => 'wrong'])
+            ->assertSessionHasErrors('password');
+
+        $this->assertSame(0, SystemAdmin::count());
+        $this->assertGuest();
+    }
+
+    public function test_the_first_admin_is_signed_in_and_the_chosen_admins_are_saved(): void
+    {
+        $this->hosxpConfigured();
+        $this->fakeProbe(officers: [['username' => 'somchai', 'name' => 'สมชาย'], ['username' => 'Pharma1', 'name' => 'เภสัช']]);
+        $this->hosxpLogin('somchai', 'right-password');
+
+        $this->enterWithCode()->post(route('setup.admins.save'), ['admins' => ['somchai', 'Pharma1'], 'password' => 'right-password'])
+            ->assertRedirect(route('setup.index'));
+
+        $this->assertEqualsCanonicalizing(['somchai', 'pharma1'], SystemAdmin::pluck('username')->all());
+        $this->assertAuthenticated();
+        $this->assertSame('somchai', auth()->user()->username);
+    }
+
+    public function test_an_unknown_officer_and_an_empty_choice_are_refused(): void
+    {
+        $this->hosxpConfigured();
+        $this->fakeProbe(officers: [['username' => 'somchai', 'name' => 'สมชาย']]);
+        $this->hosxpLogin('somchai', 'pw');
+        $this->enterWithCode();
+
+        $this->post(route('setup.admins.save'), ['admins' => [], 'password' => 'pw'])->assertSessionHasErrors('admins');
+        $this->post(route('setup.admins.save'), ['admins' => ['somchai', 'ghost'], 'password' => 'pw'])->assertSessionHasErrors('admins.1');
+
+        $this->assertSame(0, SystemAdmin::count());
+    }
+
+    // ---- While it is open ----
+
+    public function test_a_signed_in_admin_can_use_the_wizard_without_the_code_and_the_other_admin_pages(): void
+    {
+        SystemAdmin::create(['username' => 'somchai']);
+        $admin = User::factory()->create(['username' => 'somchai']);
+
+        $this->actingAs($admin)->get(route('setup.index'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.facility.show'))->assertOk();
+        $this->actingAs($admin)->get(route('drug-code-sets.index'))->assertOk();
+    }
+
+    public function test_a_signed_in_user_who_is_not_an_admin_is_told_the_system_is_being_set_up(): void
+    {
+        SystemAdmin::create(['username' => 'somchai']);
+
+        $this->actingAs(User::factory()->create(['username' => 'someone']))->get(route('dashboard'))
+            ->assertStatus(503)->assertSee('กำลังตั้งค่า');
+    }
+
+    public function test_an_admin_who_signs_in_while_the_wizard_is_open_goes_back_to_it(): void
+    {
+        SystemAdmin::create(['username' => 'somchai']);
+        User::factory()->create(['username' => 'somchai', 'password' => 'pw-12345']);
+
+        $this->post(route('login'), ['username' => 'somchai', 'password' => 'pw-12345'])->assertRedirect(route('setup.index'));
+    }
+
+    // ---- Finishing ----
+
+    public function test_the_wizard_cannot_be_finished_without_an_admin_signed_in(): void
+    {
+        $this->enterWithCode()->post(route('setup.finish'))->assertRedirect(route('setup.index'))->assertSessionHasErrors('finish');
+
+        $this->assertFalse(app(SetupState::class)->isComplete());
+    }
+
+    public function test_finishing_closes_the_wizard_for_good_and_opens_the_dashboard(): void
+    {
+        SystemAdmin::create(['username' => 'somchai']);
+        $admin = User::factory()->create(['username' => 'somchai']);
+
+        $this->actingAs($admin)->post(route('setup.finish'))->assertRedirect(route('dashboard'));
+
+        $this->assertTrue(app(SetupState::class)->isComplete());
+        $this->assertFalse(app(SetupState::class)->hasCode());
+        $this->actingAs($admin)->get(route('setup.index'))->assertNotFound();
+        $this->actingAs($admin)->get(route('dashboard'))->assertOk();
+        $this->actingAs(User::factory()->create(['username' => 'someone']))->get(route('dashboard'))->assertOk();
+    }
+
+    public function test_once_finished_the_code_no_longer_opens_anything(): void
+    {
+        app(SetupState::class)->markComplete();
+
+        $this->post(route('setup.code'), ['code' => $this->code])->assertNotFound();
+        $this->get(route('admin.database.show'))->assertRedirect(route('login'));
+    }
+}

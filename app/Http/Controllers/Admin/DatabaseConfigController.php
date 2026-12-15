@@ -7,6 +7,7 @@ use App\Http\Requests\DatabaseConfigRequest;
 use App\Models\AuditLog;
 use App\Services\DatabaseConfigService;
 use App\Services\FontService;
+use App\Services\SetupState;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,8 @@ class DatabaseConfigController extends Controller
 {
     public function __construct(
         private DatabaseConfigService $configService,
-        private FontService $fonts
+        private FontService $fonts,
+        private SetupState $setup
     ) {}
 
     public function show(): View
@@ -29,6 +31,7 @@ class DatabaseConfigController extends Controller
             'fontCatalog' => $this->fonts->catalog(),
             'fontCurrent' => $this->fonts->current(),
             'fontScale'   => $this->fonts->scale(),
+            'inSetup'     => ! $this->setup->isComplete(),
         ]);
     }
 
@@ -59,8 +62,9 @@ class DatabaseConfigController extends Controller
             ],
         ]);
 
+        // Step 1 of the setup wizard goes on to the next step; later edits stay on this page.
         return redirect()
-            ->route('admin.database.show')
+            ->route($this->setup->isComplete() ? 'admin.database.show' : 'setup.index')
             ->with('success', 'บันทึก HOSxP Configuration เรียบร้อยแล้ว');
     }
 

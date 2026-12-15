@@ -210,7 +210,8 @@
         </div>
     </div>
 
-    {{-- ============ System Fonts (Google Fonts) ============ --}}
+    {{-- ============ System Fonts (Google Fonts) — not part of the first-time setup ============ --}}
+    @unless($inSetup ?? false)
     <form id="fontForm" method="POST" action="{{ route('admin.fonts.update') }}"
           class="mt-8 scroll-mt-6 bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-5">
         @csrf
@@ -275,11 +276,13 @@
         </div>
     </form>
     <form id="fontResetForm" method="POST" action="{{ route('admin.fonts.reset') }}">@csrf</form>
+    @endunless
 
 </div>
 @endsection
 
 @push('scripts')
+@unless($inSetup ?? false)
 <script>
 (function () {
     const catalog = @json(array_values($fontCatalog));
@@ -382,6 +385,7 @@
     });
 })();
 </script>
+@endunless
 <script>
 (function () {
     const toggleBtn = document.getElementById('toggleDbPassword');

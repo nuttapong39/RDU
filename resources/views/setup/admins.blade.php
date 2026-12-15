@@ -1,0 +1,101 @@
+@extends('layouts.admin')
+
+@section('title', 'เลือกผู้ดูแลระบบ')
+
+@section('content')
+<div class="max-w-2xl">
+    <a href="{{ route('setup.index') }}" class="text-sm text-blue-700 hover:text-blue-900 underline underline-offset-2">← กลับตัวช่วยติดตั้ง</a>
+    <h1 class="text-2xl font-bold text-gray-900 mt-3">เลือกผู้ดูแลระบบ</h1>
+    <p class="text-gray-500 mt-1 mb-5 text-sm">
+        ผู้ดูแลระบบดูแลการเชื่อมต่อฐานข้อมูล ข้อมูลสถานบริการ และให้สิทธิ์ผู้อื่นแก้ชุดรหัสยา เข้าสู่ระบบด้วยบัญชี HOSxP ของตนเอง
+    </p>
+
+    <form method="POST" action="{{ route('setup.admins.save') }}" class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-5" novalidate>
+        @csrf
+
+        <div>
+            <label for="officer-search" class="block text-sm font-medium text-gray-700 mb-1">ค้นหาเจ้าหน้าที่ (ชื่อหรือชื่อผู้ใช้ HOSxP)</label>
+            <input id="officer-search" type="search" autocomplete="off" placeholder="พิมพ์ตั้งแต่ 2 ตัวอักษร"
+                   class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <ul id="officer-results" class="mt-2 divide-y divide-gray-100 rounded-md border border-gray-200 hidden text-sm" role="listbox" aria-label="ผลการค้นหา"></ul>
+        </div>
+
+        <div>
+            <h2 class="text-sm font-medium text-gray-700 mb-1">ผู้ดูแลระบบที่เลือก <span class="text-gray-400 font-normal">(คนแรกในรายการต้องยืนยันตัวตน)</span></h2>
+            <ul id="chosen" class="rounded-md border border-gray-200 divide-y divide-gray-100 text-sm min-h-10"></ul>
+            @error('admins') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+            @foreach($errors->get('admins.*') as $messages)
+                @foreach($messages as $message)<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@endforeach
+            @endforeach
+        </div>
+
+        <div>
+            <label for="password" class="block text-sm font-medium text-gray-700 mb-1">รหัสผ่าน HOSxP ของผู้ดูแลระบบคนแรก</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required
+                   class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 @error('password') border-red-400 @enderror">
+            @error('password') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+            <p class="text-xs text-gray-500 mt-1">ใช้ยืนยันว่าเข้าสู่ระบบได้จริงก่อนบันทึก (ระบบไม่เก็บรหัสผ่านนี้)</p>
+        </div>
+
+        <button type="submit" class="rounded-md bg-blue-700 text-white text-sm font-semibold px-4 py-2 hover:bg-blue-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500">
+            บันทึกและเข้าสู่ระบบ
+        </button>
+    </form>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+(function () {
+    const search  = document.getElementById('officer-search');
+    const results = document.getElementById('officer-results');
+    const chosen  = document.getElementById('chosen');
+    const initial = @json(old('admins', $current->pluck('username')->all()));
+    const names   = @json($current->pluck('name', 'username'));
+    const url     = @json(route('setup.officers'));
+    let timer = null;
+
+    function text(el, value) { el.textContent = value; return el; }
+
+    function addChosen(username, name) {
+        if ([...chosen.querySelectorAll('input')].some(i => i.value.toLowerCase() === username.toLowerCase())) return;
+        const li = document.createElement('li');
+        li.className = 'flex items-center gap-2 px-3 py-2';
+        const input = Object.assign(document.createElement('input'), { type: 'hidden', name: 'admins[]', value: username });
+        const label = text(document.createElement('span'), (name ? name + ' · ' : '') + username);
+        label.className = 'flex-1 min-w-0 truncate';
+        const remove = text(document.createElement('button'), 'เอาออก');
+        remove.type = 'button';
+        remove.className = 'text-xs text-red-700 underline cursor-pointer';
+        remove.addEventListener('click', () => li.remove());
+        li.append(input, label, remove);
+        chosen.append(li);
+    }
+
+    initial.forEach(u => addChosen(u, names[u] || ''));
+
+    search.addEventListener('input', () => {
+        clearTimeout(timer);
+        const q = search.value.trim();
+        if (q.length < 2) { results.classList.add('hidden'); return; }
+        timer = setTimeout(async () => {
+            const res = await fetch(url + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) return;
+            const rows = await res.json();
+            results.replaceChildren();
+            results.classList.remove('hidden');
+            if (rows.length === 0) { const li = text(document.createElement('li'), 'ไม่พบเจ้าหน้าที่'); li.className = 'px-3 py-2 text-gray-500'; results.append(li); return; }
+            rows.forEach(r => {
+                const li = document.createElement('li');
+                const btn = text(document.createElement('button'), (r.name ? r.name + ' · ' : '') + r.username);
+                btn.type = 'button';
+                btn.className = 'w-full text-left px-3 py-2 hover:bg-blue-50 cursor-pointer';
+                btn.addEventListener('click', () => { addChosen(r.username, r.name); results.classList.add('hidden'); search.value = ''; search.focus(); });
+                li.append(btn);
+                results.append(li);
+            });
+        }, 250);
+    });
+})();
+</script>
+@endpush

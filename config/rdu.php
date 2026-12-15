@@ -1,11 +1,38 @@
 <?php
 
 return [
-    // Usernames (matching HOSxP officer_login_name) allowed to open /admin/settings/*
+    // LEGACY. Admins now live in the system_admins table (ADR 0006, chosen in the setup wizard). An install made before
+    // the wizard keeps its admins here: SetupState imports them once on first use and then ignores this list.
+    // The default stays 'nuttapong' only because Chiang Klang's production .env never defined the key and relied on it.
+    // A new install must define it EMPTY (.env.example and the installer do), or it would start with that admin.
     'settings_admins' => array_values(array_filter(array_map(
         fn ($u) => strtolower(trim($u)),
         explode(',', (string) env('SETTINGS_ADMIN_USERNAMES', 'nuttapong'))
     ))),
+
+    // HOSxP tables the system reads, for the setup wizard's permission check (SetupHosxpAccessTest keeps this list in
+    // step with the SQL in app/Queries). `scope` says what stops working when the read-only user cannot SELECT it.
+    'hosxp_tables' => [
+        'patient'               => 'ตัวชี้วัดทุกตัว',
+        'ovst'                  => 'ตัวชี้วัดผู้ป่วยนอก',
+        'ovstdiag'              => 'ตัวชี้วัดผู้ป่วยนอก (รหัสโรค ICD-10)',
+        'opitemrece'            => 'ตัวชี้วัดทุกตัว (รายการยาที่จ่าย)',
+        'drugitems'             => 'ตัวชี้วัดทุกตัว และหน้าตั้งค่ารหัสยา',
+        'doctor'                => 'ตัวชี้วัดทุกตัว (รายแพทย์)',
+        'spclty'                => 'ตัวชี้วัดส่วนใหญ่ (รายละเอียดรายวิสิต)',
+        'pttype'                => 'ตัวชี้วัดส่วนใหญ่ (รายละเอียดรายวิสิต)',
+        'kskdepartment'         => 'ตัวชี้วัดส่วนใหญ่ (ห้องตรวจ)',
+        'ipt'                   => 'KPI03 (คลอดปกติ)',
+        'an_stat'               => 'KPI03 (คลอดปกติ)',
+        'ward'                  => 'KPI03 (หอผู้ป่วย)',
+        'lab_order'             => 'KPI10 (ผล eGFR)',
+        'lab_head'              => 'KPI10 (ผล eGFR)',
+        'lab_items'             => 'KPI10 (ตั้งค่ารหัสแล็บ eGFR)',
+        'icd101'                => 'ชื่อโรคในหน้ารายละเอียด',
+        'opdscreen_cc_list'     => 'KPI01 (อาการสำคัญ)',
+        'patient_history_hpi'   => 'KPI01 (ประวัติการเจ็บป่วย)',
+        'officer'               => 'การเข้าสู่ระบบด้วยบัญชี HOSxP และรายชื่อผู้ดูแลระบบ',
+    ],
 
     // KPIs whose HOSxP query is implemented (not a stub). These always use HOSxP; every other KPI
     // falls back to its HDC whole-year figure when one is linked (see HdcDataService::MAPPING).

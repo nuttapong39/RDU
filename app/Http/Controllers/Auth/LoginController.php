@@ -54,6 +54,11 @@ class LoginController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
+        // The wizard is still open: an admin carries on with it (ADR 0006).
+        if (! app(\App\Services\SetupState::class)->isComplete() && Gate::forUser($user)->allows('manage-settings')) {
+            return redirect()->route('setup.index');
+        }
+
         if (! $this->hisAuthService->isAvailable() && Gate::forUser($user)->allows('manage-settings')) {
             return redirect()->route('admin.database.show')
                 ->with('info', 'กรุณาตั้งค่าการเชื่อมต่อ HOSxP ก่อนเริ่มใช้งาน');

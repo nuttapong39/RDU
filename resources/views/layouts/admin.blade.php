@@ -14,12 +14,13 @@
 <header class="bg-blue-950 text-white shadow-md">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-4">
-            <a href="{{ route('dashboard') }}"
+            @php $setupOpen = ! app(\App\Services\SetupState::class)->isComplete(); @endphp
+            <a href="{{ $setupOpen ? route('setup.index') : route('dashboard') }}"
                class="flex items-center gap-2 text-blue-300 hover:text-white transition-colors duration-150 cursor-pointer text-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
-                กลับ Dashboard
+                {{ $setupOpen ? 'ตัวช่วยติดตั้ง' : 'กลับ Dashboard' }}
             </a>
             <div class="w-px h-4 bg-blue-700"></div>
             <div class="flex items-center gap-2.5">
@@ -72,6 +73,8 @@
             <span>{{ session('info') }}</span>
         </div>
     @endif
+
+    @include('partials.setup-banner')
 
     @yield('content')
 </div>

@@ -19,6 +19,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="SETTINGS_ADMIN_USERNAMES" value="nuttapong"/>
         <!-- .env's APP_URL has a sub-path (/rdu) for the XAMPP deployment; route() would then build
              /rdu/... test URLs that never match the app's routes (every request 404s). -->
         <env name="APP_URL" value="http://localhost"/>

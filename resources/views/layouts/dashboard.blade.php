@@ -282,6 +282,7 @@
                     </div>
                 @endcan
             @endif
+            @include('partials.setup-banner')
             @yield('content')
         </main>
     </div>

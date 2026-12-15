@@ -22,6 +22,7 @@ use App\Queries\Kpi\PatientSafety\NsaidDuplicationQuery;
 use App\Queries\Kpi\PatientSafety\RasDualBlockadeQuery;
 use App\Services\DrugCodeSetService;
 use App\Services\FacilityProfileService;
+use App\Services\SetupState;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(FacilityProfileService::class);
+        $this->app->singleton(SetupState::class);
 
         // One instance per request, so the KPI queries share a single read of each drug code set.
         $this->app->singleton(DrugCodeSetService::class);
@@ -99,11 +101,8 @@ class AppServiceProvider extends ServiceProvider
             $view->with('facility', $this->app->make(FacilityProfileService::class)->profile());
         });
 
-        Gate::define('manage-settings', fn ($user) => in_array(
-            strtolower((string) $user->username),
-            config('rdu.settings_admins', []),
-            true
-        ));
+        // System admins live in the database (ADR 0006); SETTINGS_ADMIN_USERNAMES is only read once, to import an older install's list.
+        Gate::define('manage-settings', fn ($user) => $this->app->make(SetupState::class)->isAdmin($user->username));
 
         // Admins always may; other users only when an admin granted it (admin/drug-code-editors).
         Gate::define('edit-drug-code-sets', fn ($user) => DrugCodeSetService::userCanEdit($user));

@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DrugCodeSetController;
 use App\Http\Controllers\FacilityLogoController;
 use App\Http\Controllers\HdcComparisonController;
+use App\Http\Controllers\SetupController;
 use Illuminate\Support\Facades\Route;
 
 // ---- Public ----
@@ -17,6 +18,19 @@ Route::get('/', fn () => redirect()->route('dashboard'));
 
 // The hospital's logo is shown on the login page too, so it is served without signing in.
 Route::get('/facility/logo', FacilityLogoController::class)->name('facility.logo');
+
+// ---- Setup wizard (ADR 0006): exists only until the setup is finished ----
+Route::prefix('setup')->name('setup.')->middleware('setup.open')->group(function () {
+    Route::get('/', [SetupController::class, 'index'])->name('index');
+    Route::post('/code', [SetupController::class, 'enter'])->middleware('throttle:5,1')->name('code');
+    Route::middleware('setup.access')->group(function () {
+        Route::get('/permissions', [SetupController::class, 'permissions'])->name('permissions');
+        Route::get('/admins', [SetupController::class, 'admins'])->name('admins');
+        Route::get('/officers', [SetupController::class, 'officers'])->name('officers');
+        Route::post('/admins', [SetupController::class, 'saveAdmins'])->name('admins.save');
+        Route::post('/finish', [SetupController::class, 'finish'])->name('finish');
+    });
+});
 
 // ---- Auth ----
 Route::middleware('guest')->group(function () {
@@ -41,10 +55,13 @@ Route::middleware('auth')->group(function () {
 });
 
 // ---- Admin (auth required) ----
-Route::middleware(['auth', 'can:manage-settings'])->prefix('admin')->name('admin.')->group(function () {
+// The HOSxP connection is also step 1 of the setup wizard, before any admin exists.
+Route::middleware('admin.or.setup')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/settings/database', [DatabaseConfigController::class, 'show'])->name('database.show');
     Route::post('/settings/database', [DatabaseConfigController::class, 'update'])->name('database.update');
     Route::post('/settings/database/test', [DatabaseConfigController::class, 'test'])->name('database.test');
+});
+Route::middleware(['auth', 'can:manage-settings'])->prefix('admin')->name('admin.')->group(function () {
     Route::post('/settings/fonts', [FontConfigController::class, 'update'])->name('fonts.update');
     Route::post('/settings/fonts/reset', [FontConfigController::class, 'reset'])->name('fonts.reset');
     Route::get('/facility', [FacilityController::class, 'show'])->name('facility.show');
