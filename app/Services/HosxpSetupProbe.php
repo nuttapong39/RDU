@@ -44,12 +44,14 @@ class HosxpSetupProbe
             return [];
         }
 
-        $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], mb_strtolower($term)).'%';
+        // The escape character is "!", never a backslash: PDO's PostgreSQL parser reads  '\'  as an escaped quote and then
+        // loses the placeholders after it ("Invalid parameter number"). SQLite does not, so only a real HOSxP shows it.
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($term)).'%';
 
         $rows = DB::connection('rdu')->select(
             "SELECT officer_login_name, officer_name FROM officer
               WHERE officer_login_name IS NOT NULL AND officer_login_name <> ''
-                AND (LOWER(officer_login_name) LIKE ? ESCAPE '\\' OR LOWER(officer_name) LIKE ? ESCAPE '\\')
+                AND (LOWER(officer_login_name) LIKE ? ESCAPE '!' OR LOWER(officer_name) LIKE ? ESCAPE '!')
               ORDER BY officer_name, officer_login_name LIMIT ".self::OFFICER_LIMIT,
             [$like, $like]
         );

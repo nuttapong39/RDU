@@ -125,4 +125,30 @@ class SetupHosxpAccessTest extends TestCase
         $this->assertCount(20, $probe->officers('bulk'));
         $this->assertSame([], $probe->officers(''));   // never the whole staff list
     }
+
+    public function test_wildcard_characters_typed_in_the_search_are_taken_literally(): void
+    {
+        $this->fakeHosxp(['officer' => 'officer_login_name TEXT, officer_name TEXT']);
+        DB::connection('rdu')->getPdo()->exec("INSERT INTO officer VALUES ('somchai', 'a'), ('a_b', 'x'), ('50%off', 'y'), ('bang!', 'z')");
+        $probe = app(HosxpSetupProbe::class);
+
+        $this->assertSame(['a_b'], array_column($probe->officers('a_b'), 'username'));   // not "a" + any character
+        $this->assertSame(['50%off'], array_column($probe->officers('50%'), 'username'));
+        $this->assertSame([], $probe->officers('%%%%'));                                  // not "everything"
+        $this->assertSame(['bang!'], array_column($probe->officers('bang!'), 'username'));
+    }
+
+    /** PDO's PostgreSQL parser misreads a backslash inside a quoted ESCAPE clause and drops the placeholders after it. */
+    public function test_the_officer_query_has_no_backslash_that_postgresql_pdo_would_misread(): void
+    {
+        $this->fakeHosxp(['officer' => 'officer_login_name TEXT, officer_name TEXT']);
+        $connection = DB::connection('rdu');
+        $connection->enableQueryLog();
+
+        app(HosxpSetupProbe::class)->officers('som');
+
+        $sql = $connection->getQueryLog()[0]['query'];
+        $this->assertStringNotContainsString('\\', $sql);
+        $this->assertSame(2, substr_count($sql, '?'));
+    }
 }

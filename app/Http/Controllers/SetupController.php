@@ -17,6 +17,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Throwable;
 
@@ -96,13 +98,23 @@ class SetupController extends Controller
         }
     }
 
+    /** Not a permission or missing-table problem: say so, and give the technical reason so it can be reported. */
+    private function unknownReadError(Throwable $e): string
+    {
+        Log::warning('Setup wizard: reading HOSxP officers failed', ['exception' => $e::class, 'message' => $e->getMessage()]);
+
+        $detail = Str::limit(trim(preg_replace('/\s+/', ' ', $e->getMessage())), 220);
+
+        return 'อ่านรายชื่อเจ้าหน้าที่จาก HOSxP ไม่สำเร็จ (ไม่ใช่ปัญหาสิทธิ์หรือตาราง) — รายละเอียดสำหรับแจ้งผู้พัฒนา: '.$detail;
+    }
+
     /** Thai explanation for the page: why the officer list cannot be read. Never includes the server's own message. */
     private function officerReadError(Throwable $e): string
     {
         return match (HosxpSetupProbe::classify($e)) {
             'denied'  => 'ผู้ใช้ฐานข้อมูลอ่านตาราง officer ไม่ได้ — ให้สิทธิ์ SELECT บนตารางนี้ (ดูขั้นที่ 2 ตรวจสิทธิ์ตาราง)',
             'missing' => 'ไม่พบตาราง officer — ตรวจชื่อฐานข้อมูลและ schema ที่ขั้นที่ 1',
-            default   => 'เชื่อมต่อฐานข้อมูล HOSxP ไม่ได้ — ตรวจการตั้งค่าที่ขั้นที่ 1',
+            default   => $this->unknownReadError($e),
         };
     }
 

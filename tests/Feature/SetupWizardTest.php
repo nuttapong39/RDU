@@ -207,6 +207,17 @@ class SetupWizardTest extends TestCase
         $response->assertStatus(503)->assertJsonPath('error', fn ($m) => str_contains($m, 'officer') && ! str_contains($m, 'SQLSTATE'));
     }
 
+    public function test_an_unrecognised_officer_search_failure_carries_its_technical_reason(): void
+    {
+        $this->hosxpConfigured();
+        $this->mock(HosxpSetupProbe::class, function ($mock) {
+            $mock->shouldReceive('officers')->andThrow(new \RuntimeException('SQLSTATE[HY093]: Invalid parameter number'));
+        });
+
+        $this->enterWithCode()->getJson(route('setup.officers', ['q' => 'som']))
+            ->assertStatus(503)->assertJsonPath('error', fn ($m) => str_contains($m, 'Invalid parameter number') && ! str_contains($m, 'ตรวจการตั้งค่าที่ขั้นที่ 1'));
+    }
+
     public function test_saving_admins_when_the_officer_table_cannot_be_read_shows_a_message_not_a_500(): void
     {
         $this->hosxpConfigured();
