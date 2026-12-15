@@ -13,10 +13,12 @@ $serviceName = 'RDUDashboard'
 $log = Join-Path $DataDir 'logs\install.log'
 
 function Say([string] $m) { Write-Host $m; if (Test-Path (Split-Path $log)) { Add-Content $log ("{0} {1}" -f (Get-Date -Format 's'), $m) } }
-function Fail([string] $m) { Say "ERROR: $m"; exit 1 }
+# The installer shows last-error.txt in its error box, so the person installing sees the cause without opening the log.
+function Fail([string] $m) { Say "ERROR: $m"; try { Set-Content (Join-Path $DataDir 'logs\last-error.txt') $m -Encoding ascii } catch { }; exit 1 }
 function PortBusy([int] $p) { [bool](Get-NetTCPConnection -State Listen -LocalPort $p -ErrorAction SilentlyContinue) }
 
 try {
+    Remove-Item (Join-Path $DataDir 'logs\last-error.txt') -ErrorAction SilentlyContinue   # our own marker from an earlier failed run
     # 1. Data folders. Administrators and SYSTEM only: the folder holds .env (APP_KEY) and the HOSxP connection.
     foreach ($d in 'logs','tmp','storage\app\private\config','storage\app\public','storage\framework\cache\data','storage\framework\sessions','storage\framework\views','storage\logs') {
         New-Item -ItemType Directory -Force (Join-Path $DataDir $d) | Out-Null

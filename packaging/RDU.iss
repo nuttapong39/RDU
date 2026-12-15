@@ -141,6 +141,7 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
+  Reason: AnsiString;
 begin
   if CurStep = ssPostInstall then
   begin
@@ -158,9 +159,14 @@ begin
       SaveStringToFile(ExpandConstant('{autoprograms}\RDU Dashboard.url'), '[InternetShortcut]' + #13#10 + 'URL=' + SiteUrl('') + #13#10, False);
     end
     else
-      MsgBox('The files were installed but the service could not be started.' + #13#10 + #13#10 +
-        'Details: ' + DataDir + '\logs\install.log' + #13#10 +
+    begin
+      Reason := 'unknown (see the log)';
+      if LoadStringFromFile(DataDir + '\logs\last-error.txt', Reason) then Reason := Trim(String(Reason));
+      MsgBox('The files were installed but RDU Dashboard could not be started.' + #13#10 + #13#10 +
+        'Reason: ' + String(Reason) + #13#10 + #13#10 +
+        'Log: ' + DataDir + '\logs\install.log' + #13#10 +
         'Fix the cause (for example a port that is in use) and run this installer again; nothing is lost.', mbError, MB_OK);
+    end;
   end;
 end;
 
