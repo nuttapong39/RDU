@@ -104,6 +104,13 @@ class DatabaseConfigTest extends TestCase
         $this->assertEquals('secret123', $conn['password']);
     }
 
+    public function test_the_runtime_connection_gives_up_on_an_unreachable_server_instead_of_hanging(): void
+    {
+        $this->service->save($this->sampleConfig());
+
+        $this->assertSame([\PDO::ATTR_TIMEOUT => 8], $this->service->getConnectionConfig()['options']);
+    }
+
     // ---- Keep existing password when blank ----
 
     public function test_save_keeps_existing_password_when_blank(): void

@@ -88,7 +88,27 @@
         errorEl.classList.add('hidden');
         if (q.length < 2) { results.classList.add('hidden'); return; }
         timer = setTimeout(async () => {
-            const res = await fetch(url + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } });
+            // Say something while waiting, and give up after 20 s: a HOSxP server that cannot be reached must not look like "no result".
+            results.replaceChildren();
+            const wait = text(document.createElement('li'), 'กำลังค้นหา…');
+            wait.className = 'px-3 py-2 text-gray-500';
+            results.append(wait);
+            results.classList.remove('hidden');
+            const stop = new AbortController();
+            const giveUp = setTimeout(() => stop.abort(), 20000);
+            let res;
+            try {
+                res = await fetch(url + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' }, signal: stop.signal });
+            } catch (e) {
+                results.classList.add('hidden');
+                errorEl.textContent = e.name === 'AbortError'
+                    ? 'ไม่มีการตอบกลับภายใน 20 วินาที — เครื่องนี้อาจติดต่อเซิร์ฟเวอร์ HOSxP ไม่ได้ ตรวจที่อยู่/พอร์ตและไฟร์วอลล์ที่ขั้นที่ 1'
+                    : 'ติดต่อระบบนี้ไม่ได้ ลองโหลดหน้าใหม่';
+                errorEl.classList.remove('hidden');
+                return;
+            } finally {
+                clearTimeout(giveUp);
+            }
             const body = await res.json().catch(() => ({}));
             if (!res.ok) {
                 results.classList.add('hidden');

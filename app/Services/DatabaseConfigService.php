@@ -8,6 +8,9 @@ use PDOException;
 
 class DatabaseConfigService
 {
+    /** Seconds to wait for the HOSxP server to answer a connection attempt. */
+    private const CONNECT_TIMEOUT_SECONDS = 8;
+
     private string $configPath;
     private string $backupPath;
 
@@ -58,6 +61,9 @@ class DatabaseConfigService
             'charset'     => $data['charset'] ?? 'utf8',
             'search_path' => $data['schema'] ?? 'public',
             'sslmode'     => 'prefer',
+            // Without this PDO waits for the operating system's TCP timeout (minutes) when the HOSxP server cannot
+            // be reached, and the page that asked just hangs. The connection test already used 5 s.
+            'options'     => [PDO::ATTR_TIMEOUT => self::CONNECT_TIMEOUT_SECONDS],
         ];
     }
 
@@ -119,7 +125,7 @@ class DatabaseConfigService
         try {
             $dsn = "pgsql:host={$host};port={$port};dbname={$database};options='--search_path={$schema}'";
             $pdo = new PDO($dsn, $username, $password, [
-                PDO::ATTR_TIMEOUT         => 5,
+                PDO::ATTR_TIMEOUT         => self::CONNECT_TIMEOUT_SECONDS,
                 PDO::ATTR_ERRMODE         => PDO::ERRMODE_EXCEPTION,
             ]);
 
