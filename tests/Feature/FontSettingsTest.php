@@ -25,8 +25,10 @@ class FontSettingsTest extends TestCase
 
     public function test_settings_pages_are_forbidden_for_non_admin_users(): void
     {
-        $this->actingAs($this->member())->get(route('admin.database.show'))->assertForbidden();
-        $this->actingAs($this->member())
+        $member = $this->member();
+
+        $this->actingAs($member)->get(route('admin.database.show'))->assertForbidden();
+        $this->actingAs($member)
             ->post(route('admin.fonts.update'), ['font_sans' => 'Sarabun', 'font_mono' => 'Fira Code', 'font_scale' => '100'])
             ->assertForbidden();
     }

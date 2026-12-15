@@ -126,14 +126,14 @@ class DatabaseConfigTest extends TestCase
 
     public function test_update_route_validates_required_fields(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $response = $this->actingAs($user)->post(route('admin.database.update'), []);
         $response->assertSessionHasErrors(['host', 'port', 'database', 'username']);
     }
 
     public function test_update_route_requires_password_when_no_config(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $response = $this->actingAs($user)->post(route('admin.database.update'), [
             'host'     => '192.168.1.100',
             'port'     => 5432,
@@ -162,7 +162,7 @@ class DatabaseConfigTest extends TestCase
 
     public function test_show_route_returns_ok(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $response = $this->actingAs($user)->get(route('admin.database.show'));
         $response->assertOk();
         $response->assertViewIs('admin.database.show');
@@ -178,7 +178,7 @@ class DatabaseConfigTest extends TestCase
 
     public function test_test_route_validates_required_fields(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $response = $this->actingAs($user)->postJson(route('admin.database.test'), []);
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['host', 'port', 'database', 'username']);
@@ -186,7 +186,7 @@ class DatabaseConfigTest extends TestCase
 
     public function test_test_route_returns_failure_for_unreachable_host(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $response = $this->actingAs($user)->postJson(route('admin.database.test'), [
             'host'     => '10.255.255.1',
             'port'     => 5432,
@@ -203,7 +203,7 @@ class DatabaseConfigTest extends TestCase
 
     public function test_update_writes_audit_log(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $this->actingAs($user)->post(route('admin.database.update'), [
             'host'     => '192.168.1.100',
             'port'     => 5432,
@@ -220,7 +220,7 @@ class DatabaseConfigTest extends TestCase
 
     public function test_audit_log_does_not_contain_password(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $this->actingAs($user)->post(route('admin.database.update'), [
             'host'     => '192.168.1.100',
             'port'     => 5432,

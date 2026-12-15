@@ -145,7 +145,7 @@ class FullQaTest extends TestCase
 
     public function test_dashboard_sidebar_shows_admin_database_link(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
@@ -259,7 +259,7 @@ class FullQaTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_kpi_detail_sidebar_shows_all_categories(): void
+    public function test_kpi_detail_sidebar_lists_every_category_that_has_an_active_kpi(): void
     {
         $user = User::factory()->create();
         $response = $this->actingAs($user)
@@ -267,7 +267,8 @@ class FullQaTest extends TestCase
             ->assertOk();
 
         $response->assertSee('ยาปฏิชีวนะ', false);
-        $response->assertSee('คุณภาพยา', false);
+        // Drug quality has no active KPI since KPI06 was removed, and an empty category is not listed.
+        $response->assertDontSee('คุณภาพยา', false);
     }
 
     // =========================================================================
@@ -276,7 +277,7 @@ class FullQaTest extends TestCase
 
     public function test_admin_db_config_page_loads(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $this->actingAs($user)
             ->get(route('admin.database.show'))
             ->assertOk()
@@ -285,7 +286,7 @@ class FullQaTest extends TestCase
 
     public function test_admin_db_config_shows_unconfigured_status_when_no_json(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $this->actingAs($user)
             ->get(route('admin.database.show'))
             ->assertOk()
@@ -294,7 +295,7 @@ class FullQaTest extends TestCase
 
     public function test_admin_db_config_form_has_all_required_fields(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $response = $this->actingAs($user)
             ->get(route('admin.database.show'))
             ->assertOk();
@@ -308,7 +309,7 @@ class FullQaTest extends TestCase
 
     public function test_admin_db_config_shows_security_notice(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
         $this->actingAs($user)
             ->get(route('admin.database.show'))
             ->assertOk()
@@ -358,13 +359,14 @@ class FullQaTest extends TestCase
         $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee('lang="th"', false);
     }
 
-    public function test_dashboard_topbar_shows_today_date(): void
+    public function test_dashboard_topbar_does_not_show_a_server_date(): void
     {
+        // Removed on purpose (UI-UX-SPECIFICATION): the server clock is UTC and is not when the data was computed.
         $user = User::factory()->create();
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('ข้อมูล ณ วันที่', false);
+            ->assertDontSee('ข้อมูล ณ วันที่', false);
     }
 
     public function test_dashboard_shows_hospital_name_in_sidebar(): void
@@ -393,7 +395,7 @@ class FullQaTest extends TestCase
 
     public function test_auth_persists_across_multiple_requests(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nuttapong']);   // settings pages: SETTINGS_ADMIN_USERNAMES
 
         $this->actingAs($user);
 

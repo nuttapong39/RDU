@@ -116,7 +116,6 @@ class StatusSnapshotTest extends TestCase
 
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('id="rduScene"', false)
             ->assertSeeText('ผ่านเกณฑ์ '.$counts['pass'])
             ->assertSeeText('ไม่ผ่านเกณฑ์ '.$counts['fail'])
             ->assertSee('สถานะ ณ', false)
@@ -132,11 +131,11 @@ class StatusSnapshotTest extends TestCase
 
         $html = $this->get(route('login'))->assertOk()->getContent();
 
-        $this->assertSame(1, preg_match('#<script type="application/json" id="rduSceneData">(.*?)</script>#s', $html, $m));
-        $data = json_decode($m[1], true);
-        $this->assertCount(count(self::ACTIVE_KPI_CODES), $data['kpis']);
-        foreach ($data['kpis'] as $kpi) {
-            $this->assertSame(['code', 'name', 'category', 'status'], array_keys($kpi));
+        // Only the four status counts reach the page: no per-KPI data is embedded, and no KPI name or figure.
+        $this->assertStringNotContainsString('application/json', $html);
+        $this->assertStringNotContainsString('rduSceneData', $html);
+        foreach (\App\Models\RduIndicator::active()->get() as $indicator) {
+            $this->assertStringNotContainsString($indicator->name, $html);
         }
         $this->assertStringNotContainsString('2.6%', $html);    // KPI09's mock result
         $this->assertStringNotContainsString('892', $html);     // …and its denominator

@@ -194,15 +194,36 @@ class KpiEngineTest extends TestCase
         $this->assertSame('fail', $jan['status']);
     }
 
-    public function test_get_trend_null_pct_for_months_without_data(): void
+    public function test_get_trend_uses_stored_results_for_october_to_december_too(): void
+    {
+        $svc = app(RduCalculationService::class);
+        $ind = RduIndicator::first();
+
+        // Results are stored under the fiscal-year label for every month, October included.
+        RduIndicatorResult::create([
+            'indicator_id' => $ind->id, 'year' => 2568, 'month' => 10,
+            'numerator' => 7, 'denominator' => 10, 'result' => 70.0, 'status' => 'fail', 'calculated_at' => now(),
+        ]);
+
+        $oct = collect($svc->getTrend($ind, 2568))->firstWhere('month', 10);
+
+        $this->assertSame(70.0, $oct['pct']);
+        $this->assertSame(7, $oct['num']);
+        $this->assertSame(10, $oct['den']);
+    }
+
+    public function test_get_trend_counts_a_month_without_a_stored_result_live(): void
     {
         $svc   = app(RduCalculationService::class);
         $ind   = RduIndicator::first();
         $trend = $svc->getTrend($ind, 2568);
 
-        // With no stored results, all pct values should be null
+        // Nothing stored: each month is counted live from the data source, not left as a gap.
         foreach ($trend as $point) {
-            $this->assertNull($point['pct']);
+            $this->assertSame(
+                app(\App\Services\RduQueryService::class)->getDenominator($ind->code, $point['year'], $point['month']),
+                $point['den']
+            );
         }
     }
 
