@@ -1,6 +1,19 @@
 <?php
 
 return [
+    // The release this install is on: a VERSION file at the project root (written by the packaged build) or
+    // RDU_VERSION. Empty on a dev machine or a git-based deploy, which turns the new-version notice off.
+    'version' => trim((string) (env('RDU_VERSION') ?: (is_file(base_path('VERSION')) ? file_get_contents(base_path('VERSION')) : ''))),
+
+    // Looks for a newer GitHub Release now and then and tells admins (ADR 0005: no in-app update button). The request
+    // is a bare GET with a generic User-Agent; it carries nothing about the hospital.
+    'update_check' => [
+        'enabled'   => (bool) env('RDU_UPDATE_CHECK', true),
+        'repo'      => env('RDU_UPDATE_REPO', 'nuttapong39/RDU'),
+        'ttl'       => 60 * 60 * 12,   // seconds between checks
+        'retry_ttl' => 60 * 60,        // after a failure (offline, rate limit)
+    ],
+
     // LEGACY. Admins now live in the system_admins table (ADR 0006, chosen in the setup wizard). An install made before
     // the wizard keeps its admins here: SetupState imports them once on first use and then ignores this list.
     // The default stays 'nuttapong' only because Chiang Klang's production .env never defined the key and relied on it.

@@ -79,6 +79,10 @@ ssh -t nuttapong@192.168.1.244 "cd /var/www/rdu && php artisan rdu:import-drug-c
 
 โรงพยาบาลใหม่**ไม่รัน** `rdu:import-drug-code-sets` (รายการนั้นเป็นของเชียงกลาง) ลำดับ:
 
+> แพ็กเกจติดตั้งบน Windows (ADR 0005, ยังไม่เสร็จ) จะทำขั้น 1–5 ด้านล่างผ่าน **ตัวช่วยติดตั้ง** (`/setup`) ให้ — ดู `docs/plans/installable-package.md`
+> ส่วนการติดตั้งบน Linux ตามนี้ ให้ตั้ง `SETTINGS_ADMIN_USERNAMES=` เป็นค่าว่างใน `.env` (ผู้ดูแลเลือกในตัวช่วยติดตั้ง ไม่ใช่ใน `.env`)
+> แล้วรัน `php artisan rdu:setup-code` บนเครื่อง ได้รหัสสำหรับเปิดหน้า `/setup`
+
 1. ติดตั้ง server และ `deploy.sh` ตาม `docs/SERVER-SETUP-ALMALINUX.md` แล้วตั้งการเชื่อม HOSxP ที่หน้า "ตั้งค่าฐานข้อมูล HOSxP"
 2. **ผู้ดูแลระบบ** เปิด "ข้อมูลสถานบริการ" กรอกชื่อ ชื่อย่อ จังหวัด รหัสหน่วยบริการ 5 หลัก และโลโก้ (ก่อนตั้ง ทุกหน้าแสดงเพียง "RDU Dashboard")
 3. ผู้ดูแลระบบเปิด "ผู้ตั้งค่ารหัสยา" ให้สิทธิ์แก่เภสัชกร
@@ -118,6 +122,7 @@ php artisan db:seed --class=RduIndicatorSeeder
 | ไฟล์ | หมายเหตุ |
 |---|---|
 | `.env` | production: `APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=daily`, `RDU_DB_PASSWORD=` (ว่าง) |
+| `VERSION` | เฉพาะแพ็กเกจติดตั้ง: เลขรุ่น เช่น `1.0.0` — ถ้ามีไฟล์นี้ (หรือ `RDU_VERSION`) ระบบจะแจ้งผู้ดูแลเมื่อมี GitHub Release ใหม่กว่า (`RDU_UPDATE_CHECK=false` ปิดได้) เครื่อง dev/เชียงกลางไม่มีไฟล์นี้ จึงไม่ตรวจ |
 | `storage/app/private/config/rdu_database.json` | รหัส HOSxP เข้ารหัสด้วย `APP_KEY` ของเครื่องนั้น — ใช้ข้ามเครื่องได้เฉพาะเมื่อ `APP_KEY` เหมือนกัน |
 | `vendor/`, `node_modules/`, `public/build/` | สร้างด้วย `composer install` / `npm ci && npm run build` |
 
@@ -157,3 +162,11 @@ php artisan db:seed --class=RduIndicatorSeeder
 
 **Maintainer:** Nuttapong (ckhossystem@gmail.com)
 **Last updated:** 2026-10-07
+
+---
+
+## 7. ฐานข้อมูลของแอป: PostgreSQL หรือ SQLite
+
+โค้ดฝั่งแอป (ตารางผู้ใช้ ตั้งค่า ชุดรหัสยา ผลตัวชี้วัด) ใช้ได้ทั้งสองแบบ เลือกที่ `.env` (`DB_CONNECTION=pgsql` หรือ `sqlite` + `DB_DATABASE=<path ของไฟล์ .sqlite>`)
+เชียงกลางยังใช้ PostgreSQL ส่วนแพ็กเกจ Windows ใช้ SQLite (เปิด WAL + busy timeout ใน `config/database.php`) ค่าตั้งต้น session/cache เป็นแบบไฟล์ ไม่ต้องมีตารางใน DB
+การเชื่อม HOSxP แยกต่างหากและเป็น PostgreSQL เท่านั้น

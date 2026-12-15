@@ -75,6 +75,7 @@
     @endif
 
     @include('partials.setup-banner')
+    @include('partials.update-notice')
 
     @yield('content')
 </div>

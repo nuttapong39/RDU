@@ -1,6 +1,6 @@
 # แผน: แพ็กเกจติดตั้งง่ายสำหรับโรงพยาบาลทั้งจังหวัดน่าน
 
-สถานะ: **แผน — ยังไม่ลงมือ** (สรุปจากการซักถาม 2026-12-15) · รอผู้ใช้ยืนยันก่อนเริ่ม Phase 0
+สถานะ: **Phase 1 เสร็จ (2026-12-15)** · Phase 0 (spike บน Windows VM) และ Phase 2–4 ยังไม่เริ่ม — รอ VM ว่างและยืนยันเรื่องใบอนุญาต
 อ้างอิง: [ADR 0005](../adr/0005-distribute-as-a-self-contained-windows-package.md), [ADR 0006](../adr/0006-system-admins-and-setup-state-live-in-the-app-database.md),
 [ADR 0004](../adr/0004-drug-code-sets-are-configured-per-hospital.md), CONTEXT.md ("ตัวช่วยติดตั้ง", "ผู้ดูแลระบบ")
 

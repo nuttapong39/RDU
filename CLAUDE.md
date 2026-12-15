@@ -13,7 +13,7 @@
 | Web Server | Dev: Apache (XAMPP, Windows) · Production: nginx + PHP-FPM (AlmaLinux 9, Proxmox LXC) — ไม่ใช้ Docker |
 | Backend | Laravel 12 (PHP 8.2+ — dev 8.2, production 8.3) |
 | Frontend | Blade + Chart.js |
-| Application DB | PostgreSQL (`rdu_dashboard`) |
+| Application DB | PostgreSQL (`rdu_dashboard`) บน dev/เชียงกลาง · SQLite ในแพ็กเกจ Windows ของโรงพยาบาลอื่น (ADR 0005) — โค้ดฝั่งแอปต้องเขียนให้ใช้ได้ทั้งสองแบบ ส่วนคำสั่ง SQL ฝั่ง HOSxP เป็น PostgreSQL เท่านั้น |
 | Hospital DB | HOSxP / PostgreSQL — **SELECT ONLY** |
 | Tools | Composer, Node.js, NPM |
 
@@ -246,6 +246,7 @@ Read-Only Tests ที่ต้องผ่านก่อน Production:
 | UI/UX Design | `docs/UI-UX-SPECIFICATION.md` |
 | Testing Strategy | `docs/TESTING-STRATEGY.md` |
 | Phase Roadmap | `docs/DEVELOPMENT-PHASES.md` |
+| แพ็กเกจติดตั้ง Windows + ตัวช่วยติดตั้ง + ผู้ดูแลระบบในฐานข้อมูล (แผน/ADR) | `docs/plans/installable-package.md`, `docs/adr/0005-*.md`, `docs/adr/0006-*.md` |
 | ชุดรหัสยา + ข้อมูลสถานบริการ (แผน/ADR) | `docs/plans/drug-code-sets-and-facility-profile.md`, `docs/adr/0004-*.md` |
 | Dev → Production deploy, ปัญหาที่เคยเจอ | `DEPLOYMENT.md` |
 | ติดตั้ง production server (AlmaLinux) | `docs/SERVER-SETUP-ALMALINUX.md` |
