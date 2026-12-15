@@ -39,7 +39,6 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\RDU Dashboard (open in browser)"; Filename: "{code:SiteUrl}"
 Name: "{autoprograms}\RDU Dashboard (command prompt)"; Filename: "{cmd}"; Parameters: "/k cd /d ""{app}"" && echo Type: rdu rdu:setup-code"; WorkingDir: "{app}"
 
 [Run]
@@ -49,6 +48,7 @@ Filename: "{code:SiteUrl}/setup"; Description: "Open the setup wizard in the bro
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\runtime\pre-uninstall.ps1"" -InstallDir ""{app}"""; Flags: runhidden waituntilterminated; RunOnceId: "RduRemoveService"
 
 [UninstallDelete]
+Type: files; Name: "{autoprograms}\RDU Dashboard.url"
 ; Program folder only (files PHP/WinSW created after install). The data folder under ProgramData is never touched.
 Type: filesandordirs; Name: "{app}"
 
@@ -69,6 +69,27 @@ begin
   Result := FreshInstall;
 end;
 
+{ Reads "port": N from install.json (written by post-install.ps1); Fallback if missing or unreadable. }
+function SavedPort(Fallback: Integer): Integer;
+var
+  Json: AnsiString;
+  Digits: String;
+  I: Integer;
+begin
+  Result := Fallback;
+  if not LoadStringFromFile(DataDir + '\install.json', Json) then Exit;
+  I := Pos('"port":', String(Json));
+  if I = 0 then Exit;
+  Digits := '';
+  I := I + 7;
+  while (I <= Length(Json)) and ((Json[I] = ' ') or ((Json[I] >= '0') and (Json[I] <= '9'))) do
+  begin
+    if Json[I] <> ' ' then Digits := Digits + Json[I];
+    I := I + 1;
+  end;
+  Result := StrToIntDef(Digits, Fallback);
+end;
+
 function ReadPort: Integer;
 begin
   Result := StrToIntDef(Trim(PortPage.Values[0]), 0);
@@ -82,20 +103,11 @@ end;
 
 procedure InitializeWizard;
 var
-  Saved: String;
   Default: Integer;
 begin
-  Default := 80;
   FreshInstall := not FileExists(DataDir + '\.env');
   { Upgrade: keep the port chosen last time. }
-  if LoadStringFromFile(DataDir + '\install.json', Saved) then
-  begin
-    if Pos('"port":', Saved) > 0 then
-    begin
-      Delete(Saved, 1, Pos('"port":', Saved) + 6);
-      Default := StrToIntDef(Trim(Copy(Saved, 1, Pos(',', Saved) - 1)), 80);
-    end;
-  end;
+  Default := SavedPort(80);
   PortPage := CreateInputQueryPage(wpSelectDir, 'Web address', 'Which port should RDU Dashboard use?',
     'Other computers open it as http://<this computer>:<port>. Port 80 means no ":port" is needed. ' +
     'If 80 is taken by another program, the installer switches to 8080 by itself.');
@@ -129,7 +141,6 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
-  Saved: String;
 begin
   if CurStep = ssPostInstall then
   begin
@@ -142,14 +153,9 @@ begin
     begin
       InstalledOk := True;
       { post-install may have moved from 80 to 8080: read what it settled on }
-      if FileExists(DataDir + '\install.json') then
-      begin
-        if LoadStringFromFile(DataDir + '\install.json', Saved) and (Pos('"port":', Saved) > 0) then
-        begin
-          Delete(Saved, 1, Pos('"port":', Saved) + 6);
-          UsedPort := StrToIntDef(Trim(Copy(Saved, 1, Pos(',', Saved) - 1)), UsedPort);
-        end;
-      end;
+      UsedPort := SavedPort(UsedPort);
+      { The shortcut is written here, not in [Icons], because the final port is only known now. }
+      SaveStringToFile(ExpandConstant('{autoprograms}\RDU Dashboard.url'), '[InternetShortcut]' + #13#10 + 'URL=' + SiteUrl('') + #13#10, False);
     end
     else
       MsgBox('The files were installed but the service could not be started.' + #13#10 + #13#10 +
@@ -160,14 +166,14 @@ end;
 
 procedure CurPageChanged(CurPageID: Integer);
 var
-  Code: String;
+  Code: AnsiString;
 begin
   if (CurPageID = wpFinished) and InstalledOk then
   begin
     if LoadStringFromFile(DataDir + '\storage\app\private\config\setup-code.txt', Code) then
       WizardForm.FinishedLabel.Caption :=
         'RDU Dashboard is running at ' + SiteUrl('') + #13#10 + #13#10 +
-        'SETUP CODE (type it on the first page of the setup wizard):' + #13#10 + Trim(Code) + #13#10 + #13#10 +
+        'SETUP CODE (type it on the first page of the setup wizard):' + #13#10 + Trim(String(Code)) + #13#10 + #13#10 +
         'The code is also kept in ' + DataDir + '\storage\app\private\config\setup-code.txt (administrators only). ' +
         'Back up ' + DataDir + '\.env: without its APP_KEY the saved HOSxP password cannot be read.'
     else

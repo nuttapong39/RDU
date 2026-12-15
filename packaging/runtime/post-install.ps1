@@ -42,6 +42,7 @@ try {
     $phpExe  = Join-Path $InstallDir 'php\php.exe'
     $artisan = Join-Path $InstallDir 'app\artisan'
     function Artisan([string[]] $a) {
+        $ErrorActionPreference = 'Continue'   # PHP's stderr must not abort the script; the exit code decides
         $out = & $phpExe -c (Join-Path $InstallDir 'php\php.ini') -d "extension_dir=$(Join-Path $InstallDir 'php\ext')" $artisan @a 2>&1
         $out | ForEach-Object { Say "$_" }
         return $LASTEXITCODE
@@ -79,7 +80,8 @@ try {
     }
     if (-not $up) { Fail 'The service started but the web page does not answer. See the logs folder.' }
 
-    Set-Content (Join-Path $DataDir 'install.json') (@{ port = $Port; url = $url; installed_at = (Get-Date -Format 's') } | ConvertTo-Json) -Encoding utf8
+    # Fixed key order and plain ASCII: the installer's own script reads "port" back from this file.
+    Set-Content (Join-Path $DataDir 'install.json') ('{{"port":{0},"url":"{1}","installed_at":"{2}"}}' -f $Port, $url, (Get-Date -Format 's')) -Encoding ascii
     Say "READY $url"
     exit 0
 }
