@@ -195,6 +195,30 @@ class SetupWizardTest extends TestCase
 
     // ---- Admins ----
 
+    public function test_an_officer_search_that_cannot_read_hosxp_says_why_instead_of_failing_silently(): void
+    {
+        $this->hosxpConfigured();
+        $this->mock(HosxpSetupProbe::class, function ($mock) {
+            $mock->shouldReceive('officers')->andThrow(new \RuntimeException('SQLSTATE[42501]: permission denied for table officer'));
+        });
+
+        $response = $this->enterWithCode()->getJson(route('setup.officers', ['q' => 'som']));
+
+        $response->assertStatus(503)->assertJsonPath('error', fn ($m) => str_contains($m, 'officer') && ! str_contains($m, 'SQLSTATE'));
+    }
+
+    public function test_saving_admins_when_the_officer_table_cannot_be_read_shows_a_message_not_a_500(): void
+    {
+        $this->hosxpConfigured();
+        $this->mock(HosxpSetupProbe::class, function ($mock) {
+            $mock->shouldReceive('officer')->andThrow(new \RuntimeException('permission denied'));
+        });
+
+        $this->enterWithCode()->from(route('setup.admins'))
+            ->post(route('setup.admins.save'), ['admins' => ['somchai'], 'password' => 'x'])
+            ->assertRedirect(route('setup.admins'))->assertSessionHasErrors('admins');
+    }
+
     public function test_officers_are_searched_by_term(): void
     {
         $this->hosxpConfigured();

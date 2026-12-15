@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * The setup wizard (CONTEXT.md "ตัวช่วยติดตั้ง", ADR 0006). The HOSxP connection, the facility profile and the drug
@@ -88,7 +89,21 @@ class SetupController extends Controller
     {
         abort_unless($this->database->hasConfig(), 409);
 
-        return response()->json($this->probe->officers((string) $request->query('q', '')));
+        try {
+            return response()->json($this->probe->officers((string) $request->query('q', '')));
+        } catch (Throwable $e) {
+            return response()->json(['error' => $this->officerReadError($e)], 503);
+        }
+    }
+
+    /** Thai explanation for the page: why the officer list cannot be read. Never includes the server's own message. */
+    private function officerReadError(Throwable $e): string
+    {
+        return match (HosxpSetupProbe::classify($e)) {
+            'denied'  => 'ผู้ใช้ฐานข้อมูลอ่านตาราง officer ไม่ได้ — ให้สิทธิ์ SELECT บนตารางนี้ (ดูขั้นที่ 2 ตรวจสิทธิ์ตาราง)',
+            'missing' => 'ไม่พบตาราง officer — ตรวจชื่อฐานข้อมูลและ schema ที่ขั้นที่ 1',
+            default   => 'เชื่อมต่อฐานข้อมูล HOSxP ไม่ได้ — ตรวจการตั้งค่าที่ขั้นที่ 1',
+        };
     }
 
     public function saveAdmins(Request $request, HisAuthService $his): RedirectResponse
@@ -108,7 +123,11 @@ class SetupController extends Controller
         $chosen = [];
         $errors = [];
         foreach (array_values($data['admins']) as $i => $username) {
-            $officer = $this->probe->officer($username);
+            try {
+                $officer = $this->probe->officer($username);
+            } catch (Throwable $e) {
+                return back()->withErrors(['admins' => $this->officerReadError($e)])->withInput(['admins' => $data['admins']]);
+            }
             if ($officer === null) {
                 $errors["admins.{$i}"] = "ไม่พบเจ้าหน้าที่ \"{$username}\" ใน HOSxP";
                 continue;

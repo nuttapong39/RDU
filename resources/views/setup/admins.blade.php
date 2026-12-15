@@ -17,12 +17,16 @@
             <label for="officer-search" class="block text-sm font-medium text-gray-700 mb-1">ค้นหาเจ้าหน้าที่ (ชื่อหรือชื่อผู้ใช้ HOSxP)</label>
             <input id="officer-search" type="search" autocomplete="off" placeholder="พิมพ์ตั้งแต่ 2 ตัวอักษร"
                    class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <p id="officer-error" class="hidden mt-2 text-sm text-red-700" role="alert"></p>
             <ul id="officer-results" class="mt-2 divide-y divide-gray-100 rounded-md border border-gray-200 hidden text-sm" role="listbox" aria-label="ผลการค้นหา"></ul>
         </div>
 
         <div>
             <h2 class="text-sm font-medium text-gray-700 mb-1">ผู้ดูแลระบบที่เลือก <span class="text-gray-400 font-normal">(คนแรกในรายการต้องยืนยันตัวตน)</span></h2>
-            <ul id="chosen" class="rounded-md border border-gray-200 divide-y divide-gray-100 text-sm min-h-10"></ul>
+            <ul id="chosen" class="rounded-md border border-gray-200 divide-y divide-gray-100 text-sm"></ul>
+            <p id="chosen-empty" class="rounded-md border border-dashed border-gray-300 bg-gray-50 px-3 py-3 text-sm text-gray-500">
+                ยังไม่ได้เลือก — พิมพ์ชื่อในช่องค้นหาด้านบน แล้ว<strong>คลิกชื่อ</strong>ที่ขึ้นมา (ช่องนี้พิมพ์เองไม่ได้)
+            </p>
             @error('admins') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
             @foreach($errors->get('admins.*') as $messages)
                 @foreach($messages as $message)<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@endforeach
@@ -50,6 +54,9 @@
     const search  = document.getElementById('officer-search');
     const results = document.getElementById('officer-results');
     const chosen  = document.getElementById('chosen');
+    const empty   = document.getElementById('chosen-empty');
+    const errorEl = document.getElementById('officer-error');
+    const refresh = () => empty.classList.toggle('hidden', chosen.children.length > 0);
     const initial = @json(old('admins', $current->pluck('username')->all()));
     const names   = @json($current->pluck('name', 'username'));
     const url     = @json(route('setup.officers'));
@@ -67,9 +74,10 @@
         const remove = text(document.createElement('button'), 'เอาออก');
         remove.type = 'button';
         remove.className = 'text-xs text-red-700 underline cursor-pointer';
-        remove.addEventListener('click', () => li.remove());
+        remove.addEventListener('click', () => { li.remove(); refresh(); });
         li.append(input, label, remove);
         chosen.append(li);
+        refresh();
     }
 
     initial.forEach(u => addChosen(u, names[u] || ''));
@@ -77,11 +85,18 @@
     search.addEventListener('input', () => {
         clearTimeout(timer);
         const q = search.value.trim();
+        errorEl.classList.add('hidden');
         if (q.length < 2) { results.classList.add('hidden'); return; }
         timer = setTimeout(async () => {
             const res = await fetch(url + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } });
-            if (!res.ok) return;
-            const rows = await res.json();
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                results.classList.add('hidden');
+                errorEl.textContent = body.error || 'ค้นหาไม่ได้ (รหัส ' + res.status + ') — ตรวจการเชื่อมต่อที่ขั้นที่ 1';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            const rows = body;
             results.replaceChildren();
             results.classList.remove('hidden');
             if (rows.length === 0) { const li = text(document.createElement('li'), 'ไม่พบเจ้าหน้าที่'); li.className = 'px-3 py-2 text-gray-500'; results.append(li); return; }
