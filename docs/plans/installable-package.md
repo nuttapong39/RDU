@@ -1,6 +1,6 @@
 # แผน: แพ็กเกจติดตั้งง่ายสำหรับโรงพยาบาลทั้งจังหวัดน่าน
 
-สถานะ: **Phase 1 เสร็จ (2026-12-15)** · Phase 0 (spike บน Windows VM) และ Phase 2–4 ยังไม่เริ่ม — รอ VM ว่างและยืนยันเรื่องใบอนุญาต
+สถานะ: **Phase 1 เสร็จ (2026-12-15)** · Phase 0 ทำบางส่วนแล้ว (ผลด้านล่าง) ส่วน Windows Service และ VM สะอาดยังไม่ได้ทดสอบ · Phase 2–4 ยังไม่เริ่ม
 อ้างอิง: [ADR 0005](../adr/0005-distribute-as-a-self-contained-windows-package.md), [ADR 0006](../adr/0006-system-admins-and-setup-state-live-in-the-app-database.md),
 [ADR 0004](../adr/0004-drug-code-sets-are-configured-per-hospital.md), CONTEXT.md ("ตัวช่วยติดตั้ง", "ผู้ดูแลระบบ")
 
@@ -33,6 +33,23 @@
 
 ผลที่ต้องได้: ตัวเลือกที่ชนะ + เวลาโหลดหน้า Overview (ข้อมูลจริง) + ขนาดแพ็กเกจ + พฤติกรรมเมื่อ HOSxP ช้า/ไม่ตอบ
 ตรวจด้วยว่า SQLite รับโหลดเขียนของแอปนี้ไหว (ผลคำนวณ, audit, doctor aliases; แคชและเซสชันเป็นไฟล์)
+
+### ผล spike รอบแรก (2026-12-15) — บนเครื่อง dev (Windows 11, พอร์ต 8120, SQLite + HOSxP จำลอง; ไม่ใช่ VM สะอาด)
+
+**ตัดสินใจเบื้องต้น: Caddy + `php-cgi` หลายตัว (PHP 8.3 NTS)** — ยังต้องยืนยันซ้ำบน VM สะอาดและเรื่อง Windows Service
+
+| ตัวเลือก | ผล |
+|---|---|
+| FrankenPHP 1.14.1 (zip 60 MB) | **ไม่ผ่านบนเครื่องนี้**: PHP ที่แถมมาเป็น *snapshot 8.6.0* (build พ.ย. 2026) ต้องใช้ VC++ runtime 14.51 แต่เครื่องมี 14.44 → โปรเซสจบทันทีโดยไม่ตอบคำขอ (ไม่มี error ที่ผู้ใช้เห็น) ต้องแถม runtime ใหม่ไปกับตัวติดตั้ง และ PHP 8.6 ยังไม่ใช่รุ่นเสถียรที่ Laravel 12 รองรับ → ความเสี่ยงสูงเกินไปสำหรับโรงพยาบาลจริง |
+| Caddy 2.11.9 (zip 17 MB) + PHP 8.3.37 NTS x64 (zip 33 MB) | **ผ่าน**: Laravel 12.69 บูตได้, `/login` `/setup` ตอบ 200, extension ที่แอปต้องใช้ครบ (`composer check-platform-reqs --no-dev` ผ่าน; โหลด `pdo_pgsql` `pdo_sqlite` `mbstring` `openssl` `fileinfo` `curl` `intl` `gd` `zip` ได้) ใช้ VC++ 14.44 ที่มีอยู่ได้ |
+
+ตัวเลข Caddy + `php-cgi` 4 ตัว (หน้า `/login` ที่เปิดฐานข้อมูล, ยังไม่ใช่หน้า Overview ข้อมูลจริง):
+- 1 คำขอพร้อมกัน ≈ 42 req/s (p50 22 ms) · 4–16 พร้อมกัน ≈ 103 req/s (p95 < 190 ms) ไม่มีคำขอที่ล้ม
+- หน่วยความจำ ≈ 46 MB ต่อ `php-cgi` + 38 MB Caddy ≈ 220 MB รวม 4 ตัว
+- **ค่า Caddy ที่ต้องใช้**: `php_fastcgi` ต้องมี `lb_try_duration 3s`, `lb_try_interval 100ms`, `fail_duration 10s`, `max_fails 1` — ไม่ใส่ แล้ว worker ตายหนึ่งตัว คำขอ 70 จาก 80 ได้ 502 (ตัวที่ตายตอบเร็วจน `least_conn` ส่งงานให้ซ้ำ) ใส่แล้ว 80/80 ผ่าน
+- การ **เริ่ม `php-cgi` ที่ตายขึ้นใหม่เอง** ยังไม่ได้ทดสอบ → ตัวห่อ service ต้องดูแลกลุ่ม process (ตัวสคริปต์ตัวคุมเอง หรือ WinSW ตัวต่อ worker)
+
+**ยังไม่ได้ทำ (ต้องมี VM สะอาด + สิทธิ์ผู้ดูแลเครื่อง + ดาวน์โหลด WinSW/NSSM):** ติดตั้งเป็น Windows Service, เริ่มเองหลังรีบูต, เวลาโหลดหน้า Overview จาก HOSxP จริง, พฤติกรรมเมื่อ HOSxP ช้า, โหลดเขียนพร้อมกันบน SQLite
 
 ## 4. Phase 1 — ปรับแอป (ทำได้บนเครื่อง dev โดยไม่ต้องมีตัวติดตั้ง)
 
