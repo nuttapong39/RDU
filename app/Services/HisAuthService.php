@@ -29,16 +29,16 @@ class HisAuthService
 
             $officer = $connection->table('officer')
                 ->where('officer_login_name', $username)
-                ->select(['officer_login_name', 'officer_login_password_md5', 'officer_login_password', 'officer_name'])
+                ->select(['officer_login_name', 'officer_login_password_md5', 'officer_login_password', 'officer_name', 'officer_active'])
                 ->first();
         } catch (\Exception $e) {
             return null;
         }
 
-        if (! $officer || ! $this->verifyPassword($password, $officer)) {
+        // A switched-off account gets the same answer as a wrong password, so nothing is learned from it.
+        if (! $officer || ! $this->isInUse($officer) || ! $this->verifyPassword($password, $officer)) {
             return null;
         }
-
 
         return $this->syncLocalUser($username, $officer->officer_name ?? null);
     }
@@ -70,6 +70,12 @@ class HisAuthService
     public function isAvailable(): bool
     {
         return $this->configService->hasConfig();
+    }
+
+    /** HOSxP switches an account off with officer_active = 'N'; one that was never filled in still works in HOSxP. */
+    private function isInUse(object $officer): bool
+    {
+        return strtoupper(trim((string) ($officer->officer_active ?? ''))) !== 'N';
     }
 
     private function verifyPassword(string $input, object $officer): bool
