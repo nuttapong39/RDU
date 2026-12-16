@@ -7,63 +7,118 @@
 <style>
 @font-face{font-family:"Noto Sans Thai Guide";src:url("fonts/NotoSansThai-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:"Noto Sans Thai Guide";src:url("fonts/NotoSansThai-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
-:root{--ink:#1f2340;--mute:#5b6178;--line:#e4e2f4;--brand:#4f2fd0;--soft:#f5f3ff}
+:root{--ink:#1f2340;--mute:#5b6178;--line:#e4e2f4;--brand:#4f2fd0;--deep:#3a1f9e;--soft:#f5f3ff;--ok:#0f7a55;--shadow:0 1px 2px rgba(40,25,110,.06),0 6px 20px rgba(40,25,110,.06)}
 *{box-sizing:border-box}
-html{font-size:16px}
-body{margin:0;font-family:"Noto Sans Thai Guide","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:1rem;line-height:1.75;color:var(--ink);background:#fbfaff}
-header{background:linear-gradient(135deg,#ece8ff,#cfc2ff);padding:40px 20px 32px;text-align:center}
-header h1{margin:0;font-size:2rem;line-height:1.35;color:#3a1f9e}
-header p{margin:6px 0 18px;color:var(--mute)}
-.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;border:0;border-radius:10px;padding:13px 26px;font:inherit;font-weight:700;cursor:pointer}
-.btn.alt{background:#fff;color:var(--brand);border:1px solid #b9aef0;margin-left:8px}
-.meta{font-size:.9rem;color:var(--mute);margin-top:12px;overflow-wrap:anywhere}
-main{max-width:880px;margin:0 auto;padding:12px 18px 60px}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-nav a{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:3px 14px;text-decoration:none;color:var(--brand);font-size:.92rem}
-h2{margin:38px 0 12px;font-size:1.4rem;border-bottom:3px solid var(--line);padding-bottom:6px}
-h3{margin:0 0 6px;font-size:1.1rem}
-table{width:100%;border-collapse:collapse;background:#fff}
-td,th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+html{font-size:16px;scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans Thai Guide","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:1rem;line-height:1.75;color:var(--ink);background:#f8f7fe}
+.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+a{color:var(--brand)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #8b74f0;outline-offset:2px}
+header{background:linear-gradient(135deg,#efebff,#d3c8ff);padding:40px 20px}
+.hero{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:32px}
+.hero>div{flex:1;min-width:0}
+.hero .art{flex:0 0 300px;width:300px;height:auto}
+.tag{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:20px;padding:2px 14px;font-size:.85rem;color:var(--deep);box-shadow:var(--shadow)}
+header h1{margin:12px 0 0;font-size:2.1rem;line-height:1.35;color:var(--deep)}
+header p{margin:6px 0 18px;color:#4a4f6b}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--brand);color:#fff;text-decoration:none;border:1px solid var(--brand);border-radius:12px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:background .15s}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:#fff;color:var(--brand);border-color:#b9aef0}
+.btn.alt:hover{background:var(--soft)}
+.meta{font-size:.82rem;color:#4a4f6b;margin-top:14px;overflow-wrap:anywhere}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line)}
+nav div{max-width:980px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 14px}
+nav a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:20px;padding:4px 12px;text-decoration:none;color:var(--brand);font-size:.9rem}
+nav a:hover{background:var(--soft)}
+main{max-width:880px;margin:0 auto;padding:24px 18px 60px}
+.flow{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.flow li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 10px;text-align:center;box-shadow:var(--shadow)}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:-16px;top:50%;width:9px;height:9px;border-top:2px solid #9d8ee8;border-right:2px solid #9d8ee8;transform:translateY(-50%) rotate(45deg)}
+.flow b{display:block;line-height:1.5}
+.flow span:not(.badge){font-size:.85rem;color:var(--mute);display:block}
+.badge{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--soft);color:var(--brand);margin-bottom:6px}
+.badge .ic{width:26px;height:26px}
+h2{display:flex;align-items:center;gap:12px;margin:44px 0 14px;font-size:1.4rem;line-height:1.4;scroll-margin-top:60px}
+h2 .badge{width:44px;height:44px;margin:0;background:var(--brand);color:#fff;flex:none}
+h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:1.1rem}
+h3 .ic{color:var(--brand)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.card .badge{flex:none;margin:0;width:42px;height:42px}
+.card b{display:block}
+.card p{margin:0;font-size:.95rem;color:#3d415c}
+.ok{display:flex;gap:10px;align-items:center;background:#e9f8f1;border:1px solid #bfe8d6;border-radius:12px;padding:10px 14px;color:var(--ok)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+td,th{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+tr:last-child>*{border-bottom:0}
 th{background:var(--soft)}
 ol.steps{list-style:none;padding:0;counter-reset:s}
-ol.steps>li{counter-increment:s;position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 18px 68px;margin:14px 0}
+ol.steps>li{counter-increment:s;position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px 18px 68px;margin:16px 0;box-shadow:var(--shadow)}
 ol.steps>li::before{content:counter(s);position:absolute;left:18px;top:18px;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+ol.steps>li:not(:last-child)::after{content:"";position:absolute;left:34px;top:100%;height:17px;border-left:2px dashed #b9aef0}
 figure{margin:12px 0 4px;text-align:center}
-figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
 figure.small img{max-width:440px;width:100%}
 figcaption{font-size:.85rem;color:var(--mute)}
-.note{background:#fff7e6;border-left:4px solid #e79a00;padding:8px 14px;border-radius:6px}
-pre{background:#232046;color:#f1efff;padding:14px;border-radius:10px;overflow-x:auto;font-size:.85rem;line-height:1.6}
+.note{display:flex;gap:10px;background:#fff7e6;border:1px solid #f3dca5;border-radius:12px;padding:10px 14px}
+.note>.ic{color:#b97a00;margin-top:.3em}
+.sent{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sent ul{list-style:none;margin:8px 0 0;padding:0}
+.sent li{display:flex;gap:8px;align-items:flex-start}
+.sent li .ic{margin-top:.35em}
+.sent .yes .ic{color:var(--ok)}
+.sent .no .ic{color:#b3261e}
+.sent .card{display:block}
+pre{background:#232046;color:#f1efff;padding:14px;border-radius:12px;overflow-x:auto;font-size:.85rem;line-height:1.6}
 code{background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 pre code{background:none;padding:0}
-footer{text-align:center;color:var(--mute);font-size:.9rem;padding:22px;border-top:1px solid var(--line)}
-@media (max-width:560px){ol.steps>li{padding:58px 14px 14px}ol.steps>li::before{top:14px;left:14px}.btn.alt{margin:8px 0 0}}
-@media print{nav,.btn{display:none}body{background:#fff;font-size:11pt}header{background:none}figure,tr,.note{break-inside:avoid}pre{background:#fff;color:#000;border:1px solid #999;white-space:pre-wrap}figure img{max-height:105mm;width:auto}}
-summary{cursor:pointer;color:var(--brand);font-weight:700;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;color:var(--brand);font-weight:700;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+footer{text-align:center;color:var(--mute);font-size:.9rem;padding:26px;border-top:1px solid var(--line);background:#fff}
+footer .ic{width:28px;height:28px;color:var(--brand)}
+@media (max-width:760px){.hero{flex-direction:column;text-align:center}.hero .art{display:none}.btns{justify-content:center}.flow{grid-template-columns:1fr 1fr}.flow li::after{display:none}.cards,.sent{grid-template-columns:1fr}}
+@media (max-width:560px){header h1{font-size:1.7rem}ol.steps>li{padding:62px 14px 14px}ol.steps>li::before{top:14px;left:14px}ol.steps>li:not(:last-child)::after{left:30px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.btns,.hero .art{display:none}body{background:#fff;font-size:11pt}header{background:none;padding:0}.hero{display:block;text-align:center}*{box-shadow:none!important}figure,tr,.note,.card,.flow li{break-inside:avoid}h2{break-after:avoid}pre{background:#fff;color:#000;border:1px solid #999;white-space:pre-wrap}figure img{max-height:105mm;width:auto}h2 .badge,ol.steps>li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></symbol><symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 18H4v-8h16v8h-3M7 14h10v7H7z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol><symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9m-4 4 3 3"/></symbol><symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5m6-5v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16M8 16v-5m5 5V7m5 9v-3"/></symbol><symbol id="i-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0M12 19h.01"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3l9-9a4 4 0 0 1-2-2zm0 0a4 4 0 0 1 5-3l-3 3 2 2 3-3a4 4 0 0 1-2 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol><symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7zM8.5 8.5l7 7"/></symbol><symbol id="i-hospital" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M12 7v6M9 10h6M10 21v-4h4v4"/></symbol></svg>
 <header>
-  <h1>คู่มือติดตั้ง RDU Dashboard</h1>
-  <p>ระบบติดตามตัวชี้วัดการใช้ยาอย่างสมเหตุผล สำหรับโรงพยาบาลที่ใช้ HOSxP</p>
-  <a class="btn" href="{{FILE}}" download>⬇ ดาวน์โหลดตัวติดตั้ง รุ่น {{VERSION}}</a>
-  <button class="btn alt" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>
-  <div class="meta">{{FILE}} · {{SIZE}} MB<br>SHA-256: {{SHA256}}</div>
+  <div class="hero">
+  <div>
+    <span class="tag"><svg class="ic" aria-hidden="true"><use href="#i-hospital"/></svg> สำหรับโรงพยาบาลที่ใช้ HOSxP</span>
+    <h1>คู่มือติดตั้ง RDU Dashboard</h1>
+    <p>ระบบติดตามตัวชี้วัดการใช้ยาอย่างสมเหตุผล ติดตั้งด้วยไฟล์เดียว</p>
+    <div class="btns">
+      <a class="btn" href="{{FILE}}" download><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> ดาวน์โหลดตัวติดตั้ง รุ่น {{VERSION}}</a>
+      <button class="btn alt" onclick="window.print()"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg> พิมพ์ / บันทึกเป็น PDF</button>
+    </div>
+    <div class="meta">{{FILE}} · {{SIZE}} MB<br>SHA-256: {{SHA256}}</div>
+  </div>
+  <svg class="art" viewBox="0 0 300 220" role="img" aria-label="ภาพประกอบ: หน้ารายงานตัวชี้วัด">
+    <rect x="8" y="14" width="252" height="172" rx="16" fill="#fff" stroke="#b9aef0" stroke-width="2"/>
+    <path d="M8 46h252" stroke="#e4e2f4" stroke-width="2"/>
+    <circle cx="28" cy="30" r="5" fill="#f28b82"/><circle cx="46" cy="30" r="5" fill="#f6c453"/><circle cx="64" cy="30" r="5" fill="#57c99a"/>
+    <rect x="28" y="62" width="66" height="36" rx="8" fill="#e9f8f1"/><rect x="101" y="62" width="66" height="36" rx="8" fill="#fff4dd"/><rect x="174" y="62" width="66" height="36" rx="8" fill="#f0ecff"/>
+    <path d="M38 75h32M111 75h32M184 75h32" stroke="#9a9fb8" stroke-width="4" stroke-linecap="round"/>
+    <path d="M38 88h44" stroke="#0f7a55" stroke-width="6" stroke-linecap="round"/><path d="M111 88h36" stroke="#b97a00" stroke-width="6" stroke-linecap="round"/><path d="M184 88h40" stroke="#4f2fd0" stroke-width="6" stroke-linecap="round"/>
+    <g fill="#8b74f0"><rect x="34" y="140" width="18" height="30" rx="4"/><rect x="62" y="126" width="18" height="44" rx="4"/><rect x="90" y="134" width="18" height="36" rx="4"/><rect x="118" y="112" width="18" height="58" rx="4"/></g>
+    <path d="M150 158l24-18 22 8 34-32" fill="none" stroke="#4f2fd0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(246 158) rotate(-40)"><rect x="-38" y="-17" width="76" height="34" rx="17" fill="#fff" stroke="#4f2fd0" stroke-width="3"/><path d="M0-17v34" stroke="#4f2fd0" stroke-width="3"/><path d="M0-15.5h21a15.5 15.5 0 0 1 0 31H0z" fill="#4f2fd0"/></g>
+  </svg>
+  </div>
 </header>
+<nav aria-label="หัวข้อในคู่มือ"><div><a href="#before"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>เตรียม</a><a href="#db"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg>บัญชีฐานข้อมูล</a><a href="#port"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg>พอร์ต</a><a href="#install"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>ติดตั้ง</a><a href="#setup"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>ตั้งค่าครั้งแรก</a><a href="#use"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>ใช้งาน</a><a href="#report"><svg class="ic" aria-hidden="true"><use href="#i-signal"/></svg>รายงานสถานะ</a><a href="#help"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg>แก้ปัญหา</a></div></nav>
 <main>
-<nav><a href="#before">เตรียมก่อนติดตั้ง</a><a href="#db">บัญชีฐานข้อมูล</a><a href="#port">พอร์ต</a><a href="#install">ติดตั้ง</a><a href="#setup">ตั้งค่าครั้งแรก</a><a href="#use">ใช้งาน</a><a href="#help">แก้ปัญหา</a></nav>
 
-<h2 id="before">1. เตรียมก่อนติดตั้ง</h2>
-<table>
-<tr><th>เครื่องแม่ข่าย</th><td>Windows 10 ขึ้นไป แบบ 64 บิต (หรือ Windows Server) มีสิทธิ์ผู้ดูแลเครื่อง เปิดตลอดเวลา และตั้งไม่ให้ Sleep</td></tr>
-<tr><th>HOSxP</th><td>รุ่นที่ใช้ฐานข้อมูล <b>PostgreSQL</b> (รุ่น MySQL ยังใช้ไม่ได้)</td></tr>
-<tr><th>เครือข่าย</th><td>เครื่องแม่ข่ายต้องต่อถึงเครื่อง HOSxP ได้ และตั้งเครือข่ายเป็น Private หรือ Domain (ถ้าเป็น Public เครื่องอื่นจะเข้าไม่ได้)</td></tr>
-<tr><th>อินเทอร์เน็ต</th><td>เครื่องที่เปิดดูรายงานต้องออกอินเทอร์เน็ตได้ เพื่อให้กราฟแสดงผล</td></tr>
-<tr><th>สิ่งที่ต้องรู้</th><td>รหัสสถานบริการ 5 หลัก · IP เครื่อง HOSxP · บัญชี HOSxP ของผู้ที่จะเป็นผู้ดูแลระบบ</td></tr>
-</table>
-<p>ไม่ต้องติดตั้ง XAMPP, PHP หรือฐานข้อมูลอื่น ตัวติดตั้งมีครบแล้ว</p>
+<ol class="flow" aria-label="ภาพรวม 4 ขั้น"><li><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><b>1. เตรียม</b><span>เครื่อง และบัญชีฐานข้อมูล</span></li><li><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></span><b>2. ติดตั้ง</b><span>ดับเบิลคลิกไฟล์เดียว</span></li><li><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></span><b>3. ตั้งค่า</b><span>ในเบราว์เซอร์ ทีละขั้น</span></li><li><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span><b>4. ใช้งาน</b><span>login ด้วยบัญชี HOSxP</span></li></ol>
 
-<h2 id="db">2. เตรียมบัญชีฐานข้อมูล HOSxP</h2>
+<h2 id="before"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>1. เตรียมก่อนติดตั้ง</h2>
+<div class="cards"><div class="card"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-server"/></svg></span><div><b>เครื่องแม่ข่าย</b><p>Windows 10 ขึ้นไป แบบ 64 บิต (หรือ Windows Server) มีสิทธิ์ผู้ดูแลเครื่อง เปิดตลอดเวลา และตั้งไม่ให้ Sleep</p></div></div><div class="card"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg></span><div><b>HOSxP</b><p>รุ่นที่ใช้ฐานข้อมูล <b style="display:inline">PostgreSQL</b> (รุ่น MySQL ยังใช้ไม่ได้)</p></div></div><div class="card"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg></span><div><b>เครือข่าย</b><p>ต่อถึงเครื่อง HOSxP ได้ และตั้งเครือข่ายเป็น Private หรือ Domain (ถ้าเป็น Public เครื่องอื่นจะเข้าไม่ได้)</p></div></div><div class="card"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span><div><b>อินเทอร์เน็ต</b><p>เครื่องที่เปิดดูรายงานต้องออกอินเทอร์เน็ตได้ เพื่อให้กราฟแสดงผล</p></div></div><div class="card"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></span><div><b>สิ่งที่ต้องรู้</b><p>รหัสสถานบริการ 5 หลัก · IP เครื่อง HOSxP · บัญชี HOSxP ของผู้ที่จะเป็นผู้ดูแลระบบ</p></div></div><div class="card"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span><div><b>อ่านอย่างเดียว</b><p>ระบบอ่านข้อมูลจาก HOSxP เท่านั้น ไม่เขียนหรือแก้ไขข้อมูล</p></div></div></div>
+<p class="ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> ไม่ต้องติดตั้ง XAMPP, PHP หรือฐานข้อมูลอื่น ตัวติดตั้งมีครบแล้ว</p>
+
+<h2 id="db"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg></span>2. เตรียมบัญชีฐานข้อมูล HOSxP</h2>
 <p>ตอนตั้งค่าจะต้องกรอกชื่อผู้ใช้และรหัสผ่าน<b>ฐานข้อมูล</b> HOSxP (คนละอย่างกับรหัสที่ใช้ login โปรแกรม HOSxP)</p>
 <ul>
 <li><b>มีบัญชีที่อ่านได้อย่างเดียวอยู่แล้ว</b> ใช้บัญชีนั้นได้เลย <b>ข้ามหัวข้อนี้</b></li>
@@ -99,7 +154,7 @@ GRANT SELECT ON
 TO rdu_readonly;</code></pre>
 </details>
 
-<h2 id="port">3. เลือกพอร์ตไม่ให้ชนกัน</h2>
+<h2 id="port"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg></span>3. เลือกพอร์ตไม่ให้ชนกัน</h2>
 <table>
 <tr><th>เครื่องแม่ข่าย</th><th>พอร์ต</th><th>ผู้ใช้พิมพ์</th></tr>
 <tr><td>ไม่มีเว็บระบบอื่น</td><td>80</td><td><code>http://ชื่อเครื่อง</code></td></tr>
@@ -107,17 +162,13 @@ TO rdu_readonly;</code></pre>
 </table>
 <p>ตรวจว่าพอร์ต 80 มีคนใช้หรือไม่ เปิด Command Prompt แล้วพิมพ์ <code>netstat -ano | findstr LISTENING | findstr ":80 "</code> ถ้ามีบรรทัดแสดง แปลว่ามีคนใช้ (โปรแกรมที่ปิดอยู่จะไม่แสดง)</p>
 
-<h2 id="install">4. ติดตั้ง</h2>
-<ol class="steps"><li><h3>ดาวน์โหลดตัวติดตั้ง</h3><p>กดปุ่ม <b>ดาวน์โหลด</b> ด้านบน แล้วคัดลอกไฟล์ไปไว้ในเครื่องที่จะเป็นเครื่องแม่ข่าย</p></li><li><h3>เปิดไฟล์ติดตั้ง</h3><p>ดับเบิลคลิกไฟล์ แล้วตอบ <b>Yes</b> เมื่อ Windows ถามสิทธิ์ผู้ดูแลเครื่อง</p><div class="note">ถ้าขึ้นหน้าสีน้ำเงิน “Windows protected your PC” เป็นเพราะไฟล์ยังไม่มีลายเซ็นดิจิทัล ให้ตรวจ SHA-256 ด้านบนว่าตรงกันก่อน แล้วกด <b>More info</b> → <b>Run anyway</b></div></li><li><h3>เลือกพอร์ต</h3><p>ปกติใช้ <b>80</b> ถ้าเครื่องมีเว็บระบบอื่น ให้ใช้ <b>8080</b> (ดู <a href="#port">หัวข้อพอร์ต</a>) แล้วกด Next ไปจนจบ</p><figure class="small"><a href="img/g-port.png" target="_blank"><img src="img/g-port.png" alt="หน้าเลือกพอร์ต" loading="lazy"></a><figcaption>หน้าเลือกพอร์ต</figcaption></figure></li><li><h3>จดที่อยู่เว็บ แล้วกด OK</h3><p>เมื่อติดตั้งเสร็จจะมีหน้าต่างบอกที่อยู่เว็บ กด <b>OK</b> เบราว์เซอร์จะเปิดหน้าตั้งค่าให้เอง</p><figure class="small"><a href="img/g-pop.png" target="_blank"><img src="img/g-pop.png" alt="หน้าต่างหลังติดตั้งเสร็จ (ชื่อเครื่องเป็นตัวอย่าง)" loading="lazy"></a><figcaption>หน้าต่างหลังติดตั้งเสร็จ (ชื่อเครื่องเป็นตัวอย่าง)</figcaption></figure></li></ol>
+<h2 id="install"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></span>4. ติดตั้ง</h2>
+<ol class="steps"><li><h3><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลดตัวติดตั้ง</h3><p>กดปุ่ม <b>ดาวน์โหลด</b> ด้านบน แล้วคัดลอกไฟล์ไปไว้ในเครื่องที่จะเป็นเครื่องแม่ข่าย</p></li><li><h3><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>เปิดไฟล์ติดตั้ง</h3><p>ดับเบิลคลิกไฟล์ แล้วตอบ <b>Yes</b> เมื่อ Windows ถามสิทธิ์ผู้ดูแลเครื่อง</p><div class="note"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div>ถ้าขึ้นหน้าสีน้ำเงิน “Windows protected your PC” เป็นเพราะไฟล์ยังไม่มีลายเซ็นดิจิทัล ให้ตรวจ SHA-256 ด้านบนว่าตรงกันก่อน แล้วกด <b>More info</b> → <b>Run anyway</b></div></div></li><li><h3><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg>เลือกพอร์ต</h3><p>ปกติใช้ <b>80</b> ถ้าเครื่องมีเว็บระบบอื่น ให้ใช้ <b>8080</b> (ดู <a href="#port">หัวข้อพอร์ต</a>) แล้วกด Next ไปจนจบ</p><figure class="small"><a href="img/g-port.png" target="_blank"><img src="img/g-port.png" alt="หน้าเลือกพอร์ต" loading="lazy"></a><figcaption>หน้าเลือกพอร์ต</figcaption></figure></li><li><h3><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>จดที่อยู่เว็บ แล้วกด OK</h3><p>เมื่อติดตั้งเสร็จจะมีหน้าต่างบอกที่อยู่เว็บ กด <b>OK</b> เบราว์เซอร์จะเปิดหน้าตั้งค่าให้เอง</p><figure class="small"><a href="img/g-pop.png" target="_blank"><img src="img/g-pop.png" alt="หน้าต่างหลังติดตั้งเสร็จ (ชื่อเครื่องเป็นตัวอย่าง)" loading="lazy"></a><figcaption>หน้าต่างหลังติดตั้งเสร็จ (ชื่อเครื่องเป็นตัวอย่าง)</figcaption></figure></li></ol>
 
-<h2 id="setup">5. ตั้งค่าครั้งแรกในเบราว์เซอร์</h2>
-<ol class="steps"><li><h3>กรอกรหัสสถานบริการ 5 หลัก</h3><figure class=""><a href="img/code.png" target="_blank"><img src="img/code.png" alt="กรอกรหัส แล้วกด “เริ่มตั้งค่า”" loading="lazy"></a><figcaption>กรอกรหัส แล้วกด “เริ่มตั้งค่า”</figcaption></figure><p>ตรวจชื่อโรงพยาบาลให้ถูก แล้วกดไปขั้นตอนต่อไป</p><figure class=""><a href="img/found.png" target="_blank"><img src="img/found.png" alt="ยืนยันชื่อสถานบริการ" loading="lazy"></a><figcaption>ยืนยันชื่อสถานบริการ</figcaption></figure></li><li><h3>เชื่อมฐานข้อมูล HOSxP</h3><p>ใส่ IP ของเครื่อง HOSxP ชื่อฐานข้อมูล และบัญชีฐานข้อมูลจาก<a href="#db">หัวข้อที่ 2</a> กด <b>ทดสอบการเชื่อมต่อ</b> ให้ผ่าน แล้ว <b>บันทึก</b></p><figure class=""><a href="img/database.png" target="_blank"><img src="img/database.png" alt="ค่าในภาพเป็นตัวอย่าง" loading="lazy"></a><figcaption>ค่าในภาพเป็นตัวอย่าง</figcaption></figure></li><li><h3>ตรวจสิทธิ์ตาราง</h3><p>ทุกตารางต้องขึ้น “อ่านได้” ถ้าไม่ครบ หน้านี้จะแสดงคำสั่ง GRANT ให้ส่งผู้ดูแลฐานข้อมูล</p><figure class=""><a href="img/permissions.png" target="_blank"><img src="img/permissions.png" alt="อ่านได้ครบทุกตาราง" loading="lazy"></a><figcaption>อ่านได้ครบทุกตาราง</figcaption></figure></li><li><h3>เลือกผู้ดูแลระบบ</h3><p>พิมพ์ชื่อค้นหาเจ้าหน้าที่จาก HOSxP แล้วให้คนแรกกรอกรหัสผ่าน HOSxP ของตนเองเพื่อยืนยัน</p><figure class=""><a href="img/admins.png" target="_blank"><img src="img/admins.png" alt="ชื่อในภาพเป็นชื่อสมมติ" loading="lazy"></a><figcaption>ชื่อในภาพเป็นชื่อสมมติ</figcaption></figure></li><li><h3>ข้อมูลสถานบริการ</h3><p>ตรวจชื่อ จังหวัด รหัส ใส่โลโก้ และเบอร์ติดต่อผู้ดูแลระบบของโรงพยาบาลท่าน</p><figure class=""><a href="img/facility.png" target="_blank"><img src="img/facility.png" alt="หน้าข้อมูลสถานบริการ" loading="lazy"></a><figcaption>หน้าข้อมูลสถานบริการ</figcaption></figure></li><li><h3>ตั้งชุดรหัสยา (สำคัญมาก)</h3><p><b>ระบบติดตั้งใหม่ยังไม่มีรหัสยา</b> รหัสยา (icode) ของแต่ละโรงพยาบาลไม่เหมือนกัน ให้เภสัชกรเลือกยาจากรายการด้านซ้ายไปใส่ด้านขวา แล้วกด <b>บันทึก</b> ให้ครบทุกตัวชี้วัด ตัวที่ยังไม่ตั้งค่าจะยังไม่มีผล</p><figure class=""><a href="img/drugcodes.png" target="_blank"><img src="img/drugcodes.png" alt="ตัวอย่างหลังเพิ่มยาแล้ว (รายการยาสมมติ)" loading="lazy"></a><figcaption>ตัวอย่างหลังเพิ่มยาแล้ว (รายการยาสมมติ)</figcaption></figure></li><li><h3>กดเสร็จสิ้น</h3><p>กด <b>“ตั้งค่าเสร็จแล้ว เริ่มใช้งาน”</b></p><figure class=""><a href="img/finish.png" target="_blank"><img src="img/finish.png" alt="หน้ารวมขั้นตอน" loading="lazy"></a><figcaption>หน้ารวมขั้นตอน</figcaption></figure></li></ol>
+<h2 id="setup"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></span>5. ตั้งค่าครั้งแรกในเบราว์เซอร์</h2>
+<ol class="steps"><li><h3><svg class="ic" aria-hidden="true"><use href="#i-hospital"/></svg>กรอกรหัสสถานบริการ 5 หลัก</h3><figure class=""><a href="img/code.png" target="_blank"><img src="img/code.png" alt="กรอกรหัส แล้วกด “เริ่มตั้งค่า”" loading="lazy"></a><figcaption>กรอกรหัส แล้วกด “เริ่มตั้งค่า”</figcaption></figure><p>ตรวจชื่อโรงพยาบาลให้ถูก แล้วกดไปขั้นตอนต่อไป</p><figure class=""><a href="img/found.png" target="_blank"><img src="img/found.png" alt="ยืนยันชื่อสถานบริการ" loading="lazy"></a><figcaption>ยืนยันชื่อสถานบริการ</figcaption></figure></li><li><h3><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg>เชื่อมฐานข้อมูล HOSxP</h3><p>ใส่ IP ของเครื่อง HOSxP ชื่อฐานข้อมูล และบัญชีฐานข้อมูลจาก<a href="#db">หัวข้อที่ 2</a> กด <b>ทดสอบการเชื่อมต่อ</b> ให้ผ่าน แล้ว <b>บันทึก</b></p><figure class=""><a href="img/database.png" target="_blank"><img src="img/database.png" alt="ค่าในภาพเป็นตัวอย่าง" loading="lazy"></a><figcaption>ค่าในภาพเป็นตัวอย่าง</figcaption></figure></li><li><h3><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>ตรวจสิทธิ์ตาราง</h3><p>ทุกตารางต้องขึ้น “อ่านได้” ถ้าไม่ครบ หน้านี้จะแสดงคำสั่ง GRANT ให้ส่งผู้ดูแลฐานข้อมูล</p><figure class=""><a href="img/permissions.png" target="_blank"><img src="img/permissions.png" alt="อ่านได้ครบทุกตาราง" loading="lazy"></a><figcaption>อ่านได้ครบทุกตาราง</figcaption></figure></li><li><h3><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>เลือกผู้ดูแลระบบ</h3><p>พิมพ์ชื่อค้นหาเจ้าหน้าที่จาก HOSxP แล้วให้คนแรกกรอกรหัสผ่าน HOSxP ของตนเองเพื่อยืนยัน</p><figure class=""><a href="img/admins.png" target="_blank"><img src="img/admins.png" alt="ชื่อในภาพเป็นชื่อสมมติ" loading="lazy"></a><figcaption>ชื่อในภาพเป็นชื่อสมมติ</figcaption></figure></li><li><h3><svg class="ic" aria-hidden="true"><use href="#i-hospital"/></svg>ข้อมูลสถานบริการ</h3><p>ตรวจชื่อ จังหวัด รหัส ใส่โลโก้ และเบอร์ติดต่อผู้ดูแลระบบของโรงพยาบาลท่าน</p><figure class=""><a href="img/facility.png" target="_blank"><img src="img/facility.png" alt="หน้าข้อมูลสถานบริการ" loading="lazy"></a><figcaption>หน้าข้อมูลสถานบริการ</figcaption></figure></li><li><h3><svg class="ic" aria-hidden="true"><use href="#i-pill"/></svg>ตั้งชุดรหัสยา (สำคัญมาก)</h3><p><b>ระบบติดตั้งใหม่ยังไม่มีรหัสยา</b> รหัสยา (icode) ของแต่ละโรงพยาบาลไม่เหมือนกัน ให้เภสัชกรเลือกยาจากรายการด้านซ้ายไปใส่ด้านขวา แล้วกด <b>บันทึก</b> ให้ครบทุกตัวชี้วัด ตัวที่ยังไม่ตั้งค่าจะยังไม่มีผล</p><figure class=""><a href="img/drugcodes.png" target="_blank"><img src="img/drugcodes.png" alt="ตัวอย่างหลังเพิ่มยาแล้ว (รายการยาสมมติ)" loading="lazy"></a><figcaption>ตัวอย่างหลังเพิ่มยาแล้ว (รายการยาสมมติ)</figcaption></figure></li><li><h3><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>กดเสร็จสิ้น</h3><p>กด <b>“ตั้งค่าเสร็จแล้ว เริ่มใช้งาน”</b></p><figure class=""><a href="img/finish.png" target="_blank"><img src="img/finish.png" alt="หน้ารวมขั้นตอน" loading="lazy"></a><figcaption>หน้ารวมขั้นตอน</figcaption></figure></li></ol>
 
-<p class="note"><b>การรายงานสถานะการใช้งาน:</b> เมื่อตั้งค่าข้อมูลสถานบริการแล้ว ระบบจะส่งรหัสหน่วยบริการ ชื่อโรงพยาบาล จังหวัด เลขรุ่น และวันที่เข้าใช้ล่าสุด
-ให้ผู้พัฒนาทุก 2 ชั่วโมง (ต้องมีอินเทอร์เน็ต) <b>ไม่ส่งข้อมูลผู้ป่วย ค่าตัวชี้วัด ชื่อผู้ใช้ หรือข้อมูลการเชื่อมต่อ HOSxP</b>
-ปิดได้ที่เมนู “ข้อมูลสถานบริการ” ระบบใช้งานได้ตามปกติแม้ส่งไม่สำเร็จ</p>
-
-<h2 id="use">6. ใช้งาน</h2>
+<h2 id="use"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span>6. ใช้งาน</h2>
 <p>แจ้งเจ้าหน้าที่ให้เข้า <code>http://ชื่อเครื่อง</code> (หรือมี <code>:พอร์ต</code> ต่อท้าย) ใช้ชื่อผู้ใช้และรหัสผ่าน HOSxP และบุ๊กมาร์กไว้</p>
 <figure class=""><a href="img/login.png" target="_blank"><img src="img/login.png" alt="หน้าเข้าสู่ระบบ" loading="lazy"></a><figcaption>หน้าเข้าสู่ระบบ</figcaption></figure>
 <table>
@@ -127,7 +178,19 @@ TO rdu_readonly;</code></pre>
 <tr><th>ถอนการติดตั้ง</th><td>ถอนจาก Settings → Apps ข้อมูลใน <code>C:\ProgramData\RDU</code> จะยังอยู่</td></tr>
 </table>
 
-<h2 id="help">7. แก้ปัญหา</h2>
+<h2 id="report"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-signal"/></svg></span>7. การรายงานสถานะการใช้งาน</h2>
+<p>หลังกรอกข้อมูลสถานบริการ ระบบจะแจ้งผู้พัฒนาทุก 2 ชั่วโมงว่ายังใช้งานอยู่ <b>ทำงานเอง ไม่ต้องตั้งค่าเพิ่ม</b></p>
+<div class="sent">
+<div class="card yes"><b>ส่งเฉพาะ</b><ul><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>รหัสหน่วยบริการ และชื่อโรงพยาบาล</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>จังหวัด</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>เลขรุ่นของระบบ</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>วันที่เข้าใช้ล่าสุด (ไม่บอกว่าใคร)</span></li></ul></div>
+<div class="card no"><b>ไม่ส่ง</b><ul><li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span>ข้อมูลผู้ป่วย</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span>ค่าตัวชี้วัด</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span>ชื่อผู้ใช้และรหัสผ่าน</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span>ข้อมูลการเชื่อมต่อ HOSxP</span></li></ul></div>
+</div>
+<table style="margin-top:12px">
+<tr><th>เครือข่าย</th><td>ถ้ามีไฟร์วอลล์ ให้เครื่องแม่ข่ายออก HTTPS (พอร์ต 443) ไปที่ <code>ckhospital.net</code> ได้</td></tr>
+<tr><th>ปิดการส่ง</th><td>เมนู “ข้อมูลสถานบริการ” → เอาเครื่องหมายถูกออก แล้วบันทึก ระบบใช้งานได้ตามปกติแม้ไม่ส่งหรือส่งไม่สำเร็จ</td></tr>
+<tr><th>ทดสอบส่ง</th><td>เปิด Command Prompt แบบ Administrator แล้วพิมพ์ <code>"C:\Program Files\RDU Dashboard\rdu.cmd" rdu:check-in</code> ต้องขึ้น “รายงานตัวแล้ว”</td></tr>
+</table>
+
+<h2 id="help"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg></span>8. แก้ปัญหา</h2>
 <table>
 <tr><th>อาการ</th><th>วิธีแก้</th></tr>
 <tr><td>ติดตั้งแล้วแจ้งว่าพอร์ตถูกใช้</td><td>รันตัวติดตั้งใหม่ เปลี่ยนเลขพอร์ต</td></tr>
@@ -136,10 +199,10 @@ TO rdu_readonly;</code></pre>
 <tr><td>เปิด /setup แล้วไปหน้าเข้าสู่ระบบ</td><td>ตั้งค่าเสร็จแล้ว ให้เข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบ</td></tr>
 <tr><td>หน้าเว็บไม่ขึ้นเลย</td><td>เปิด Services แล้วดูว่า <b>RDU Dashboard</b> ทำงานอยู่ ลอง Restart บันทึกอยู่ที่ <code>C:\ProgramData\RDU\logs</code></td></tr>
 </table>
-<p class="note">ส่งรูปข้อความผิดพลาดมาได้ แต่<b>ห้ามส่งรหัสผ่านหรือข้อมูลผู้ป่วย</b></p>
+<div class="note"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div>ส่งรูปข้อความผิดพลาดมาได้ แต่<b>ห้ามส่งรหัสผ่านหรือข้อมูลผู้ป่วย</b></div></div>
 </main>
 <footer>
-  <b>ติดต่อสอบถาม</b><br>งานเทคโนโลยีสารสนเทศ โรงพยาบาลเชียงกลาง จังหวัดน่าน
+  <svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><br><b>ติดต่อสอบถาม</b><br>งานเทคโนโลยีสารสนเทศ โรงพยาบาลเชียงกลาง จังหวัดน่าน
 </footer>
 <script>addEventListener("beforeprint",function(){document.querySelectorAll("details").forEach(function(d){d.open=true})})</script>
 </body>
