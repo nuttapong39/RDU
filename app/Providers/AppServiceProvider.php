@@ -128,7 +128,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Every page that names the hospital reads it from the facility profile (CONTEXT.md: ข้อมูลสถานบริการ).
-        View::composer(['layouts.*', 'auth.login', 'dashboard.*', 'admin.*'], function ($view) {
+        View::composer(['layouts.*', 'auth.*', 'dashboard.*', 'admin.*'], function ($view) {
             $view->with('facility', $this->app->make(FacilityProfileService::class)->profile());
         });
 

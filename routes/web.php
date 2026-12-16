@@ -5,7 +5,9 @@ use App\Http\Controllers\Admin\DrugCodeEditorController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\InstallationController;
 use App\Http\Controllers\Admin\FontConfigController;
+use App\Http\Controllers\Admin\ProviderIdController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\ProviderIdLoginController;
 use App\Http\Controllers\CountingMethodController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DrugCodeSetController;
@@ -38,7 +40,13 @@ Route::prefix('setup')->name('setup.')->middleware('setup.open')->group(function
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1');
+    // Named limiters: without a name they would share, and use up, the five tries of the password form.
+    Route::get('/login/provider-id', [ProviderIdLoginController::class, 'start'])->middleware('throttle:20,1,provider-id')->name('provider-id.start');
+    Route::get('/login/provider-id/account', [ProviderIdLoginController::class, 'choose'])->name('provider-id.choose');
+    Route::post('/login/provider-id/account', [ProviderIdLoginController::class, 'pick'])->middleware('throttle:20,1,provider-id-pick')->name('provider-id.pick');
 });
+// Not for guests only: an admin testing the connection comes back here too. ProviderIdSettings::CALLBACK_PATH names it.
+Route::get('/login/provider-id/callback', [ProviderIdLoginController::class, 'callback'])->middleware('throttle:20,1,provider-id-callback')->name('provider-id.callback');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 
 // ---- Dashboard (auth required) ----
@@ -68,6 +76,9 @@ Route::middleware(['auth', 'can:manage-settings'])->prefix('admin')->name('admin
     Route::post('/settings/fonts/reset', [FontConfigController::class, 'reset'])->name('fonts.reset');
     Route::get('/facility', [FacilityController::class, 'show'])->name('facility.show');
     Route::post('/facility', [FacilityController::class, 'update'])->name('facility.update');
+    Route::get('/provider-id', [ProviderIdController::class, 'show'])->name('provider-id.show');
+    Route::post('/provider-id', [ProviderIdController::class, 'update'])->name('provider-id.update');
+    Route::post('/provider-id/test', [ProviderIdController::class, 'test'])->name('provider-id.test');
     Route::middleware('can:view-installations')->group(function () {
         Route::get('/installations', [InstallationController::class, 'index'])->name('installations.index');
         Route::post('/installations/visibility', [InstallationController::class, 'visibility'])->name('installations.visibility');

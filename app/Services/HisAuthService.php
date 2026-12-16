@@ -44,6 +44,42 @@ class HisAuthService
     }
 
     /**
+     * The accounts in use whose owner's ID number has this SHA-256 (Provider ID's hash_cid, ADR 0008). The number is the
+     * officer's own, or the doctor record's when the officer has none. Compared here, not in SQL: sha256() needs
+     * PostgreSQL 11 and many hospitals run an older one. HOSxP's own officer_cid_hash256 is not read: it is filled in
+     * only beside officer_cid.
+     *
+     * @return list<array{username: string, name: string}>
+     */
+    public function accountsByIdHash(#[\SensitiveParameter] string $hash): array
+    {
+        $officers = $this->connectionFactory->make()->select(
+            'SELECT o.officer_login_name, o.officer_name, o.officer_active, o.officer_cid, d.cid AS doctor_cid
+               FROM officer o LEFT JOIN doctor d ON d.code = o.officer_doctor_code
+              WHERE TRIM(o.officer_login_name) <> \'\''
+        );
+
+        $accounts = [];
+        foreach ($officers as $officer) {
+            $number = $this->idNumber($officer->officer_cid) ?? $this->idNumber($officer->doctor_cid);
+            if ($number !== null && $this->isInUse($officer) && hash_equals(hash('sha256', $number), $hash)) {
+                $username = (string) $officer->officer_login_name;
+                $accounts[$username] = ['username' => $username, 'name' => (string) ($officer->officer_name ?? '')];
+            }
+        }
+
+        return array_values($accounts);
+    }
+
+    /** The 13 digits of a Thai ID number, however it was typed; null when there are not 13. */
+    private function idNumber(mixed $value): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $value);
+
+        return strlen($digits) === 13 ? $digits : null;
+    }
+
+    /**
      * HOSxP officer → local users table (Laravel auth needs a local record).
      *
      * The local password is a random, unknowable value set ONCE, when the account is first taken over from HOSxP

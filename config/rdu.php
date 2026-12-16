@@ -23,6 +23,13 @@ return [
         'cache_ttl'    => 60 * 60 * 2,   // seconds between reads of the list
     ],
 
+    // การเข้าสู่ระบบด้วย Provider ID (ADR 0008): the ministry's servers. Each hospital's own registration is filled in on
+    // the settings page (ProviderIdSettings); no secret belongs here.
+    'provider_id' => [
+        'prd' => ['health' => 'https://moph.id.th', 'provider' => 'https://provider.id.th'],
+        'uat' => ['health' => 'https://uat-moph.id.th', 'provider' => 'https://uat-provider.id.th'],
+    ],
+
     // LEGACY. Admins now live in the system_admins table (ADR 0006, chosen in the setup wizard). An install made before
     // the wizard keeps its admins here: SetupState imports them once on first use and then ignores this list.
     // The default stays 'nuttapong' only because Chiang Klang's production .env never defined the key and relied on it.

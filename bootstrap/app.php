@@ -28,6 +28,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A rejected form keeps what was typed in the session; never the Provider ID secrets.
+        foreach (\App\Services\ProviderIdSettings::ENVIRONMENTS as $environment) {
+            $exceptions->dontFlash(array_map(fn (string $secret) => "{$environment}.{$secret}", \App\Services\ProviderIdSettings::SECRETS));
+        }
         // A form sent after its session ran out: back to where it was, with a reason, instead of "419 Page Expired".
         // Nothing typed is kept (it may hold a password). Scripts still get the status code.
         $exceptions->respond(function (Response $response, Throwable $e, Request $request) {

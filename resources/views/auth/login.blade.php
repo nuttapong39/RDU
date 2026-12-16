@@ -59,7 +59,14 @@ input.is-error{border-color:#f87171;background:#fff5f5}
 .remember input{width:16px;height:16px;accent-color:var(--brand)}
 .submit{width:100%;height:46px;border:0;border-radius:6px;background:var(--brand);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .submit:hover{background:var(--brand-hover)}
-button:focus-visible,.remember input:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}
+.or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;font-size:12.5px;color:var(--muted)}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.provider{display:flex;align-items:center;gap:12px;border:1px solid #b9a5f5;border-radius:6px;padding:9px 14px;color:var(--brand-dark);text-decoration:none;background:#fff}
+.provider:hover{background:#f5f3ff}
+.provider svg{width:26px;height:26px;flex:none;color:var(--brand)}
+.provider b{display:block;font-size:14.5px;font-weight:600;line-height:1.4}
+.provider span{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.provider:focus-visible,button:focus-visible,.remember input:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}
 .notice{margin-top:20px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:4px;background:#f9fafb;font-size:12.5px;color:var(--muted)}
 .contact{margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
 
@@ -145,6 +152,15 @@ footer{border-top:1px solid var(--line);background:#fff;padding:10px 20px;displa
 
         <button type="submit" class="submit">เข้าสู่ระบบ</button>
       </form>
+
+      {{-- A second way in, when an admin has switched it on (ADR 0008) --}}
+      @if($offersProviderId)
+        <p class="or">หรือ</p>
+        <a class="provider" href="{{ route('provider-id.start') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 2.8v5.4c0 4.6-3.1 8-7.5 9.8-4.4-1.8-7.5-5.2-7.5-9.8V5.8z"/><circle cx="12" cy="10" r="2.3"/><path d="M8.2 16.2a4 4 0 0 1 7.6 0"/></svg>
+          <span><b>เข้าสู่ระบบด้วย Provider ID</b>ยืนยันตัวตนผ่าน Health ID แล้วกลับมาที่ RDU</span>
+        </a>
+      @endif
 
       <p class="notice">สำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น<br>ห้ามเปิดเผยข้อมูลผู้ป่วยโดยไม่มีสิทธิ์</p>
       <p class="contact">

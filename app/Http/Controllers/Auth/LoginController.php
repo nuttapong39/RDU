@@ -5,22 +5,29 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\HisAuthService;
+use App\Services\ProviderIdSettings;
 use App\Services\StatusSnapshotService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    use CompletesSignIn;
+
     public function __construct(private HisAuthService $hisAuthService) {}
 
     /** The login page, with how many KPIs were in each status at the last overview (CONTEXT.md: ภาพสถานะล่าสุด). */
-    public function showLoginForm(StatusSnapshotService $statusSnapshot): View
+    public function showLoginForm(Request $request, StatusSnapshotService $statusSnapshot, ProviderIdSettings $providerId): View
     {
-        return view('auth.login', ['snapshot' => $statusSnapshot->latest()]);
+        $request->session()->forget(ProviderIdLoginController::CHOICES);
+
+        return view('auth.login', [
+            'snapshot'         => $statusSnapshot->latest(),
+            'offersProviderId' => $providerId->enabled() && $this->hisAuthService->isAvailable(),
+        ]);
     }
 
     public function login(Request $request): RedirectResponse
@@ -51,20 +58,7 @@ class LoginController extends Controller
                 ->withErrors(['username' => 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง']);
         }
 
-        Auth::login($user, $request->boolean('remember'));
-        $request->session()->regenerate();
-
-        // The wizard is still open: an admin carries on with it (ADR 0006).
-        if (! app(\App\Services\SetupState::class)->isComplete() && Gate::forUser($user)->allows('manage-settings')) {
-            return redirect()->route('setup.index');
-        }
-
-        if (! $this->hisAuthService->isAvailable() && Gate::forUser($user)->allows('manage-settings')) {
-            return redirect()->route('admin.database.show')
-                ->with('info', 'กรุณาตั้งค่าการเชื่อมต่อ HOSxP ก่อนเริ่มใช้งาน');
-        }
-
-        return redirect()->intended(route('dashboard'));
+        return $this->completeSignIn($request, $user, $request->boolean('remember'));
     }
 
     public function logout(Request $request): RedirectResponse
