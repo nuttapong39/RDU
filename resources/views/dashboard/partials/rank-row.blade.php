@@ -1,0 +1,3 @@
+<span class="{{ ($muted ?? false) ? 'rank-others text-slate-400' : 'text-slate-700' }} break-words">{{ $row['label'] }}</span>
+<span class="rank-bar {{ ($muted ?? false) ? 'rank-others' : '' }}" aria-hidden="true"><i class="{{ ($muted ?? false) ? 'muted' : '' }}" style="width: {{ min(100, $row['count'] / $max * 100) }}%"></i></span>
+<span class="rank-n {{ ($muted ?? false) ? 'rank-others' : '' }}" @isset($row['total']) title="{{ number_format($row['count']) }} จาก {{ number_format($row['total']) }}" @endisset>{{ number_format($row['count']) }}@isset($row['rate'])<small>{{ $row['rate'] }}%</small>@endisset</span>

@@ -152,9 +152,7 @@ class DashboardController extends Controller
         $coverageBreakdown   = $hasDeepDive ? $this->aggregateCoverageBreakdown($allDetails) : [];
         $departmentBreakdown = $hasDeepDive ? $this->aggregateDepartmentBreakdown($allDetails) : [];
         $roomBreakdown       = $hasDeepDive ? $this->aggregateRoomBreakdown($allDetails) : [];
-        $visitStats   = $this->aggregateVisitStats($allDetails, $indicator);
-
-        $detailsGrandTotal = $allDetails->count();
+        $visitStats   = $this->aggregateVisitStats($allDetails);
 
         $kpiByCategory = $kpiData->groupBy(fn ($i) => $i['indicator']->category);
 
@@ -179,7 +177,6 @@ class DashboardController extends Controller
             'item'               => $item,
             'quarterlyBreakdown' => $quarterlyBreakdown,
             'trendData'         => $trendData,
-            'detailsGrandTotal' => $detailsGrandTotal,
             'year'              => $year,
             'month'             => $month,
             'quarter'           => $quarter,
@@ -215,7 +212,7 @@ class DashboardController extends Controller
      * the `attending_doctor_code` key first and falling back to `doctor_code` resolves correctly for
      * all four without per-KPI branching.
      *
-     * Doctor identity is masked to a stable per-doctor alias (e.g. "DR-01") in this table — see
+     * Doctor identity is masked to a stable per-doctor alias (e.g. "แพทย์ 01") in this table — see
      * docs/adr/0002-doctor-identity-masked-in-web-ui-only.md. The alias is resolved from the RAW
      * `*_doctor_code` (HOSxP `doctor.code`), not the display string, so it survives name corrections.
      *
@@ -316,46 +313,21 @@ class DashboardController extends Controller
     }
 
     /**
-     * Whole-period visit counts backing the "always visible" stat cards (VISIT total, VISIT with ATB,
-     * gap from target) — shown for every KPI, not just the 4 with deep-dive data, since it only needs
-     * $allDetails, which every KpiQueryInterface implementation returns (empty for stubs -> zeros/null).
-     * gap_from_target is the plain signed `pct - target_value` shown as-is (matching the reference
-     * dashboard, e.g. "-3.2%" for a 'lower' KPI sitting under target) — its sign reads differently
-     * depending on target_direction, which is already shown separately ("ยิ่งสูง/ต่ำยิ่งดี") elsewhere
-     * on the page, so this value is intentionally not direction-corrected a second time.
+     * The two "always visible" stat cards, for every KPI (empty rows give null / 0).
      *
-     * `gap_is_good` is direction-aware even though the gap NUMBER itself isn't: for a 'lower' KPI a
-     * negative gap is good (under target), but for a 'higher' KPI (KPI03) a negative gap is bad
-     * (under target) — the same sign means opposite things depending on direction, so the color/
-     * good-or-bad judgement can't be read off the sign alone.
+     * `atb_cost` sums what was charged at dispense time (`opitemrece.sum_price`, not the current catalog
+     * price); rows without the KPI's drug add 0. `avg_drug_items` is deliberately NOT limited to that
+     * drug ("ทุกชนิดรวมกัน"): the average count of any dispensed drug over all cases in the period.
      *
-     * `atb_cost` sums the antibiotic-dispense cost (`opitemrece.sum_price`, the actual price charged at
-     * dispense time — not the current drugitems catalog price, which can drift from historical charges)
-     * across every row; non-ATB rows contribute 0 so this is equivalent to summing just the ATB-positive
-     * subset. `avg_drug_items` is deliberately NOT antibiotic-scoped — per the reference dashboard's own
-     * "ทุกชนิดรวมกัน" (all drug types combined) wording, it's the average COUNT OF ANY DISPENSED DRUG
-     * (total_drug_items, an unfiltered per-visit count each of the 4 real query classes now provides)
-     * across ALL visits in the period, not just the ones that got an antibiotic.
-     *
-     * @return array{total_visits: int, atb_visits: int, pct: ?float, gap_from_target: ?float, gap_is_good: ?bool, atb_cost: float, avg_drug_items: ?float}
+     * @return array{atb_cost: float, avg_drug_items: ?float}
      */
-    private function aggregateVisitStats(Collection $allDetails, RduIndicator $indicator): array
+    private function aggregateVisitStats(Collection $allDetails): array
     {
-        $totalVisits = $allDetails->count();
-        $atbVisits   = $allDetails->filter(fn ($row) => trim((string) ($row['drugitems_name'] ?? '')) !== '')->count();
-        $pct         = RduCalculationService::percentage($atbVisits, $totalVisits);
-        $gap         = $pct !== null ? round($pct - $indicator->target_value, 1) : null;
-        $atbCost     = (float) $allDetails->sum(fn ($row) => $row['atb_cost'] ?? 0);
-        $avgItems    = $totalVisits > 0 ? round($allDetails->sum(fn ($row) => $row['total_drug_items'] ?? 0) / $totalVisits, 1) : null;
+        $total = $allDetails->count();
 
         return [
-            'total_visits'    => $totalVisits,
-            'atb_visits'      => $atbVisits,
-            'pct'             => $pct,
-            'gap_from_target' => $gap,
-            'gap_is_good'     => $gap !== null ? ($indicator->target_direction === 'higher' ? $gap >= 0 : $gap <= 0) : null,
-            'atb_cost'        => $atbCost,
-            'avg_drug_items'  => $avgItems,
+            'atb_cost'       => (float) $allDetails->sum(fn ($row) => $row['atb_cost'] ?? 0),
+            'avg_drug_items' => $total > 0 ? round($allDetails->sum(fn ($row) => $row['total_drug_items'] ?? 0) / $total, 1) : null,
         ];
     }
 

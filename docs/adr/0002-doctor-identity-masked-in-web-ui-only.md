@@ -26,3 +26,8 @@ for masking doesn't apply there.
   attending/prescribing-doctor glossary entries in `CONTEXT.md`) — that framing was about *data*
   never being masked from the system; this ADR narrows it to "not masked in exports or on click," not
   "never masked in any UI."
+
+## Update 2026-12-16
+
+The code is now written in Thai, `แพทย์ 01` instead of `DR-01`, so ward staff read it as "a doctor". Numbering,
+the click/hover reveal and the unmasked exports are unchanged.

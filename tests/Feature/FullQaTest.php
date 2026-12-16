@@ -210,8 +210,8 @@ class FullQaTest extends TestCase
         $this->actingAs($user)
             ->get(route('dashboard.kpi', 'KPI01'))
             ->assertOk()
-            ->assertSee('ตัวเศษ', false)
-            ->assertSee('ตัวส่วน', false);
+            // The hero says what is counted over what; the definition card that repeated it is gone.
+            ->assertSee('จำนวนครั้งบริการแผลอุบัติเหตุที่ได้รับยาปฏิชีวนะ ต่อจำนวนครั้งบริการแผลอุบัติเหตุทั้งหมด', false);
     }
 
     public function test_kpi_detail_shows_target_label(): void

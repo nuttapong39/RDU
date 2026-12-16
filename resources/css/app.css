@@ -82,7 +82,6 @@
    ========================================================================== */
 @keyframes progress-fill { from { width: 0%; } }
 
-.animate-progress { animation: progress-fill 1.3s cubic-bezier(.22, 1, .36, 1) .25s both; }
 
 /* A KPI that misses its target: the card shakes twice once its bar has filled, then stays still.
    `translate` (not `transform`) so it composes with the hover lift instead of fighting it. */
@@ -430,7 +429,6 @@ main table tbody tr:hover { background-color: rgba(139, 92, 246, .06); }
    REDUCED MOTION
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-    .animate-progress,
     .kpi-card-v2 {
         transition: none !important;
         animation: none !important;
@@ -499,10 +497,18 @@ main table tbody tr:hover { background-color: rgba(139, 92, 246, .06); }
 /* Hero of a KPI page */
 .kpi-hero h1 { font-size: clamp(1.1rem, 2.2vw, 1.45rem); line-height: 1.4; }
 .kpi-hero .r { flex-basis: 220px; gap: 4px; }
-.ov-eyebrow b.kpi-target { background: none; border: 0; padding: 0; font-size: inherit; }
-.kpi-result { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 12px 0; }
-.kpi-num { font-size: 2.75rem; font-weight: 700; line-height: 1; }
-.kpi-num small { font-size: 1.2rem; }
+.kpi-vs { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 10px; }
+.kpi-box { flex: 0 1 230px; min-width: 150px; display: flex; flex-direction: column; padding: 10px 18px; border-radius: 16px; border: 2px solid #e2e8f0; background: #fff; }
+.kpi-box strong { font-size: 2.7rem; line-height: 1.15; }
+.kpi-box-head { display: flex; align-items: center; gap: 6px; font-size: .8125rem; font-weight: 600; }
+.kpi-box-sub { font-size: .75rem; color: #4b4766; }
+.kpi-box-pass { border-color: #a7f3d0; background: #ecfdf5; color: #047857; }
+.kpi-box-warning { border-color: #fde68a; background: #fffbeb; color: #b45309; }
+.kpi-box-fail { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+.kpi-box-na { color: #64748b; }
+.kpi-box-target { border-color: #c4b5fd; background: #f5f2ff; color: #4c1d95; }
+.kpi-todo { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; padding: 8px 14px; border-radius: 12px; border: 1px solid #fed7aa; background: #fff7ed; color: #9a3412; font-size: .875rem; }
+.kpi-todo-pass { border-color: #a7f3d0; background: #ecfdf5; color: #047857; }
 .kpi-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
 .kpi-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 84px; padding: 7px 14px; border-radius: 12px; border: 1px solid #ece8f7; background: #fff; font-size: .8125rem; font-weight: 600; line-height: 1.3; color: #1e1b3a; cursor: pointer; box-shadow: 0 1px 2px rgba(76, 29, 149, .1); transition: transform .18s ease, box-shadow .18s ease, border-color .18s; }
 .kpi-btn .msi { color: #6d3fd0; }
@@ -516,6 +522,20 @@ main table tbody tr:hover { background-color: rgba(139, 92, 246, .06); }
 .ov-hero.kpi-hero .art { flex: 0 1 200px; }
 @media (max-width: 800px) { .ov-hero.kpi-hero .art { flex-basis: 100%; order: -1; } .kpi-art span { width: 128px; height: 128px; } .kpi-art img { width: 110px; height: 110px; } .kpi-hero .r { flex-basis: 100%; } }
 @media (prefers-reduced-motion: reduce) { .kpi-btn { transition: none; } .kpi-btn:hover, .kpi-btn:focus-visible, .kpi-btn:active { transform: none; } }
+
+/* Cards of a KPI page */
+.msi.kpi-ico { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 10px; background: #ede9fe; color: #6d3fd0; font-size: 19px; }
+.msi.kpi-ico-lg { width: 48px; height: 48px; border-radius: 14px; font-size: 26px; }
+.rank-list { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: .8125rem; }
+.rank-bar { height: 10px; border-radius: 99px; background: #f1f5f9; overflow: hidden; }
+.rank-bar > i { display: block; height: 100%; border-radius: 99px; background: #6d3fd0; }
+.rank-bar > i.muted { background: #cbd5e1; }
+.rank-n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rank-n small { margin-left: 4px; font-weight: 400; color: #8b87a3; }
+.rank-more { margin-top: 10px; }
+/* With the full list open, the "others" sum would repeat the rows below it. */
+.rank-list:has(+ .rank-more[open]) .rank-others { display: none; }
+.rank-more summary { cursor: pointer; font-size: .8125rem; font-weight: 600; color: #6d3fd0; }
 
 /* Filters + notice */
 .ov-filters { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 10px; align-items: center; }

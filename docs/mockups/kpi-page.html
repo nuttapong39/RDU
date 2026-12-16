@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตัวอย่างหน้าตัวชี้วัดแบบใหม่ (mockup)</title>
+<!-- Mockup only. All figures, doctors and drugs are made-up examples, not hospital data. -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&display=block" rel="stylesheet">
+<style>
+:root{--ink:#1e1b3a;--soft:#4b4766;--muted:#8b87a3;--line:#ece8f7;--violet:#6d3fd0;--red:#dc2626;--green:#047857}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:var(--ink);line-height:1.6;background:#fcfbff;padding:20px}
+.wrap{max-width:1100px;margin:0 auto}
+.i{font-family:'Material Symbols Rounded';font-size:20px;line-height:1;vertical-align:-4px;font-weight:normal}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(76,29,149,.06),0 10px 26px -18px rgba(76,29,149,.25);padding:20px 22px}
+.hero{border-radius:24px;background:linear-gradient(110deg,#fff 0%,#f6f1ff 45%,#fff3e8 100%);display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-bottom:12px}
+.hero .l{flex:1 1 460px;min-width:0}
+.tag{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft)}
+.tag b{background:var(--red);color:#fff;border-radius:8px;padding:1px 10px;font-size:12px}
+h1{font-size:clamp(1.1rem,2.1vw,1.4rem);line-height:1.35;margin-top:8px}
+.vs{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 10px}
+.box{border-radius:16px;padding:10px 20px;min-width:170px;border:2px solid}
+.box small{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}
+.box strong{display:block;font-size:2.7rem;line-height:1.15;font-variant-numeric:tabular-nums}
+.box em{font-style:normal;font-size:12px;color:var(--soft)}
+.result{border-color:#fecaca;background:#fef2f2;color:var(--red)}
+.target{border-color:#c4b5fd;background:#f5f2ff;color:#4c1d95}
+.todo{display:flex;gap:8px;align-items:center;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:8px 14px;font-size:14px;margin-bottom:12px}
+.btns{display:flex;gap:8px}
+.btn{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:12px;padding:7px 14px;color:var(--ink);display:flex;gap:6px;align-items:center}
+.btn img{height:20px}
+.art{flex:0 0 170px}.art span{display:grid;place-items:center;width:170px;height:170px;border-radius:50%;background:#ede9fe}.art img{width:148px}
+.filters{flex:0 0 200px;display:flex;flex-direction:column;gap:6px}
+.filters label{font-size:12px;color:var(--muted)}
+.filters select{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:12px;padding:7px 10px;background:#fff}
+.grid{display:grid;gap:12px;margin-bottom:12px}
+.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g12{grid-template-columns:1fr 2fr}
+.q{padding:14px 18px}.q small{font-size:12px;color:#64748b;font-weight:600}.q p{font-size:1.5rem;font-weight:700;color:var(--red);line-height:1.3}.q span{font-size:11.5px;color:var(--muted)}
+.q.na p{color:#94a3b8}
+h2{font-size:14px;display:flex;gap:8px;align-items:center;margin-bottom:12px}
+h2 .i{width:32px;height:32px;border-radius:10px;background:#ede9fe;color:var(--violet);display:grid;place-items:center;font-size:19px}
+.section{font-size:15px;font-weight:700;margin:20px 0 10px}.section span{font-weight:400;font-size:12.5px;color:var(--muted)}
+.stat{display:flex;gap:14px;align-items:center}
+.stat .i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:#ede9fe;color:var(--violet)}
+.stat small{display:block;font-size:12.5px;color:var(--muted)}.stat strong{font-size:1.6rem;line-height:1.3}
+svg{display:block;width:100%;height:auto}svg text{font-family:inherit;fill:var(--muted);font-size:11px}
+.donut{width:170px;height:170px;border-radius:50%;margin:6px auto 12px;background:conic-gradient(var(--red) 0 85.2%,#e2e8f0 0);display:grid;place-items:center}
+.donut div{width:112px;height:112px;border-radius:50%;background:#fff;display:grid;place-content:center;text-align:center;font-size:11px;color:var(--muted)}
+.donut b{font-size:22px;color:var(--ink);line-height:1.2}
+.legend{font-size:12.5px;color:var(--soft);text-align:center}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:7px 8px 7px 0;border-bottom:1px solid #f4f2fb}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:99px;background:#f1f5f9;position:relative;min-width:110px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--violet)}
+.bar i.bad{background:#ef4444}.bar i.ok{background:#10b981}
+.bar u{position:absolute;top:-2px;bottom:-2px;left:40%;border-left:2px dashed #64748b}
+.list{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:13px}
+.list .n{font-weight:600}
+.other{color:var(--muted)}
+.pct{font-weight:400;font-size:11.5px;color:var(--muted)}
+.more{font:inherit;font-size:13px;font-weight:600;color:var(--violet);background:none;border:0;margin-top:12px;cursor:pointer}
+.alias{font-weight:600;border-bottom:1px dashed var(--muted)}
+.note{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
+@media(max-width:800px){body{padding:12px}.g4{grid-template-columns:1fr 1fr}.g2,.g3,.g12{grid-template-columns:1fr}.art{display:none}.filters{flex:1 1 100%}.box{flex:1;min-width:130px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="card hero">
+  <div class="l">
+    <div class="tag"><b>KPI01</b> หมวดยาปฏิชีวนะ · ปีงบ 2570 ทั้งปี</div>
+    <h1>ร้อยละการใช้ยาปฏิชีวนะในบาดแผลจากอุบัติเหตุ ครอบคลุมแผลทุกชนิด</h1>
+    <div class="vs">
+      <div class="box result"><small><span class="i">cancel</span>ผลลัพธ์ · ไม่ผ่าน</small><strong>85.2%</strong><em>ได้ยา 340 จาก 399 ครั้ง</em></div>
+      <div class="box target"><small><span class="i">flag</span>เป้าหมาย</small><strong>≤ 40%</strong><em>ได้ยาไม่เกิน 159 จาก 399 ครั้ง</em></div>
+    </div>
+    <div class="todo"><span class="i">trending_down</span><span>ถ้าจำนวนบาดแผลเท่าเดิม ต้องจ่ายยาน้อยลงอีก <b>181 ครั้ง</b> จึงจะผ่านเกณฑ์</span></div>
+    <div class="btns"><button class="btn"><span class="i">menu_book</span>วิธีนับ</button><button class="btn"><img src="../../public/images/hdc-logo.png" alt="">เทียบ HDC</button></div>
+  </div>
+  <div class="art"><span><img src="../../public/images/kpi/KPI01.png" alt=""></span></div>
+  <div class="filters">
+    <label>ปีงบประมาณ<select><option>ปีงบ 2570</option></select></label>
+    <label>ไตรมาส<select><option>ทั้งปี</option></select></label>
+    <label>หรือเลือกเดือน<select><option>ทั้งปี</option></select></label>
+  </div>
+</section>
+
+<div class="grid g4">
+  <div class="card q"><small>ไตรมาส 1</small><p>85.2%</p><span>340 / 399 · เกินเป้า 45.2</span></div>
+  <div class="card q na"><small>ไตรมาส 2</small><p>—</p><span>ยังไม่มีข้อมูล</span></div>
+  <div class="card q na"><small>ไตรมาส 3</small><p>—</p><span>ยังไม่ถึงช่วงเวลา</span></div>
+  <div class="card q na"><small>ไตรมาส 4</small><p>—</p><span>ยังไม่ถึงช่วงเวลา</span></div>
+</div>
+
+<div class="card" style="margin-bottom:12px">
+  <h2><span class="i">trending_up</span>แนวโน้มรายเดือน</h2>
+  <svg viewBox="0 0 1000 210" role="img" aria-label="กราฟตัวอย่าง">
+    <g stroke="#f1eefb"><path d="M40 20H990M40 60H990M40 100H990M40 140H990M40 180H990"/></g>
+    <text x="6" y="24">100%</text><text x="12" y="104">50%</text><text x="18" y="184">0%</text>
+    <path d="M40 116H990" stroke="#7c3aed" stroke-width="2" stroke-dasharray="7 6" fill="none"/>
+    <text x="930" y="110" style="fill:#6d3fd0;font-weight:700">เป้า 40%</text>
+    <path d="M80 44L160 38L240 52" stroke="#ef4444" stroke-width="3" fill="none"/>
+    <g fill="#ef4444"><circle cx="80" cy="44" r="5"/><circle cx="160" cy="38" r="5"/><circle cx="240" cy="52" r="5"/></g>
+    <g style="text-anchor:middle"><text x="80" y="202">ต.ค.</text><text x="160" y="202">พ.ย.</text><text x="240" y="202">ธ.ค.</text><text x="320" y="202">ม.ค.</text><text x="400" y="202">ก.พ.</text><text x="480" y="202">มี.ค.</text><text x="560" y="202">เม.ย.</text><text x="640" y="202">พ.ค.</text><text x="720" y="202">มิ.ย.</text><text x="800" y="202">ก.ค.</text><text x="880" y="202">ส.ค.</text><text x="960" y="202">ก.ย.</text></g>
+  </svg>
+</div>
+
+<div class="grid g12">
+  <div class="card">
+    <h2><span class="i">donut_small</span>สัดส่วนครั้งบริการ</h2>
+    <div class="donut"><div><b>399</b>ครั้งทั้งหมด</div></div>
+    <p class="legend"><i style="background:#dc2626"></i>ได้ยา 340 <i style="background:#e2e8f0"></i>ไม่ได้ยา 59</p>
+  </div>
+  <div>
+    <div class="grid g2">
+      <div class="card stat"><span class="i">pill</span><div><small>ยาเฉลี่ยต่อครั้งบริการ</small><strong>3.4</strong> <small>รายการ ทุกชนิดรวมกัน</small></div></div>
+      <div class="card stat"><span class="i">payments</span><div><small>มูลค่ายาปฏิชีวนะ</small><strong>48,250</strong> <small>บาท</small></div></div>
+    </div>
+    <div class="card">
+      <h2><span class="i">show_chart</span>อัตราสะสมตั้งแต่ต้นปีงบ</h2>
+      <svg viewBox="0 0 640 100" role="img" aria-label="กราฟตัวอย่าง"><path d="M20 64H620" stroke="#7c3aed" stroke-width="2" stroke-dasharray="7 6"/><path d="M30 24L90 21L150 25" stroke="#ef4444" stroke-width="3" fill="none"/></svg>
+    </div>
+  </div>
+</div>
+
+<div class="section">สิ่งที่ปรับแก้ได้ <span>· ใครสั่ง สั่งยาอะไร ในโรคใด</span></div>
+<div class="card" style="margin-bottom:12px">
+  <h2><span class="i">stethoscope</span>อัตราการสั่งยาปฏิชีวนะรายแพทย์ผู้ตรวจ</h2>
+  <table>
+    <tr><th>แพทย์ (กดเพื่อดูชื่อจริง)</th><th class="n">ครั้งบริการ</th><th class="n">ได้ยา</th><th class="n">อัตรา</th><th style="width:40%">เทียบเป้า 40%</th></tr>
+    <tr><td><span class="alias">แพทย์ 03</span></td><td class="n">96</td><td class="n">91</td><td class="n" style="color:var(--red);font-weight:700">94.8%</td><td><div class="bar"><i class="bad" style="width:94.8%"></i><u></u></div></td></tr>
+    <tr><td><span class="alias">แพทย์ 01</span></td><td class="n">174</td><td class="n">150</td><td class="n" style="color:var(--red);font-weight:700">86.2%</td><td><div class="bar"><i class="bad" style="width:86.2%"></i><u></u></div></td></tr>
+    <tr><td><span class="alias">แพทย์ 02</span></td><td class="n">129</td><td class="n">99</td><td class="n" style="color:var(--red);font-weight:700">76.7%</td><td><div class="bar"><i class="bad" style="width:76.7%"></i><u></u></div></td></tr>
+  </table>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2><span class="i">medication</span>ยาปฏิชีวนะที่สั่งบ่อย</h2>
+    <div class="list">
+      <span>Dicloxacillin 250 mg</span><div class="bar"><i style="width:100%"></i></div><span class="n">168</span>
+      <span>Amoxicillin + Clavulanate</span><div class="bar"><i style="width:55%"></i></div><span class="n">92</span>
+      <span>Amoxicillin 500 mg</span><div class="bar"><i style="width:30%"></i></div><span class="n">51</span>
+      <span>Clindamycin 300 mg</span><div class="bar"><i style="width:11%"></i></div><span class="n">18</span>
+      <span>Ciprofloxacin 500 mg</span><div class="bar"><i style="width:7%"></i></div><span class="n">11</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2><span class="i">clinical_notes</span>การวินิจฉัย ICD-10 ที่พบบ่อย</h2>
+    <div class="list">
+      <span>S610 แผลเปิดที่นิ้วมือ</span><div class="bar"><i style="width:100%"></i></div><span class="n">82</span>
+      <span>S018 แผลเปิดที่ศีรษะ</span><div class="bar"><i style="width:74%"></i></div><span class="n">61</span>
+      <span>S913 แผลเปิดที่เท้า</span><div class="bar"><i style="width:63%"></i></div><span class="n">52</span>
+      <span>S810 แผลเปิดที่เข่า</span><div class="bar"><i style="width:40%"></i></div><span class="n">33</span>
+      <span>T141 แผลเปิดไม่ระบุตำแหน่ง</span><div class="bar"><i style="width:27%"></i></div><span class="n">22</span>
+    </div>
+  </div>
+</div>
+
+<div class="section">ข้อมูลประกอบ <span>· เฉพาะครั้งบริการที่ได้ยา (340) แสดง 5 อันดับแรก</span></div>
+<div class="grid g3">
+  <div class="card">
+    <h2><span class="i">badge</span>สิทธิ์การรักษา <small class="pct" style="margin-left:auto">ได้ยา · % ของสิทธิ์นั้น</small></h2>
+    <div class="list">
+      <span>บัตรทองในเขต</span><div class="bar"><i style="width:100%"></i></div><span class="n">186 <small class="pct">87%</small></span>
+      <span>ประกันสังคม</span><div class="bar"><i style="width:29%"></i></div><span class="n">54 <small class="pct">84%</small></span>
+      <span>ข้าราชการ (จ่ายตรง)</span><div class="bar"><i style="width:22%"></i></div><span class="n">41 <small class="pct">82%</small></span>
+      <span>อปท.</span><div class="bar"><i style="width:10%"></i></div><span class="n">19 <small class="pct">86%</small></span>
+      <span>ชำระเงินเอง</span><div class="bar"><i style="width:8%"></i></div><span class="n">15 <small class="pct">79%</small></span>
+      <span class="other">อื่นๆ (9 สิทธิ์)</span><div class="bar"><i style="width:13%;background:#cbd5e1"></i></div><span class="n other">25 <small class="pct">81%</small></span>
+    </div>
+    <button class="more">ดูทั้งหมด 14 สิทธิ์ ▾</button>
+  </div>
+  <div class="card">
+    <h2><span class="i">domain</span>แผนก</h2>
+    <div class="list">
+      <span>อุบัติเหตุฉุกเฉิน</span><div class="bar"><i style="width:100%"></i></div><span class="n">271</span>
+      <span>เวชปฏิบัติทั่วไป</span><div class="bar"><i style="width:17%"></i></div><span class="n">45</span>
+      <span>ศัลยกรรม</span><div class="bar"><i style="width:6%"></i></div><span class="n">16</span>
+      <span>กุมารเวชกรรม</span><div class="bar"><i style="width:3%"></i></div><span class="n">8</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2><span class="i">meeting_room</span>ห้องตรวจ</h2>
+    <div class="list">
+      <span>ห้องฉุกเฉิน</span><div class="bar"><i style="width:100%"></i></div><span class="n">263</span>
+      <span>ห้องฉีดยาทำแผล</span><div class="bar"><i style="width:20%"></i></div><span class="n">52</span>
+      <span>OPD 1</span><div class="bar"><i style="width:7%"></i></div><span class="n">18</span>
+      <span>OPD 2</span><div class="bar"><i style="width:3%"></i></div><span class="n">7</span>
+    </div>
+  </div>
+</div>
+
+<p class="note">ตัวเลข ชื่อยา และรหัสแพทย์ทั้งหมดเป็นตัวอย่าง ไม่ใช่ข้อมูลจริง · ไม่มี popup "ไม่ผ่านเกณฑ์" ตอนเปิดหน้า</p>
+</div>
+</body>
+</html>

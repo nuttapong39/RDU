@@ -105,7 +105,7 @@ class Kpi13ElderlyLongActingBenzodiazepineTest extends TestCase
 
         $this->actingAs($this->user())->get(route('dashboard.kpi', ['code' => 'KPI13', 'year' => 2569]))
             ->assertOk()
-            ->assertSee('VISIT ทั้งหมด', false)
+            ->assertSee('สัดส่วน VISIT', false)
             ->assertSee('VISIT ที่ได้ Long-acting BZD', false)
             ->assertSee(json_encode('visit ที่ได้รับยากลุ่ม Long-acting Benzodiazepine'), false)   // trend legend ($numeratorLabel, via @json)
             ->assertDontSee('แสดงผลจาก HDC (ข้อมูลส่วนกลาง) แทนชั่วคราว', false)

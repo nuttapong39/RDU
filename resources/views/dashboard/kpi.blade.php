@@ -23,25 +23,12 @@
     ];
     $meta = $catMeta[$ind->category] ?? ['label' => 'อื่นๆ', 'icon' => 'category', 'catBadge' => '', 'trend' => '#3b82f6'];
 
-    $pctColor = match($status) {
-        'pass'    => 'text-emerald-600',
-        'warning' => 'text-amber-600',
-        'fail'    => 'text-red-600',
-        default   => 'text-slate-400',
-    };
     $statusMeta = match($status) {
-        'pass'    => ['label' => 'ผ่านเกณฑ์',    'chip' => 'status-pass',    'icon' => 'check_circle'],
-        'warning' => ['label' => 'ใกล้เป้าหมาย', 'chip' => 'status-warning', 'icon' => 'warning'],
-        'fail'    => ['label' => 'ไม่ผ่านเกณฑ์', 'chip' => 'status-fail',    'icon' => 'cancel'],
-        default   => ['label' => 'ไม่มีข้อมูล',   'chip' => 'status-na',      'icon' => 'remove'],
+        'pass'    => ['label' => 'ผ่านเกณฑ์',    'icon' => 'check_circle'],
+        'warning' => ['label' => 'ใกล้เป้าหมาย', 'icon' => 'warning'],
+        'fail'    => ['label' => 'ไม่ผ่านเกณฑ์', 'icon' => 'cancel'],
+        default   => ['label' => 'ไม่มีข้อมูล',   'icon' => 'remove'],
     };
-    $barColor = match($status) {
-        'pass'    => 'bg-emerald-500',
-        'warning' => 'bg-amber-500',
-        'fail'    => 'bg-red-500',
-        default   => 'bg-slate-300',
-    };
-
     // Months (1-12) belonging to the currently active filter, for highlighting on the trend chart.
     $activeMonths = $quarter
         ? \App\Support\FiscalDateRange::quarterMonths($quarter)
@@ -151,6 +138,12 @@
                 default   => 'bg-slate-300',
             };
             $qIsActive = $quarter === $qb['quarter'];
+            [$qStarts] = \App\Support\FiscalDateRange::quarterToGregorian($year, $qb['quarter']);
+            $qNote = match (true) {
+                $qPct === null                                 => $qStarts > now()->toDateString() ? 'ยังไม่ถึงช่วงเวลา' : 'ยังไม่มีข้อมูล',
+                $qStatus === 'pass'                            => 'ผ่านเป้า',
+                default                                        => ($ind->target_direction === 'lower' ? 'เกินเป้า ' : 'ต่ำกว่าเป้า ').round(abs($qPct - $ind->target_value), 2),
+            };
         @endphp
         <a href="{{ route('dashboard.kpi', ['code' => $ind->code, 'year' => $year, 'quarter' => $qb['quarter']]) }}"
            class="group bg-white rounded-2xl p-6 rdu-surface cursor-pointer relative overflow-hidden
@@ -177,94 +170,20 @@
                 @endif
             </div>
             <div class="relative text-[.7rem] text-slate-400 mt-1 tabular-nums">
-                {{ number_format($qb['numerator']) }} / {{ number_format($qb['denominator']) }} ราย
+                @if($qPct !== null){{ number_format($qb['numerator']) }} / {{ number_format($qb['denominator']) }} {{ $unit['counter'] }} · @endif{{ $qNote }}
             </div>
         </a>
     @endforeach
 </div>
 
-{{-- ============ HERO METRIC + TREND ============ --}}
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
-
-    {{-- Metric Card --}}
-    <div class="rdu-card-hover bg-white rounded-2xl rdu-surface p-7">
-        <div class="text-xs text-slate-500 mb-1 uppercase tracking-wider font-semibold">ผลลัพธ์</div>
-        <div class="flex items-baseline gap-1 mb-3">
-            <span class="text-5xl font-bold tabular-nums {{ $pctColor }}">
-                {{ $pct !== null ? $pct : 'N/A' }}
-            </span>
-            @if($pct !== null)
-                <span class="text-2xl font-semibold {{ $pctColor }} opacity-80">%</span>
-            @endif
-        </div>
-
-        <span class="status-badge {{ $statusMeta['chip'] }} text-sm mb-4">
-            <span class="msi text-[1rem]">{{ $statusMeta['icon'] }}</span>
-            {{ $statusMeta['label'] }}
-        </span>
-
-        @if($fromHdc)
-            <div class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-hdc-ink bg-hdc/10 px-2.5 py-1 rounded-lg">
-                <span class="msi text-[.95rem]" aria-hidden="true">cloud</span>
-                ที่มา: HDC · ยอดรวมทั้งปีงบ {{ $year }}
-            </div>
-        @endif
-
-        {{-- Progress bar with a dashed tick marking the exact target position --}}
-        @if($pct !== null)
-            <div class="relative w-full bg-slate-100 rounded-full h-2 mt-4 mb-1 overflow-hidden">
-                <div class="h-2 rounded-full {{ $barColor }} animate-progress"
-                     style="width: {{ min($pct, 100) }}%"
-                     role="progressbar"
-                     aria-valuenow="{{ $pct }}"
-                     aria-valuemin="0"
-                     aria-valuemax="100"></div>
-                <div class="absolute inset-y-0 border-l-2 border-dashed border-slate-500/70" style="left: {{ min(100, $ind->target_value) }}%;"></div>
-            </div>
-            <div class="text-[.7rem] text-slate-400 tabular-nums">0% ── เป้า {{ $ind->targetLabel() }} ── 100%</div>
-        @endif
-
-        <table class="w-full text-sm mt-5 border-t border-slate-100 pt-3">
-            <tbody>
-                @if($ind->code === 'KPI01')
-                    <tr>
-                        <td class="text-slate-500 py-1.5 text-xs">บาดแผลจากอุบัติเหตุ (ทั้งปีงบ {{ $year }})</td>
-                        <td class="text-right font-semibold tabular-nums">{{ number_format($quarterlyBreakdown->sum('denominator')) }} เคส</td>
-                    </tr>
-                    @if($quarter)
-                        <tr>
-                            <td class="text-slate-500 py-1.5 text-xs">ไตรมาส {{ $quarter }}</td>
-                            <td class="text-right font-semibold tabular-nums">{{ number_format($detailsGrandTotal) }} เคส</td>
-                        </tr>
-                    @endif
-                @endif
-                <tr class="border-t border-slate-100">
-                    <td class="text-slate-500 py-1.5 pt-2 text-xs">ตัวเศษ</td>
-                    <td class="text-right font-semibold tabular-nums">{{ number_format($item['numerator']) }}</td>
-                </tr>
-                <tr>
-                    <td class="text-slate-500 py-1.5 text-xs">ตัวส่วน</td>
-                    <td class="text-right font-semibold tabular-nums">{{ number_format($item['denominator']) }}</td>
-                </tr>
-                <tr class="border-t border-slate-100">
-                    <td class="text-slate-500 py-1.5 pt-2 text-xs">เป้าหมาย</td>
-                    <td class="text-right font-semibold">{{ $ind->targetLabel() }}</td>
-                </tr>
-                <tr>
-                    <td class="text-slate-500 py-1.5 text-xs">ทิศทาง</td>
-                    <td class="text-right text-xs">
-                        {{ $ind->target_direction === 'higher' ? 'ยิ่งสูงยิ่งดี' : 'ยิ่งต่ำยิ่งดี' }}
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+{{-- ============ MONTHLY TREND ============ --}}
+<div class="mb-4">
 
     {{-- Trend Chart --}}
-    <div class="rdu-card-hover lg:col-span-2 bg-white rounded-2xl rdu-surface overflow-hidden">
+    <div class="rdu-card-hover bg-white rounded-2xl rdu-surface overflow-hidden">
         <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 font-semibold text-sm text-slate-800">
-                <span class="msi text-indigo-600">trending_up</span>
+                <span class="msi kpi-ico" aria-hidden="true">trending_up</span>
                 แนวโน้มรายเดือน (ปีงบประมาณ {{ $year }})
             </div>
             @if(!empty($activeMonths))
@@ -293,9 +212,7 @@
 </div>
 
 {{-- ============ VISIT PROPORTION DONUT (1/3) + CUMULATIVE YTD TREND (2/3) — shown for every KPI, stub or real ============ --}}
-{{-- Same 1/3 + 2/3 grid as the hero row above, so the cumulative chart sits under the monthly trend chart
-     and the donut sits under the metric card. (Month positions are close but not identical: the monthly
-     chart has an extra right-hand count axis that narrows its plot area.) --}}
+{{-- The donut takes a third; the two stat cards and the cumulative chart share the rest. --}}
 @php
     // KPI03's numerator counts visits that did NOT get an antibiotic (target_direction='higher' — the
     // opposite of every other KPI here) — swap which raw count maps to "ได้ยา"/"ไม่ได้ยา" so the donut's
@@ -311,7 +228,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-10">
     <div class="rdu-card-hover bg-white rounded-2xl rdu-surface p-7">
         <div class="flex items-center gap-2 mb-3 font-semibold text-sm text-slate-800">
-            <span class="msi text-indigo-600">donut_small</span>
+            <span class="msi kpi-ico" aria-hidden="true">donut_small</span>
             สัดส่วน {{ $unit['title'] }}
         </div>
         @if($donutReceived !== null && $item['denominator'] > 0)
@@ -334,9 +251,28 @@
         @endif
     </div>
 
-    <div class="rdu-card-hover lg:col-span-2 bg-white rounded-2xl rdu-surface overflow-hidden flex flex-col">
+    <div class="lg:col-span-2 flex flex-col gap-4">
+    {{-- A KPI counted in patients: the drug count is that patient's representative visit --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl rdu-surface p-5 flex items-center gap-4">
+            <span class="msi kpi-ico kpi-ico-lg" aria-hidden="true">pill</span>
+            <div>
+                <div class="text-xs text-slate-500">ยาเฉลี่ยต่อครั้งบริการ</div>
+                <div class="text-2xl font-bold text-slate-800 tabular-nums">{{ $visitStats['avg_drug_items'] ?? 'N/A' }}</div>
+                <div class="text-[.7rem] text-slate-400">รายการ ทุกชนิดรวมกัน</div>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl rdu-surface p-5 flex items-center gap-4">
+            <span class="msi kpi-ico kpi-ico-lg" aria-hidden="true">payments</span>
+            <div>
+                <div class="text-xs text-slate-500">{{ $drug['cost'] }}</div>
+                <div class="text-2xl font-bold text-slate-800 tabular-nums">{{ number_format($visitStats['atb_cost'], 0) }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="rdu-card-hover flex-1 bg-white rounded-2xl rdu-surface overflow-hidden flex flex-col">
         <div class="px-5 py-3 border-b border-slate-100 flex items-center gap-2">
-            <span class="msi text-indigo-600">show_chart</span>
+            <span class="msi kpi-ico" aria-hidden="true">show_chart</span>
             <span class="font-semibold text-sm text-slate-800">แนวโน้มอัตราเฉลี่ยสะสม (ปีงบประมาณ {{ $year }})</span>
         </div>
         {{-- Grows to the height of the donut card beside it (never below the original 220px). The canvas is
@@ -348,49 +284,14 @@
             </div>
         </div>
     </div>
-</div>
-
-{{-- ============ VISIT STAT CARDS — shown for every KPI, stub or real ============ --}}
-<div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
-    <div class="bg-white rounded-2xl rdu-surface p-6">
-        <div class="text-xs text-slate-500 mb-1">{{ $unit['title'] }} ทั้งหมด</div>
-        <div class="text-2xl font-bold text-slate-800 tabular-nums">{{ number_format($visitStats['total_visits']) }}</div>
-    </div>
-    <div class="bg-white rounded-2xl rdu-surface p-6">
-        <div class="text-xs text-slate-500 mb-1">{{ $unit['title'] }} ที่ได้ {{ $drug['short'] }}</div>
-        <div class="text-2xl font-bold text-slate-800 tabular-nums">{{ number_format($visitStats['atb_visits']) }}</div>
-        @if($visitStats['pct'] !== null)
-            <div class="text-[.7rem] text-slate-400">{{ $visitStats['pct'] }}% ของทั้งหมด</div>
-        @endif
-    </div>
-    <div class="bg-white rounded-2xl rdu-surface p-6">
-        {{-- Drugs dispensed in one visit — for a KPI counted in patients, that patient's representative visit --}}
-        <div class="text-xs text-slate-500 mb-1">ยาเฉลี่ยต่อ VISIT</div>
-        <div class="text-2xl font-bold text-slate-800 tabular-nums">{{ $visitStats['avg_drug_items'] ?? 'N/A' }}</div>
-        <div class="text-[.7rem] text-slate-400">ทุกชนิดรวมกัน</div>
-    </div>
-    <div class="bg-white rounded-2xl rdu-surface p-6">
-        <div class="text-xs text-slate-500 mb-1">{{ $drug['cost'] }}</div>
-        <div class="text-2xl font-bold text-slate-800 tabular-nums">{{ number_format($visitStats['atb_cost'], 0) }}</div>
-    </div>
-    <div class="bg-white rounded-2xl rdu-surface p-6">
-        <div class="text-xs text-slate-500 mb-1">ส่วนต่างจากเป้า</div>
-        @if($visitStats['gap_from_target'] !== null)
-            <div class="text-2xl font-bold tabular-nums {{ $visitStats['gap_is_good'] ? 'text-emerald-600' : 'text-red-600' }}">
-                {{ $visitStats['gap_from_target'] > 0 ? '+' : '' }}{{ $visitStats['gap_from_target'] }}%
-            </div>
-            <div class="text-[.7rem] text-slate-400">เป้า {{ $ind->targetLabel() }}</div>
-        @else
-            <div class="text-2xl font-bold text-slate-400">N/A</div>
-        @endif
     </div>
 </div>
 
 {{-- ============ DEEP-DIVE ANALYSIS (KPI01, KPI03, KPI04, KPI05 — any KPI with real detail data) ============ --}}
 @if($hasDeepDive)
 <div class="section-head">
-    <span class="msi">insights</span>
-    การวิเคราะห์เชิงลึก
+    <span class="msi">build</span>
+    สิ่งที่ปรับแก้ได้ <span class="text-xs font-normal text-slate-500">· ใครสั่ง สั่งยาอะไร ในโรคใด</span>
 </div>
 
 {{-- Doctor antibiotic rate — table, sorted worst-first by rate. Doctor identity is masked to a
@@ -399,7 +300,7 @@
 <div class="bg-white rounded-2xl rdu-surface p-7 mb-10">
     <div class="flex items-center justify-between gap-3 mb-1 flex-wrap">
         <div class="flex items-center gap-2 font-semibold text-sm text-slate-800">
-            <span class="msi text-indigo-600">medical_services</span>
+            <span class="msi kpi-ico" aria-hidden="true">stethoscope</span>
             {{ $drug['doctor_rate'] }}
         </div>
         @if(count($doctorRate) > 0)
@@ -516,24 +417,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
     <div class="rdu-card-hover bg-white rounded-2xl rdu-surface p-7">
         <div class="flex items-center gap-2 mb-3 font-semibold text-sm text-slate-800">
-            <span class="msi text-indigo-600">local_hospital</span>
-            การวินิจฉัย ICD-10 ที่พบบ่อย 10 อันดับแรก
-        </div>
-        @if(count($icd10Ranking['items']) > 0)
-            <div style="height: {{ max(220, count($icd10Ranking['items']) * 32) }}px;">
-                <canvas id="icd10DonutChart" aria-label="การวินิจฉัย ICD-10 ที่พบบ่อย 10 อันดับแรก" role="img"></canvas>
-            </div>
-        @else
-            <div class="status-empty py-8">
-                <span class="msi">local_hospital</span>
-                <p class="font-medium text-sm">ยังไม่มีข้อมูลการวินิจฉัยในช่วงเวลานี้</p>
-            </div>
-        @endif
-    </div>
-
-    <div class="rdu-card-hover bg-white rounded-2xl rdu-surface p-7">
-        <div class="flex items-center gap-2 mb-3 font-semibold text-sm text-slate-800">
-            <span class="msi text-indigo-600">bar_chart</span>
+            <span class="msi kpi-ico" aria-hidden="true">medication</span>
             {{ $drug['usage'] }}
         </div>
         @if(count($drugUsage) > 0)
@@ -547,197 +431,71 @@
             </div>
         @endif
     </div>
-</div>
 
-{{-- ============ COVERAGE-TYPE BREAKDOWN (สิทธิ์การรักษา) ============ --}}
-<div class="bg-white rounded-2xl rdu-surface p-7 mb-10">
-    <div class="flex items-center gap-2 mb-3 font-semibold text-sm text-slate-800">
-        <span class="msi text-indigo-600">badge</span>
-        สิทธิ์การรักษา
-    </div>
-    @if(count($coverageBreakdown) > 0)
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class="text-left text-xs text-slate-500 border-b border-slate-200">
-                        <th class="py-2 pr-3 font-medium">สิทธิ์การรักษา</th>
-                        <th class="py-2 pr-3 font-medium text-right">{{ $unit['title'] }}</th>
-                        <th class="py-2 pr-3 font-medium text-right">ได้ {{ $drug['short'] }}</th>
-                        <th class="py-2 font-medium text-right">% ได้ {{ $drug['short'] }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($coverageBreakdown as $row)
-                        <tr class="border-b border-slate-100 last:border-0">
-                            <td class="py-2 pr-3 text-slate-700">{{ $row['coverage'] }}</td>
-                            <td class="py-2 pr-3 text-right tabular-nums text-slate-500">{{ number_format($row['total']) }}</td>
-                            <td class="py-2 pr-3 text-right tabular-nums text-slate-500">{{ number_format($row['atb']) }}</td>
-                            <td class="py-2 text-right tabular-nums font-semibold text-slate-700">{{ $row['rate'] }}%</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @else
-        <div class="status-empty py-8">
-            <span class="msi">badge</span>
-            <p class="font-medium text-sm">ยังไม่มีข้อมูลในช่วงเวลานี้</p>
-        </div>
-    @endif
-</div>
-
-{{-- ============ DEPARTMENT + ROOM/WARD BREAKDOWN (ATB-positive visits only) ============ --}}
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
     <div class="rdu-card-hover bg-white rounded-2xl rdu-surface p-7">
         <div class="flex items-center gap-2 mb-3 font-semibold text-sm text-slate-800">
-            <span class="msi text-indigo-600">local_hospital</span>
-            แผนก (เฉพาะ {{ $unit['title'] }} ที่ได้ {{ $drug['short'] }})
+            <span class="msi kpi-ico" aria-hidden="true">clinical_notes</span>
+            การวินิจฉัย ICD-10 ที่พบบ่อย 10 อันดับแรก
         </div>
-        @if(count($departmentBreakdown) > 0)
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <tbody>
-                        @foreach($departmentBreakdown as $row)
-                            <tr class="border-b border-slate-100 last:border-0">
-                                <td class="py-1.5 pr-3 text-slate-700">{{ $row['label'] }}</td>
-                                <td class="py-1.5 text-right tabular-nums font-semibold text-slate-700">{{ number_format($row['count']) }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+        @if(count($icd10Ranking['items']) > 0)
+            <div style="height: {{ max(220, count($icd10Ranking['items']) * 32) }}px;">
+                <canvas id="icd10DonutChart" aria-label="การวินิจฉัย ICD-10 ที่พบบ่อย 10 อันดับแรก" role="img"></canvas>
             </div>
         @else
             <div class="status-empty py-8">
                 <span class="msi">local_hospital</span>
-                <p class="font-medium text-sm">ยังไม่มีข้อมูลในช่วงเวลานี้</p>
-            </div>
-        @endif
-    </div>
-
-    <div class="rdu-card-hover bg-white rounded-2xl rdu-surface p-7">
-        <div class="flex items-center gap-2 mb-3 font-semibold text-sm text-slate-800">
-            <span class="msi text-indigo-600">meeting_room</span>
-            {{ $ind->code === 'KPI03' ? 'หอผู้ป่วย' : 'ห้องตรวจ' }} (เฉพาะ {{ $unit['title'] }} ที่ได้ {{ $drug['short'] }})
-        </div>
-        @if(count($roomBreakdown) > 0)
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <tbody>
-                        @foreach($roomBreakdown as $row)
-                            <tr class="border-b border-slate-100 last:border-0">
-                                <td class="py-1.5 pr-3 text-slate-700">{{ $row['label'] }}</td>
-                                <td class="py-1.5 text-right tabular-nums font-semibold text-slate-700">{{ number_format($row['count']) }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @else
-            <div class="status-empty py-8">
-                <span class="msi">meeting_room</span>
-                <p class="font-medium text-sm">ยังไม่มีข้อมูลในช่วงเวลานี้</p>
+                <p class="font-medium text-sm">ยังไม่มีข้อมูลการวินิจฉัยในช่วงเวลานี้</p>
             </div>
         @endif
     </div>
 </div>
 
+{{-- ============ CONTEXT: coverage, department, room — only the visits that got the drug ============ --}}
 <div class="section-head">
-    <span class="msi">calendar_view_month</span>
-    สรุปรายไตรมาส
+    <span class="msi">info</span>
+    ข้อมูลประกอบ <span class="text-xs font-normal text-slate-500">· เฉพาะ {{ $unit['title'] }} ที่ได้ {{ $drug['short'] }} แสดง 5 อันดับแรก</span>
+</div>
+@php
+    $contextCards = [
+        ['title' => 'สิทธิ์การรักษา', 'icon' => 'badge', 'noun' => 'สิทธิ์', 'note' => 'ได้ยา · % ของสิทธิ์นั้น',
+         'rows' => collect($coverageBreakdown)->sortByDesc('atb')->map(fn ($r) => ['label' => $r['coverage'], 'count' => $r['atb'], 'total' => $r['total'], 'rate' => $r['rate']])->values()->all()],
+        ['title' => 'แผนก', 'icon' => 'domain', 'noun' => 'แผนก', 'note' => null, 'rows' => $departmentBreakdown],
+        ['title' => $ind->code === 'KPI03' ? 'หอผู้ป่วย' : 'ห้องตรวจ', 'icon' => 'meeting_room', 'noun' => 'ห้อง', 'note' => null, 'rows' => $roomBreakdown],
+    ];
+@endphp
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5 items-start">
+    @foreach($contextCards as $card)
+        <div class="bg-white rounded-2xl rdu-surface p-6">
+            <div class="flex items-center gap-2 mb-3 font-semibold text-sm text-slate-800">
+                <span class="msi kpi-ico" aria-hidden="true">{{ $card['icon'] }}</span>
+                {{ $card['title'] }}
+                @if($card['note'])<span class="ml-auto text-[.7rem] font-normal text-slate-400">{{ $card['note'] }}</span>@endif
+            </div>
+            @if(count($card['rows']) > 0)
+                @include('dashboard.partials.rank-list', ['rows' => $card['rows'], 'noun' => $card['noun']])
+            @else
+                <div class="status-empty py-8">
+                    <span class="msi">{{ $card['icon'] }}</span>
+                    <p class="font-medium text-sm">ยังไม่มีข้อมูลในช่วงเวลานี้</p>
+                </div>
+            @endif
+        </div>
+    @endforeach
 </div>
 @endif
 
-{{-- ============ QUARTERLY PIE CHART + DESCRIPTION CARD ============ --}}
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
-    {{-- Pie chart: share of antibiotic-positive cases (numerator) across the 4 quarters --}}
-    <div class="rdu-card-hover bg-white rounded-2xl rdu-surface p-7">
-        <div class="flex items-center gap-2 mb-3 font-semibold text-sm text-slate-800">
-            <span class="msi text-indigo-600">calendar_view_month</span>
-            สัดส่วนเคส {{ $drug['short'] }} แยกรายไตรมาส (Q1–Q4 ปีงบ {{ $year }})
-        </div>
-        @if($quarterlyBreakdown->sum('numerator') > 0)
-            <div class="relative mx-auto" style="height: 200px; max-width: 200px;">
-                <canvas id="quarterPieChart" aria-label="สัดส่วนเคสที่{{ $drug['received'] }}รายไตรมาส" role="img"></canvas>
-                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <span class="text-2xl font-bold text-slate-800 tabular-nums">{{ number_format($quarterlyBreakdown->sum('numerator')) }}</span>
-                    <span class="text-[.65rem] text-slate-400">เคสทั้งปี</span>
-                </div>
-            </div>
-            {{-- Custom legend (replaces Chart.js default legend) --}}
-            <div id="quarterPieLegend" class="flex flex-col gap-1.5 mt-4"></div>
-        @else
-            <div class="status-empty py-8">
-                <span class="msi">calendar_view_month</span>
-                <p class="font-medium text-sm">ยังไม่มีข้อมูลเพียงพอสำหรับปีงบนี้</p>
-            </div>
-        @endif
-    </div>
-
-    {{-- Description card, compacted to fit the narrower column --}}
-    @if($ind->numerator_desc || $ind->denominator_desc)
-        <div class="rdu-card-hover bg-white rounded-2xl rdu-surface p-7">
-            <div class="flex items-center gap-2 mb-3 font-semibold text-sm text-slate-800">
-                <span class="msi text-indigo-600">description</span>
-                คำนิยามตัวชี้วัด
-            </div>
-            <div class="space-y-3 text-sm">
-                @if($ind->numerator_desc)
-                    <div class="p-3 bg-indigo-50 rounded-lg text-indigo-800">
-                        <div class="font-semibold text-xs uppercase tracking-wider mb-1">ตัวเศษ (Numerator)</div>
-                        <p class="text-sm line-clamp-2">{{ $ind->numerator_desc }}</p>
-                    </div>
-                @endif
-                @if($ind->denominator_desc)
-                    <div class="p-3 bg-emerald-50 rounded-lg text-emerald-800">
-                        <div class="font-semibold text-xs uppercase tracking-wider mb-1">ตัวส่วน (Denominator)</div>
-                        <p class="text-sm line-clamp-2">{{ $ind->denominator_desc }}</p>
-                    </div>
-                @endif
-            </div>
-        </div>
-    @endif
-</div>
-
 @endsection
 
-@php
-    $exceedsTarget = $status === 'fail' || $status === 'warning';
-@endphp
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script>
-(function () {
-    // Warn when the currently viewed period is off-target (fail or warning) —
-    // once per browser session per (KPI code + period) so it doesn't nag on every reload.
-    const exceedsTarget = @json($exceedsTarget);
-    if (exceedsTarget) {
-        const periodKey = @json($ind->code.':'.$year.':'.($quarter ? 'q'.$quarter : $month));
-        const seenKey    = 'rdu_alert_' + periodKey;
-        if (!sessionStorage.getItem(seenKey)) {
-            sessionStorage.setItem(seenKey, '1');
-            const directionWord = @json($ind->target_direction === 'lower' ? 'เกิน' : 'ต่ำกว่า');
-            Swal.fire({
-                icon: 'warning',
-                title: 'ไม่ผ่านเกณฑ์ที่ตั้งไว้',
-                html: `<b>{{ $ind->code }}</b> อยู่ที่ <b style="color:#dc2626">${ {{ $pct ?? 'null' }} }%</b> `
-                    + `ซึ่ง${directionWord}เป้าหมาย <b>{{ $ind->targetLabel() }}</b>`,
-                confirmButtonText: 'รับทราบ',
-                confirmButtonColor: '#dc2626',
-            });
-        }
-    }
-})();
-</script>
 @if($ind->code === 'KPI03')
 <script>
 (function () {
     // KPI03's qualifying population (normal full-term deliveries) is genuinely rare in recent
     // data — the denominator is often 0. Two distinct, non-overlapping situations get their own
     // message: no qualifying cases at all (neutral) vs. cases exist but none got an antibiotic
-    // (a good outcome worth calling out). Separate sessionStorage prefix so this never collides
-    // with the fail/warning alert above (which can't fire here — denominator=0 is status 'na',
-    // and a 100% result here is 'pass', never 'fail'/'warning').
+    // (a good outcome worth calling out). A sessionStorage prefix of its own keeps it to once per period.
     const denominator = @json($item['denominator']);
     const numerator    = @json($item['numerator']);
     if (denominator === 0 || (denominator > 0 && numerator === denominator)) {
@@ -976,72 +734,6 @@
             },
         },
     });
-})();
-</script>
-<script>
-(function () {
-    const canvas = document.getElementById('quarterPieChart');
-    if (!canvas) return; // hidden when there's no data at all for the year
-
-    const quarterly = @json($quarterlyBreakdown);
-    const pieColors = ['#4F46E5', '#818CF8', '#C7D2FE', '#E0E7FF'];
-
-    const labels = quarterly.map(q => 'ไตรมาส ' + q.quarter);
-    const values = quarterly.map(q => q.numerator);
-    const total  = values.reduce((a, b) => a + b, 0);
-
-    new Chart(canvas, {
-        type: 'doughnut',
-        data: {
-            labels,
-            datasets: [{
-                data: values,
-                backgroundColor: pieColors,
-                borderColor: '#fff',
-                borderWidth: 3,
-                borderRadius: 6,
-                spacing: 2,
-                hoverOffset: 6,
-            }],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '68%',
-            plugins: {
-                legend: { display: false }, // custom legend rendered below instead
-                tooltip: {
-                    titleFont: { family: (window.RDU_FONT_SANS || 'Sarabun, sans-serif') },
-                    bodyFont: { family: (window.RDU_FONT_SANS || 'Sarabun, sans-serif') },
-                    callbacks: {
-                        label: (item) => {
-                            const pct = total > 0 ? (item.parsed / total * 100).toFixed(1) : '0.0';
-                            return ` ${item.label}: ${item.parsed.toLocaleString()} เคส (${pct}%)`;
-                        },
-                    },
-                },
-            },
-        },
-    });
-
-    // Custom legend — colored dot + label + count + share %, styled to match the rest of the page.
-    const legendEl = document.getElementById('quarterPieLegend');
-    if (legendEl) {
-        legendEl.innerHTML = quarterly.map((q, i) => {
-            const pct = total > 0 ? (q.numerator / total * 100).toFixed(1) : '0.0';
-            return `
-                <div class="flex items-center justify-between text-xs">
-                    <span class="flex items-center gap-2 text-slate-600">
-                        <span class="inline-block w-2.5 h-2.5 rounded-full" style="background:${pieColors[i]}"></span>
-                        ไตรมาส ${q.quarter}
-                    </span>
-                    <span class="flex items-center gap-2 tabular-nums">
-                        <span class="text-slate-400">${q.numerator.toLocaleString()} เคส</span>
-                        <span class="font-semibold text-slate-700 w-12 text-right">${pct}%</span>
-                    </span>
-                </div>`;
-        }).join('');
-    }
 })();
 </script>
 <script>

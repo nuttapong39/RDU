@@ -151,7 +151,7 @@ class Kpi08AsthmaIcsTest extends TestCase
     {
         $this->actingAs($this->user())->get(route('dashboard.kpi', ['code' => 'KPI04', 'year' => 2569]))
             ->assertOk()
-            ->assertSee('VISIT ทั้งหมด', false)
+            ->assertSee('สัดส่วน VISIT', false)
             ->assertDontSee('ผู้ป่วย ทั้งหมด', false);
     }
 

@@ -7,12 +7,20 @@
     if ($fromHdc) {
         $period = 'ทั้งปี (ข้อมูล HDC)';
     }
+
+    // What the numerator counts, in words: KPI03 counts the cases WITHOUT the drug.
+    $counted = $ind->numeratorIsDrugReceived() ? $drug['received'] : $drug['not_received'];
+    $lower   = $ind->target_direction === 'lower';
+    // Thai runs words together, but not onto an English drug name ("ได้ ICS อย่างน้อย").
+    $gapAfter = preg_match('/[A-Za-z0-9)]$/', $counted) ? ' ' : '';
+    $gap     = \App\Support\TargetGap::of((int) $item['numerator'], (int) $item['denominator'], (float) $ind->target_value, $ind->target_direction);
+    $count   = number_format($item['denominator']).' '.$unit['counter'];
 @endphp
 <section class="ov-hero kpi-hero mb-4" aria-labelledby="kpi-title">
     <div class="l">
         <div class="ov-eyebrow">
             <span class="cat-badge {{ $meta['catBadge'] }} px-3 py-1">{{ $ind->code }}</span>
-            <span>หมวด{{ $meta['label'] }} · เป้าหมาย <b class="kpi-target">{{ $ind->targetLabel() }}</b></span>
+            <span>หมวด{{ $meta['label'] }} · ปีงบ {{ $year }} {{ $period }}</span>
         </div>
         <h1 id="kpi-title">{{ $ind->name }}</h1>
         {{-- Without a description, say what is counted over what. --}}
@@ -23,11 +31,25 @@
             <p class="text-sm text-slate-600">{{ $about }}</p>
         @endif
 
-        <div class="kpi-result" data-kpi-result>
-            <span class="kpi-num tabular-nums {{ $pctColor }}">{{ $pct !== null ? $pct : 'N/A' }}@if($pct !== null)<small>%</small>@endif</span>
-            <span class="status-badge {{ $statusMeta['chip'] }} text-sm"><span class="msi text-[1rem]" aria-hidden="true">{{ $statusMeta['icon'] }}</span> {{ $statusMeta['label'] }}</span>
-            <span class="text-xs text-slate-600 tabular-nums">{{ number_format($item['numerator']) }} / {{ number_format($item['denominator']) }} {{ $unit['counter'] }} · ปีงบ {{ $year }} {{ $period }}</span>
+        <div class="kpi-vs">
+            <div class="kpi-box kpi-box-{{ $status }}" data-kpi-result>
+                <span class="kpi-box-head"><span class="msi" aria-hidden="true">{{ $statusMeta['icon'] }}</span> ผลลัพธ์ · {{ $statusMeta['label'] }}</span>
+                <strong class="tabular-nums">{{ $pct !== null ? $pct.'%' : 'N/A' }}</strong>
+                <span class="kpi-box-sub">{{ $item['denominator'] > 0 ? $counted.' '.number_format($item['numerator']).' จาก '.$count : 'ไม่มีรายการให้ประเมินในช่วงนี้' }}</span>
+            </div>
+            <div class="kpi-box kpi-box-target" data-kpi-target>
+                <span class="kpi-box-head"><span class="msi" aria-hidden="true">flag</span> เป้าหมาย</span>
+                <strong class="tabular-nums">{{ $ind->targetLabel() }}</strong>
+                <span class="kpi-box-sub">{{ $gap ? $counted.$gapAfter.($lower ? 'ไม่เกิน ' : 'อย่างน้อย ').number_format($gap['limit']).' จาก '.$count : ($lower ? 'ยิ่งต่ำยิ่งดี' : 'ยิ่งสูงยิ่งดี') }}</span>
+            </div>
         </div>
+        @if($gap && ! $gap['passes'])
+            <p class="kpi-todo"><span class="msi" aria-hidden="true">{{ $lower ? 'trending_down' : 'trending_up' }}</span>
+                <span>ถ้าจำนวนทั้งหมดเท่าเดิม <b>ต้อง{{ $lower ? 'ลด' : 'เพิ่ม' }}{{ $unit['counter'] }}ที่{{ $counted }}{{ $gapAfter }}{{ $lower ? 'ลง' : '' }}อีก {{ number_format($gap['change']) }} {{ $unit['counter'] }}</b> จึงจะผ่านเกณฑ์</span></p>
+        @elseif($gap)
+            <p class="kpi-todo kpi-todo-pass"><span class="msi" aria-hidden="true">verified</span>
+                <span>ผ่านเกณฑ์ {{ $gap['change'] === 0 ? 'พอดี' : ($lower ? 'ต่ำกว่าเพดาน ' : 'สูงกว่าขั้นต่ำ ').number_format($gap['change']).' '.$unit['counter'] }}</span></p>
+        @endif
 
         <div class="kpi-actions">
             <button type="button" id="countingMethodBtn" class="kpi-btn" aria-haspopup="dialog" aria-controls="countingMethodModal">

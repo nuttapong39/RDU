@@ -6,7 +6,7 @@ use App\Models\RduDoctorAlias;
 use Illuminate\Database\QueryException;
 
 /**
- * Maps a real HOSxP doctor.code to a stable display alias (e.g. "DR-01"), scoped to the web UI
+ * Maps a real HOSxP doctor.code to a stable display alias (e.g. "แพทย์ 01"), scoped to the web UI
  * only — see docs/adr/0002-doctor-identity-masked-in-web-ui-only.md. The mapping is global across
  * every KPI and time period: the same doctor always gets the same alias, assigned once on first
  * sight and never reused or reshuffled.

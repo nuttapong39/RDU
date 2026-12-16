@@ -106,7 +106,7 @@ class Kpi11ChildRespiratoryNonSedatingTest extends TestCase
 
         $this->actingAs($this->user())->get(route('dashboard.kpi', ['code' => 'KPI11', 'year' => 2569]))
             ->assertOk()
-            ->assertSee('VISIT ทั้งหมด', false)
+            ->assertSee('สัดส่วน VISIT', false)
             ->assertSee('VISIT ที่ได้ non-sedating', false)
             ->assertSee(json_encode('visit ที่ได้รับยาแก้แพ้ชนิด non-sedating'), false)   // trend legend ($numeratorLabel, via @json)
             ->assertDontSee('VISIT ที่ได้ ATB', false)
