@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\SystemAdmin;
 use App\Services\DatabaseConfigService;
+use App\Services\FacilityProfileService;
 use App\Services\HisAuthService;
 use App\Services\HosxpSetupProbe;
 use App\Services\SetupState;
@@ -22,7 +23,7 @@ use Throwable;
 
 /**
  * The setup wizard (CONTEXT.md "ตัวช่วยติดตั้ง", ADR 0006). The HOSxP connection, the facility profile and the drug
- * code sets are the existing pages; this controller adds the code entry, the permission check, the choice of
+ * code sets are the existing pages; this controller adds the facility-code entry, the permission check, the choice of
  * system admins and the finish.
  */
 class SetupController extends Controller
@@ -36,22 +37,31 @@ class SetupController extends Controller
     public function index(Request $request): View
     {
         if (! $this->setup->mayUseWizard($request)) {
-            return view('setup.code', ['hasCode' => $this->setup->hasCode()]);
+            return view('setup.code');
         }
 
         return view('setup.index', $this->hubData());
     }
 
+    /** First answers with the facility behind the code, to be confirmed; the confirmation opens the wizard. */
     public function enter(Request $request): RedirectResponse
     {
-        $request->validate(['code' => ['required', 'string', 'max:20']], ['code.required' => 'กรุณากรอกรหัสติดตั้ง']);
+        $request->validate(['code' => ['required', 'digits:5']], [
+            'code.required' => 'กรุณากรอกรหัสสถานบริการ',
+            'code.digits'   => 'รหัสสถานบริการเป็นตัวเลข 5 หลัก',
+        ]);
+        $code = $request->string('code')->toString();
 
-        if (! $this->setup->verifyCode($request->string('code')->toString())) {
-            return back()->withErrors(['code' => 'รหัสติดตั้งไม่ถูกต้อง']);
+        if (! $this->setup->acceptsHospcode($code)) {
+            return back()->withInput()->withErrors(['code' => 'รหัสไม่ตรงกับสถานบริการที่ตั้งค่าไว้ในระบบนี้']);
+        }
+
+        if (! $request->boolean('confirmed')) {
+            return back()->withInput()->with('foundFacility', ['hospcode' => $code] + (FacilityProfileService::lookup($code) ?? []));
         }
 
         $request->session()->regenerate();
-        $this->setup->authorizeSession($request->session());
+        $this->setup->authorizeSession($request->session(), $code);
 
         return redirect()->route('setup.index');
     }

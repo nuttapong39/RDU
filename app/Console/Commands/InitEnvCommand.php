@@ -8,8 +8,8 @@ use Illuminate\Support\Str;
 /**
  * First step of the Windows installer (ADR 0005): writes the install's .env into its data folder and creates the
  * empty SQLite file. It never touches an existing .env, because APP_KEY must not change (it decrypts the saved
- * HOSxP password), so an upgrade just runs it again and nothing happens. The installer then runs migrate, the
- * indicator seeder and rdu:setup-code as separate processes, which read the new .env.
+ * HOSxP password), so an upgrade just runs it again and nothing happens. The installer then runs migrate and the
+ * indicator seeder as separate processes, which read the new .env.
  */
 class InitEnvCommand extends Command
 {

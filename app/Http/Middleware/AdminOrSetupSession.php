@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The HOSxP connection page: a system admin, or — only while the setup is unfinished — whoever entered the
- * one-time code, since no admin exists yet at that step.
+ * facility code, since no admin exists yet at that step.
  */
 class AdminOrSetupSession
 {

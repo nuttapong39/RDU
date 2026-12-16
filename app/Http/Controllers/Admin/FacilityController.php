@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Services\FacilityProfileService;
+use App\Services\SetupState;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -15,9 +16,15 @@ class FacilityController extends Controller
 {
     public function __construct(private FacilityProfileService $facility) {}
 
-    public function show(): View
+    public function show(SetupState $setup): View
     {
-        return view('admin.facility.index', ['provinces' => FacilityProfileService::provinces()]);
+        // Not set up yet: start from the facility code typed into the setup wizard. Nothing is saved until the form is.
+        $prefill = [];
+        if (! $this->facility->isConfigured() && ($code = $setup->enteredHospcode()) !== '') {
+            $prefill = FacilityProfileService::lookup($code) ?? ['hospcode' => $code];
+        }
+
+        return view('admin.facility.index', ['provinces' => FacilityProfileService::provinces(), 'prefill' => $prefill]);
     }
 
     public function update(Request $request): RedirectResponse

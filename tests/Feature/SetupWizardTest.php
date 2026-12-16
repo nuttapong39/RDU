@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Setting;
 use App\Models\SystemAdmin;
 use App\Models\User;
 use App\Services\DatabaseConfigService;
+use App\Services\FacilityProfileService;
 use App\Services\HisAuthService;
 use App\Services\HosxpSetupProbe;
 use App\Services\SetupState;
@@ -12,7 +14,7 @@ use Database\Seeders\RduIndicatorSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** The setup wizard from the installer's one-time code to the last step (ADR 0006, CONTEXT.md "ตัวช่วยติดตั้ง"). */
+/** The setup wizard from the facility code to the last step (ADR 0006, CONTEXT.md "ตัวช่วยติดตั้ง"). */
 class SetupWizardTest extends TestCase
 {
     use RefreshDatabase;
@@ -20,13 +22,12 @@ class SetupWizardTest extends TestCase
     protected bool $seed = true;
     protected string $seeder = RduIndicatorSeeder::class;
 
-    private string $code;
-
     protected function setUp(): void
     {
         parent::setUp();
         config(['rdu.settings_admins' => []]);          // a brand-new install
-        $this->code = app(SetupState::class)->issueCode();
+        Setting::forgetKeys(FacilityProfileService::KEYS);   // TestCase's drug code import also names a facility
+        app(FacilityProfileService::class)->flush();
 
         $path = storage_path('app/private/config/rdu_database.json');
         if (file_exists($path)) {
@@ -37,7 +38,7 @@ class SetupWizardTest extends TestCase
 
     private function enterWithCode(): static
     {
-        $this->post(route('setup.code'), ['code' => $this->code])->assertRedirect(route('setup.index'));
+        $this->post(route('setup.code'), ['code' => '11179', 'confirmed' => '1'])->assertRedirect(route('setup.index'));
 
         return $this;
     }
@@ -86,28 +87,49 @@ class SetupWizardTest extends TestCase
         $this->get(route('login'))->assertOk();
     }
 
-    public function test_the_wizard_asks_for_the_code(): void
+    public function test_the_wizard_asks_for_the_facility_code(): void
     {
-        $this->get(route('setup.index'))->assertOk()->assertSee('รหัสติดตั้ง')->assertDontSee($this->code);
+        $this->get(route('setup.index'))->assertOk()->assertSee('รหัสสถานบริการ')->assertDontSee('รหัสติดตั้ง');
     }
 
-    public function test_without_an_issued_code_the_page_says_how_to_get_one(): void
+    public function test_a_code_is_first_answered_with_the_facility_name_to_confirm(): void
     {
-        app(SetupState::class)->markComplete();
-        app(SetupState::class)->reopen();
-        \App\Models\Setting::forgetKeys(['setup.code_hash']);
+        $this->from(route('setup.index'))->post(route('setup.code'), ['code' => '11179'])
+            ->assertRedirect(route('setup.index'))->assertSessionHas('foundFacility');
 
-        $this->get(route('setup.index'))->assertOk()->assertSee('php artisan rdu:setup-code');
-        $this->post(route('setup.code'), ['code' => ''])->assertSessionHasErrors('code');
+        $this->get(route('setup.index'))->assertSee('data-found-facility', false)->assertSee('โรงพยาบาลเชียงกลาง')->assertSee('น่าน');
+        // Nothing is opened until it is confirmed.
+        $this->get(route('setup.permissions'))->assertRedirect(route('setup.index'));
     }
 
-    public function test_a_wrong_code_opens_nothing(): void
+    public function test_a_code_that_is_not_in_the_list_can_still_be_confirmed(): void
     {
-        $this->from(route('setup.index'))->post(route('setup.code'), ['code' => 'AAAA-AAAA'])
-            ->assertRedirect(route('setup.index'))->assertSessionHasErrors('code');
+        $this->from(route('setup.index'))->followingRedirects()->post(route('setup.code'), ['code' => '99999'])
+            ->assertSee('ไม่พบชื่อสถานบริการ');
+
+        $this->post(route('setup.code'), ['code' => '99999', 'confirmed' => '1'])->assertRedirect(route('setup.index'));
+        $this->get(route('setup.index'))->assertSee('เชื่อมฐานข้อมูล HOSxP');
+    }
+
+    public function test_something_that_is_not_a_facility_code_opens_nothing(): void
+    {
+        foreach (['', 'AAAA-AAAA', '123'] as $code) {
+            $this->from(route('setup.index'))->post(route('setup.code'), ['code' => $code, 'confirmed' => '1'])->assertSessionHasErrors('code');
+        }
 
         $this->get(route('setup.permissions'))->assertRedirect(route('setup.index'));
-        $this->get(route('admin.database.show'))->assertRedirect(route('setup.index'));   // closed to guests until the code is entered
+        $this->get(route('admin.database.show'))->assertRedirect(route('setup.index'));   // closed until a code is entered
+    }
+
+    public function test_the_facility_step_is_already_filled_in_from_the_code(): void
+    {
+        $this->enterWithCode();
+        $this->hosxpConfigured();
+        SystemAdmin::create(['username' => 'somchai']);
+
+        $this->actingAs(User::factory()->create(['username' => 'somchai']))->get(route('admin.facility.show'))->assertOk()
+            ->assertSee('value="โรงพยาบาลเชียงกลาง"', false)->assertSee('value="รพ.เชียงกลาง"', false)
+            ->assertSee('value="11179"', false)->assertSee('<option value="55" selected', false);
     }
 
     public function test_the_drug_code_step_points_to_choosing_who_may_set_the_codes(): void
@@ -133,11 +155,11 @@ class SetupWizardTest extends TestCase
 
     public function test_codes_are_rate_limited(): void
     {
-        for ($i = 0; $i < 5; $i++) {
-            $this->post(route('setup.code'), ['code' => 'AAAA-AAAA']);
+        for ($i = 0; $i < 10; $i++) {
+            $this->post(route('setup.code'), ['code' => '1']);
         }
 
-        $this->post(route('setup.code'), ['code' => $this->code])->assertStatus(429);
+        $this->post(route('setup.code'), ['code' => '11179', 'confirmed' => '1'])->assertStatus(429);
     }
 
     // ---- With the code ----
@@ -324,7 +346,6 @@ class SetupWizardTest extends TestCase
         $this->actingAs($admin)->post(route('setup.finish'))->assertRedirect(route('dashboard'));
 
         $this->assertTrue(app(SetupState::class)->isComplete());
-        $this->assertFalse(app(SetupState::class)->hasCode());
         $this->actingAs($admin)->get(route('setup.index'))->assertNotFound();
         $this->actingAs($admin)->get(route('dashboard'))->assertOk();
         $this->actingAs(User::factory()->create(['username' => 'someone']))->get(route('dashboard'))->assertOk();
@@ -334,7 +355,7 @@ class SetupWizardTest extends TestCase
     {
         app(SetupState::class)->markComplete();
 
-        $this->post(route('setup.code'), ['code' => $this->code])->assertNotFound();
+        $this->post(route('setup.code'), ['code' => '11179'])->assertNotFound();
         $this->get(route('admin.database.show'))->assertRedirect(route('login'));
     }
 
@@ -351,7 +372,6 @@ class SetupWizardTest extends TestCase
 
     public function test_the_code_page_shows_the_steps_without_links_or_progress(): void
     {
-        $this->code;   // a code exists; this visitor has not entered it
         $this->get(route('setup.index'))->assertOk()
             ->assertSee('data-setup-steps', false)
             ->assertDontSee('href="'.route('admin.database.show').'"', false)

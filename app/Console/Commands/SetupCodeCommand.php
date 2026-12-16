@@ -2,29 +2,18 @@
 
 namespace App\Console\Commands;
 
-use App\Services\SetupState;
 use Illuminate\Console\Command;
 
-/** Run by the installer: the code that opens the setup wizard before any admin exists (ADR 0006). */
+/** Kept so older instructions and scripts still work: the wizard no longer has a random code (ADR 0006). */
 class SetupCodeCommand extends Command
 {
     protected $signature = 'rdu:setup-code';
 
-    protected $description = 'ออกรหัสติดตั้งครั้งเดียวสำหรับเปิดตัวช่วยติดตั้ง (ใช้ได้เมื่อยังตั้งค่าไม่เสร็จเท่านั้น)';
+    protected $description = 'เลิกใช้แล้ว — ตัวช่วยติดตั้งเปิดด้วยรหัสสถานบริการ';
 
-    public function handle(SetupState $setup): int
+    public function handle(): int
     {
-        if ($setup->isComplete()) {
-            $this->error('ระบบตั้งค่าเสร็จแล้ว ถ้าต้องการเปิดตัวช่วยติดตั้งใหม่ ให้รัน php artisan rdu:setup-reopen');
-
-            return self::FAILURE;
-        }
-
-        $code = $setup->issueCode();
-
-        $this->line('');
-        $this->info("รหัสติดตั้ง: {$code}");
-        $this->line('กรอกรหัสนี้ในหน้า "ตัวช่วยติดตั้ง" ของเว็บ (รหัสเก่าใช้ไม่ได้อีก และรหัสถูกเก็บไว้ที่ '.$setup->codeFile().')');
+        $this->info('ไม่ใช้รหัสติดตั้งแล้ว ให้กรอกรหัสสถานบริการ 5 หลักในหน้า /setup');
 
         return self::SUCCESS;
     }

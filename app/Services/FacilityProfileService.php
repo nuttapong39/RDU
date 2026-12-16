@@ -64,6 +64,28 @@ class FacilityProfileService
         return self::$provinces ??= require database_path('data/th-provinces.php');
     }
 
+    /**
+     * Who a 5-digit facility code belongs to, ready to prefill the facility page; null when the directory lacks it.
+     *
+     * @return array{hospcode: string, name: string, shortName: string, provinceCode: string, provinceName: string}|null
+     */
+    public static function lookup(string $hospcode): ?array
+    {
+        foreach (require database_path('data/facility-directory.php') as $province => $facilities) {
+            if (isset($facilities[$hospcode])) {
+                return [
+                    'hospcode'     => $hospcode,
+                    'name'         => $facilities[$hospcode],
+                    'shortName'    => preg_replace('/^โรงพยาบาล/u', 'รพ.', $facilities[$hospcode]),
+                    'provinceCode' => (string) $province,
+                    'provinceName' => self::provinces()[(string) $province] ?? '',
+                ];
+            }
+        }
+
+        return null;
+    }
+
     /** District name for an HDC `areacode`, or null when this province's districts are not in the data file. */
     public static function districtName(string $areacode): ?string
     {

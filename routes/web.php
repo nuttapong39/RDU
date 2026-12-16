@@ -22,7 +22,7 @@ Route::get('/facility/logo', FacilityLogoController::class)->name('facility.logo
 // ---- Setup wizard (ADR 0006): exists only until the setup is finished ----
 Route::prefix('setup')->name('setup.')->middleware('setup.open')->group(function () {
     Route::get('/', [SetupController::class, 'index'])->name('index');
-    Route::post('/code', [SetupController::class, 'enter'])->middleware('throttle:5,1,setup-code')->name('code');
+    Route::post('/code', [SetupController::class, 'enter'])->middleware('throttle:10,1,setup-code')->name('code');
     Route::middleware('setup.access')->group(function () {
         Route::get('/permissions', [SetupController::class, 'permissions'])->name('permissions');
         Route::get('/admins', [SetupController::class, 'admins'])->name('admins');

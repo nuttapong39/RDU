@@ -6,7 +6,7 @@ use App\Services\SetupState;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** The two commands run on the server itself: they are how the wizard is opened (ADR 0006). */
+/** The setup commands run on the server itself (ADR 0006). */
 class SetupCommandsTest extends TestCase
 {
     use RefreshDatabase;
@@ -17,21 +17,9 @@ class SetupCommandsTest extends TestCase
         config(['rdu.settings_admins' => []]);
     }
 
-    public function test_setup_code_prints_a_code_that_opens_the_wizard(): void
+    public function test_the_old_setup_code_command_points_to_the_facility_code(): void
     {
-        $this->artisan('rdu:setup-code')->assertSuccessful()->expectsOutputToContain('รหัสติดตั้ง');
-
-        $this->assertTrue(app(SetupState::class)->hasCode());
-        $code = trim(file_get_contents(app(SetupState::class)->codeFile()));
-        $this->assertTrue(app(SetupState::class)->verifyCode($code));
-    }
-
-    public function test_setup_code_refuses_once_the_setup_is_finished(): void
-    {
-        app(SetupState::class)->markComplete();
-
-        $this->artisan('rdu:setup-code')->assertFailed()->expectsOutputToContain('rdu:setup-reopen');
-        $this->assertFalse(app(SetupState::class)->hasCode());
+        $this->artisan('rdu:setup-code')->assertSuccessful()->expectsOutputToContain('รหัสสถานบริการ');
     }
 
     public function test_reopen_makes_a_finished_install_open_the_wizard_again(): void
@@ -41,7 +29,6 @@ class SetupCommandsTest extends TestCase
         $this->artisan('rdu:setup-reopen --force')->assertSuccessful();
 
         $this->assertFalse(app(SetupState::class)->isComplete());
-        $this->assertTrue(app(SetupState::class)->hasCode());
     }
 
     public function test_reopen_asks_first_and_does_nothing_when_declined(): void

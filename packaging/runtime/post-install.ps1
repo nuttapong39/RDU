@@ -55,8 +55,6 @@ try {
     if ((Artisan @('rdu:init-env', "--url=$url")) -ne 0) { Fail 'Could not create the configuration file.' }
     if ((Artisan @('migrate', '--force')) -ne 0)         { Fail 'Could not prepare the database.' }
     if ((Artisan @('db:seed', '--class=RduIndicatorSeeder', '--force')) -ne 0) { Fail 'Could not load the indicator list.' }
-    # A new install gets a one-time setup code; an upgraded (already set-up) one refuses, which is fine.
-    $null = Artisan @('rdu:setup-code')
 
     # 5. Windows Service (WinSW) that runs the supervisor, starts at boot and restarts itself.
     $svcDir = Join-Path $InstallDir 'service'

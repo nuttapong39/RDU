@@ -106,7 +106,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('pageLayout', $this->app->make(SetupState::class)->isComplete() ? 'layouts.dashboard' : 'layouts.admin');
         });
 
-        // The step list beside every wizard page. A visitor who has not entered the setup code sees the names only.
+        // The step list beside every wizard page. A visitor who has not entered the facility code sees the names only.
         View::composer('layouts.admin', function ($view) {
             $open = $this->app->make(SetupState::class)->mayUseWizard(request());
 

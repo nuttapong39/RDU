@@ -7,7 +7,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** A wizard step: open to whoever entered the one-time code, or to a signed-in system admin. */
+/** A wizard step: open to whoever entered the facility code, or to a signed-in system admin. */
 class SetupAccess
 {
     public function __construct(private SetupState $setup) {}

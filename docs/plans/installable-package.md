@@ -4,6 +4,8 @@
 อ้างอิง: [ADR 0005](../adr/0005-distribute-as-a-self-contained-windows-package.md), [ADR 0006](../adr/0006-system-admins-and-setup-state-live-in-the-app-database.md),
 [ADR 0004](../adr/0004-drug-code-sets-are-configured-per-hospital.md), CONTEXT.md ("ตัวช่วยติดตั้ง", "ผู้ดูแลระบบ")
 
+> **ปรับ 2026-12-16:** "รหัสติดตั้งครั้งเดียว" ในเอกสารนี้ถูกแทนด้วยรหัสสถานบริการ 5 หลัก ดู ADR 0006 หัวข้อ Update
+
 ## 1. เป้าหมาย
 
 ไอทีของโรงพยาบาลรันตัวติดตั้ง Windows ตัวเดียว เบราว์เซอร์เปิดหน้า "ตัวช่วยติดตั้ง" อัตโนมัติ ตั้งค่าครบแล้วใช้งานได้เลย

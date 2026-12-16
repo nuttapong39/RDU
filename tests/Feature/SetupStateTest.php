@@ -20,11 +20,6 @@ class SetupStateTest extends TestCase
         return app(SetupState::class);
     }
 
-    private function codeFile(): string
-    {
-        return storage_path('app/private/config/setup-code.txt');
-    }
-
     // ---- Is the setup finished? ----
 
     private function hosxpConfigFile(): string
@@ -88,14 +83,15 @@ class SetupStateTest extends TestCase
         }
     }
 
-    public function test_a_session_that_entered_an_old_code_stops_working_when_a_new_code_is_issued(): void
+    public function test_reopening_the_wizard_ends_sessions_that_entered_before(): void
     {
+        config(['rdu.settings_admins' => []]);
         $session = $this->app['session.store'];
-        $this->state()->issueCode();
         $this->state()->authorizeSession($session);
         $this->assertTrue($this->state()->sessionAuthorized($session));
 
-        $this->state()->issueCode();   // rdu:setup-reopen or rdu:setup-code again
+        $this->state()->markComplete();
+        $this->state()->reopen();
 
         $this->assertFalse($this->state()->sessionAuthorized($session));
     }
@@ -122,55 +118,36 @@ class SetupStateTest extends TestCase
         $this->assertFalse(Gate::forUser(User::factory()->create(['username' => 'someone_else']))->allows('manage-settings'));
     }
 
-    // ---- The one-time setup code ----
+    // ---- What opens the wizard: the facility's 5-digit code ----
 
-    public function test_issuing_a_code_stores_only_its_hash_and_a_copy_on_the_server(): void
+    public function test_any_five_digit_code_opens_a_new_install(): void
     {
-        $code = $this->state()->issueCode();
+        Setting::forgetKeys(['facility.hospcode']);   // TestCase's drug code import also names a facility
 
-        $this->assertMatchesRegularExpression('/^[A-Z2-9]{4}-[A-Z2-9]{4}$/', $code);
-        $this->assertNotSame($code, Setting::getValue('setup.code_hash'));
-        $this->assertStringNotContainsString($code, (string) Setting::getValue('setup.code_hash'));
-        $this->assertFileExists($this->codeFile());
-        $this->assertSame($code, trim(file_get_contents($this->codeFile())));
+        $this->assertTrue($this->state()->acceptsHospcode(' 11179 '));
+        foreach (['', '1117', '111790', 'ABCDE', '11 79'] as $bad) {
+            $this->assertFalse($this->state()->acceptsHospcode($bad), "'{$bad}'");
+        }
     }
 
-    public function test_the_code_is_checked_ignoring_case_and_stray_spaces(): void
+    public function test_once_a_facility_code_is_saved_only_that_one_is_accepted(): void
     {
-        $code = $this->state()->issueCode();
+        Setting::putValue('facility.hospcode', '11179');
 
-        $this->assertTrue($this->state()->verifyCode(' '.strtolower($code).' '));
-        $this->assertFalse($this->state()->verifyCode('AAAA-AAAA'));
-        $this->assertFalse($this->state()->verifyCode(''));
+        $this->assertTrue($this->state()->acceptsHospcode('11179'));
+        $this->assertFalse($this->state()->acceptsHospcode('10716'));
     }
 
-    public function test_without_an_issued_code_nothing_opens_the_wizard(): void
-    {
-        $this->assertFalse($this->state()->hasCode());
-        $this->assertFalse($this->state()->verifyCode('AAAA-AAAA'));
-        $this->assertFalse($this->state()->verifyCode(''));
-    }
-
-    public function test_finishing_the_setup_discards_the_code_and_its_file(): void
+    public function test_reopening_asks_for_the_same_code_even_if_the_facility_page_has_none(): void
     {
         config(['rdu.settings_admins' => []]);
-        $this->state()->issueCode();
+        Setting::forgetKeys(['facility.hospcode']);
+        $this->state()->authorizeSession($this->app['session.store'], '11179');
+        $this->state()->markComplete();   // finished without filling in the facility step
 
-        $this->state()->markComplete();
+        $this->state()->reopen();
 
-        $this->assertFalse($this->state()->hasCode());
-        $this->assertFileDoesNotExist($this->codeFile());
-    }
-
-    public function test_reopening_issues_a_fresh_code(): void
-    {
-        config(['rdu.settings_admins' => []]);
-        $old = $this->state()->issueCode();
-        $this->state()->markComplete();
-
-        $new = $this->state()->reopen();
-
-        $this->assertTrue($this->state()->verifyCode($new));
-        $this->assertFalse($this->state()->verifyCode($old));
+        $this->assertTrue($this->state()->acceptsHospcode('11179'));
+        $this->assertFalse($this->state()->acceptsHospcode('10716'));
     }
 }

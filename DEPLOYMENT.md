@@ -81,7 +81,7 @@ ssh -t nuttapong@192.168.1.244 "cd /var/www/rdu && php artisan rdu:import-drug-c
 
 > แพ็กเกจติดตั้งบน Windows (ADR 0005, ยังไม่เสร็จ) จะทำขั้น 1–5 ด้านล่างผ่าน **ตัวช่วยติดตั้ง** (`/setup`) ให้ — ดู `docs/plans/installable-package.md`
 > ส่วนการติดตั้งบน Linux ตามนี้ ให้ตั้ง `SETTINGS_ADMIN_USERNAMES=` เป็นค่าว่างใน `.env` (ผู้ดูแลเลือกในตัวช่วยติดตั้ง ไม่ใช่ใน `.env`)
-> แล้วรัน `php artisan rdu:setup-code` บนเครื่อง ได้รหัสสำหรับเปิดหน้า `/setup`
+> แล้วเปิดหน้า `/setup` และกรอกรหัสสถานบริการ 5 หลักของโรงพยาบาล
 
 1. ติดตั้ง server และ `deploy.sh` ตาม `docs/SERVER-SETUP-ALMALINUX.md` แล้วตั้งการเชื่อม HOSxP ที่หน้า "ตั้งค่าฐานข้อมูล HOSxP"
 2. **ผู้ดูแลระบบ** เปิด "ข้อมูลสถานบริการ" กรอกชื่อ ชื่อย่อ จังหวัด รหัสหน่วยบริการ 5 หลัก และโลโก้ (ก่อนตั้ง ทุกหน้าแสดงเพียง "RDU Dashboard")

@@ -85,7 +85,7 @@ $smoke = Join-Path $dist 'smoke-data'
 if (Test-Path $smoke) { Remove-Item $smoke -Recurse -Force }   # our own build output
 New-Item -ItemType Directory -Force $smoke | Out-Null
 $env:RDU_DATA_DIR = $smoke
-foreach ($step in @(@('rdu:init-env'), @('migrate','--force'), @('db:seed','--class=RduIndicatorSeeder','--force'), @('rdu:setup-code'))) {
+foreach ($step in @(@('rdu:init-env'), @('migrate','--force'), @('db:seed','--class=RduIndicatorSeeder','--force'))) {
     & $phpExe -c $ini -d "extension_dir=$stage\php\ext" "$stage\app\artisan" @step
     if ($LASTEXITCODE) { throw "Smoke test failed at: artisan $($step -join ' ')" }
 }

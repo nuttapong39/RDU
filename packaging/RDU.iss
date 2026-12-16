@@ -39,7 +39,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\RDU Dashboard (command prompt)"; Filename: "{cmd}"; Parameters: "/k cd /d ""{app}"" && echo Type: rdu rdu:setup-code"; WorkingDir: "{app}"
+Name: "{autoprograms}\RDU Dashboard (command prompt)"; Filename: "{cmd}"; Parameters: "/k cd /d ""{app}"" && echo Type: rdu list"; WorkingDir: "{app}"
 
 [Run]
 Filename: "{code:SiteUrl}/setup"; Description: "Open the setup wizard in the browser"; Flags: postinstall shellexec skipifsilent; Check: IsFirstInstall
@@ -171,19 +171,17 @@ begin
 end;
 
 procedure CurPageChanged(CurPageID: Integer);
-var
-  Code: AnsiString;
 begin
   if (CurPageID = wpFinished) and InstalledOk then
   begin
-    if LoadStringFromFile(DataDir + '\storage\app\private\config\setup-code.txt', Code) then
+    if IsFirstInstall then
       WizardForm.FinishedLabel.Caption :=
         'RDU Dashboard is running at ' + SiteUrl('') + #13#10 + #13#10 +
-        'SETUP CODE (type it on the first page of the setup wizard):' + #13#10 + Trim(String(Code)) + #13#10 + #13#10 +
-        'The code is also kept in ' + DataDir + '\storage\app\private\config\setup-code.txt (administrators only). ' +
+        'On the first page of the setup wizard, type your hospital''s 5-digit facility code.' + #13#10 + #13#10 +
         'Back up ' + DataDir + '\.env: without its APP_KEY the saved HOSxP password cannot be read.'
     else
       WizardForm.FinishedLabel.Caption :=
-        'RDU Dashboard was updated and is running at ' + SiteUrl('') + '. Your data and settings were kept.';
+        'RDU Dashboard was updated and is running at ' + SiteUrl('') + '. Your data and settings were kept.' + #13#10 + #13#10 +
+        'If the setup was never finished, open ' + SiteUrl('') + '/setup and type your hospital''s 5-digit facility code.';
   end;
 end;

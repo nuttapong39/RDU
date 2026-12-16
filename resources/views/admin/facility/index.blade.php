@@ -22,7 +22,7 @@
 
         <div>
             <label for="name" class="block text-sm font-medium text-slate-700 mb-1">ชื่อสถานบริการ (เต็ม)</label>
-            <input id="name" name="name" type="text" maxlength="120" required value="{{ old('name', $facility['name']) }}"
+            <input id="name" name="name" type="text" maxlength="120" required value="{{ old('name', $prefill['name'] ?? $facility['name']) }}"
                    placeholder="เช่น โรงพยาบาลเชียงกลาง"
                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 @error('name') border-red-400 @enderror">
             @error('name') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
@@ -31,7 +31,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
                 <label for="short_name" class="block text-sm font-medium text-slate-700 mb-1">ชื่อย่อ</label>
-                <input id="short_name" name="short_name" type="text" maxlength="40" required value="{{ old('short_name', $facility['shortName']) }}"
+                <input id="short_name" name="short_name" type="text" maxlength="40" required value="{{ old('short_name', $prefill['shortName'] ?? $facility['shortName']) }}"
                        placeholder="เช่น รพ.เชียงกลาง"
                        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 @error('short_name') border-red-400 @enderror">
                 @error('short_name') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
@@ -42,7 +42,7 @@
                         class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 @error('province_code') border-red-400 @enderror">
                     <option value="">เลือกจังหวัด</option>
                     @foreach($provinces as $code => $label)
-                        <option value="{{ $code }}" @selected(old('province_code', $facility['provinceCode']) === (string) $code)>{{ $label }} ({{ $code }})</option>
+                        <option value="{{ $code }}" @selected(old('province_code', $prefill['provinceCode'] ?? $facility['provinceCode']) === (string) $code)>{{ $label }} ({{ $code }})</option>
                     @endforeach
                 </select>
                 @error('province_code') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
@@ -52,7 +52,7 @@
         <div>
             <label for="hospcode" class="block text-sm font-medium text-slate-700 mb-1">รหัสหน่วยบริการ (5 หลัก)</label>
             <input id="hospcode" name="hospcode" type="text" inputmode="numeric" maxlength="5" pattern="\d{5}"
-                   value="{{ old('hospcode', $facility['hospcode']) }}" placeholder="เช่น 11179"
+                   value="{{ old('hospcode', $prefill['hospcode'] ?? $facility['hospcode']) }}" placeholder="เช่น 11179"
                    class="w-40 rounded-md border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 @error('hospcode') border-red-400 @enderror">
             @error('hospcode') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
         </div>

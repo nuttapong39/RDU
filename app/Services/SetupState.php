@@ -7,20 +7,23 @@ use App\Models\SystemAdmin;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * Whether the setup wizard (CONTEXT.md "ตัวช่วยติดตั้ง") is still open, who the system admins are, and the
- * one-time code that opens the wizard before any admin exists. ADR 0006.
+ * entry by facility code that opens the wizard before any admin exists. ADR 0006.
  */
 class SetupState
 {
     private const COMPLETED_AT   = 'setup.completed_at';
-    private const CODE_HASH      = 'setup.code_hash';
+    /** A random mark for the current opening of the wizard: reopening it makes a new one. */
+    private const ENTRY_KEY      = 'setup.entry_key';
+    /** The facility code typed to enter, kept to prefill the facility page. */
+    private const ENTERED_CODE   = 'setup.entered_hospcode';
+    /** The code the finished setup belongs to, asked for again on reopening when the facility profile has none. */
+    private const FINISHED_CODE  = 'setup.finished_hospcode';
     private const LEGACY_DONE    = 'setup.legacy_imported';
     private const SESSION_KEY    = 'setup_authorized';
-    /** No 0/O/1/I/L: the code is read off a screen and typed. */
-    private const CODE_ALPHABET  = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
     private ?bool $legacyChecked = null;
 
@@ -34,16 +37,17 @@ class SetupState
     public function markComplete(): void
     {
         Setting::putValue(self::COMPLETED_AT, now()->toIso8601String());
-        $this->discardCode();
+        if ($this->enteredHospcode() !== '') {
+            Setting::putValue(self::FINISHED_CODE, $this->enteredHospcode());
+        }
+        Setting::forgetKeys([self::ENTRY_KEY, self::ENTERED_CODE]);
     }
 
-    /** Opens the wizard again (e.g. nobody can sign in as admin). Returns the new setup code. */
-    public function reopen(): string
+    /** Opens the wizard again (e.g. nobody can sign in as admin). */
+    public function reopen(): void
     {
         $this->importLegacyAdmins();
-        Setting::forgetKeys([self::COMPLETED_AT]);
-
-        return $this->issueCode();
+        Setting::forgetKeys([self::COMPLETED_AT, self::ENTRY_KEY]);
     }
 
     public function isAdmin(?string $username): bool
@@ -55,13 +59,19 @@ class SetupState
 
     // ---- Who may use the wizard ----
 
-    /**
-     * Entering the code authorizes the browser session for THAT code only: reopening the wizard issues a new code,
-     * and sessions that entered the old one stop working.
-     */
-    public function authorizeSession(Session $session): void
+    /** Authorizes this browser session until the wizard is finished or reopened. */
+    public function authorizeSession(Session $session, ?string $hospcode = null): void
     {
-        $session->put(self::SESSION_KEY, Setting::getValue(self::CODE_HASH));
+        $key = Setting::getValue(self::ENTRY_KEY);
+        if ($key === null) {
+            $key = Str::random(40);
+            Setting::putValue(self::ENTRY_KEY, $key);
+        }
+        if ($hospcode !== null) {
+            Setting::putValue(self::ENTERED_CODE, $hospcode);
+        }
+
+        $session->put(self::SESSION_KEY, $key);
     }
 
     public function forgetSession(Session $session): void
@@ -72,12 +82,12 @@ class SetupState
     public function sessionAuthorized(Session $session): bool
     {
         $granted = $session->get(self::SESSION_KEY);
-        $current = Setting::getValue(self::CODE_HASH);
+        $current = Setting::getValue(self::ENTRY_KEY);
 
         return is_string($granted) && $current !== null && hash_equals($current, $granted);
     }
 
-    /** The code was entered in this session, or a system admin is signed in. */
+    /** The facility code was entered in this session, or a system admin is signed in. */
     public function mayUseWizard(Request $request): bool
     {
         $user = $request->user();
@@ -86,50 +96,24 @@ class SetupState
             || ($user !== null && Gate::forUser($user)->allows('manage-settings'));
     }
 
-    // ---- The one-time setup code ----
+    // ---- The facility code ----
 
-    public function issueCode(): string
+    /**
+     * Any 5-digit facility code opens a new install; once the facility profile holds one (or a finished setup was
+     * entered with one), only that one does.
+     * The code is public, so this identifies the hospital and is no secret (ADR 0006, internal network only).
+     */
+    public function acceptsHospcode(string $input): bool
     {
-        $chars = self::CODE_ALPHABET;
-        $pick  = fn (int $n) => implode('', array_map(fn () => $chars[random_int(0, strlen($chars) - 1)], range(1, $n)));
-        $code  = $pick(4).'-'.$pick(4);
+        $input = trim($input);
+        $saved = app(FacilityProfileService::class)->hospcode() ?: (string) Setting::getValue(self::FINISHED_CODE);
 
-        Setting::putValue(self::CODE_HASH, Hash::make($code));
-
-        $path = $this->codeFile();
-        if (! is_dir(dirname($path))) {
-            mkdir(dirname($path), 0700, true);
-        }
-        file_put_contents($path, $code.PHP_EOL);
-        @chmod($path, 0600);
-
-        return $code;
+        return preg_match('/^\d{5}$/', $input) === 1 && ($saved === '' || $saved === $input);
     }
 
-    public function hasCode(): bool
+    public function enteredHospcode(): string
     {
-        return Setting::getValue(self::CODE_HASH) !== null;
-    }
-
-    public function verifyCode(string $input): bool
-    {
-        $hash  = Setting::getValue(self::CODE_HASH);
-        $input = strtoupper(trim($input));
-
-        return $hash !== null && $input !== '' && Hash::check($input, $hash);
-    }
-
-    public function codeFile(): string
-    {
-        return storage_path('app/private/config/setup-code.txt');
-    }
-
-    private function discardCode(): void
-    {
-        Setting::forgetKeys([self::CODE_HASH]);
-        if (is_file($this->codeFile())) {
-            @unlink($this->codeFile());
-        }
+        return (string) Setting::getValue(self::ENTERED_CODE);
     }
 
     // ---- Installs that predate the wizard (ADR 0006) ----

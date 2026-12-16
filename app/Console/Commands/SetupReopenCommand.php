@@ -18,9 +18,9 @@ class SetupReopenCommand extends Command
             return self::FAILURE;
         }
 
-        $code = $setup->reopen();
+        $setup->reopen();
 
-        $this->info("เปิดตัวช่วยติดตั้งแล้ว รหัสติดตั้ง: {$code}");
+        $this->info('เปิดตัวช่วยติดตั้งแล้ว กรอกรหัสสถานบริการของโรงพยาบาลในหน้า /setup');
         $this->line('ระหว่างนี้ผู้ที่ไม่ใช่ผู้ดูแลระบบจะเข้าใช้งานไม่ได้จนกว่าจะตั้งค่าเสร็จอีกครั้ง');
 
         return self::SUCCESS;
