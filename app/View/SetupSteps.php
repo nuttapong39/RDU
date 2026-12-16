@@ -6,6 +6,7 @@ use App\Models\RduIndicator;
 use App\Services\DatabaseConfigService;
 use App\Services\DrugCodeSetService;
 use App\Services\FacilityProfileService;
+use App\Services\SetupState;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -18,6 +19,7 @@ class SetupSteps
         private DatabaseConfigService $database,
         private DrugCodeSetService $sets,
         private FacilityProfileService $facility,
+        private SetupState $setup,
     ) {}
 
     public function signedInAdmin(): bool
@@ -38,7 +40,7 @@ class SetupSteps
         return [
             ['n' => 1, 'title' => 'เชื่อมฐานข้อมูล HOSxP', 'route' => 'admin.database.*', 'done' => $hasDb, 'enabled' => true,
              'href' => route('admin.database.show'), 'note' => 'ผู้ใช้ฐานข้อมูลต้องมีสิทธิ์ SELECT อย่างเดียว'],
-            ['n' => 2, 'title' => 'ตรวจสิทธิ์ตาราง', 'route' => 'setup.permissions', 'done' => null, 'enabled' => $hasDb,
+            ['n' => 2, 'title' => 'ตรวจสิทธิ์ตาราง', 'route' => 'setup.permissions', 'done' => $hasDb && $this->setup->tablesChecked(), 'enabled' => $hasDb,
              'href' => route('setup.permissions'), 'note' => 'ตรวจว่าอ่านทุกตารางที่ตัวชี้วัดใช้ได้ พร้อมคำสั่ง GRANT ให้ผู้ดูแลฐานข้อมูล'],
             ['n' => 3, 'title' => 'เลือกผู้ดูแลระบบ', 'route' => 'setup.admins', 'done' => $signedInAdmin, 'enabled' => $hasDb,
              'href' => route('setup.admins'), 'note' => 'เลือกจากรายชื่อเจ้าหน้าที่ใน HOSxP แล้วยืนยันตัวตนด้วยรหัสผ่านของคนแรก'],

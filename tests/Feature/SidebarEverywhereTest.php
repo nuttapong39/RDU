@@ -64,6 +64,7 @@ class SidebarEverywhereTest extends TestCase
             $mock->shouldReceive('isComplete')->andReturn(false);
             $mock->shouldReceive('isAdmin')->andReturn(true);
             $mock->shouldReceive('sessionAuthorized', 'mayUseWizard')->andReturn(true);
+            $mock->shouldReceive('tablesChecked')->andReturn(false);
         });
 
         $this->actingAs($this->admin())->get(route('admin.database.show'))

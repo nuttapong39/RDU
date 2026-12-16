@@ -24,6 +24,8 @@ class AdminOrSetupSession
 
         $user = $request->user();
         if ($user === null) {
+            $request->session()->reflash();
+
             return redirect()->guest(route('login'));
         }
 

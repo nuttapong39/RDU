@@ -47,6 +47,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 
 .form h2{font-size:22px;font-weight:700}
 .sub{font-size:13.5px;color:var(--muted);margin:2px 0 24px}
 .alert{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px;padding:10px 12px;border-radius:6px;margin-bottom:16px}
+.notice{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:13px;padding:10px 12px;border-radius:6px;margin-bottom:16px}
 label.field{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
 input[type=text],input[type=password]{width:100%;height:44px;padding:0 12px;border:1px solid #d1d5db;border-radius:6px;font:inherit;font-size:14.5px;color:var(--ink);background:#fff;margin-bottom:16px}
 input[type=text]:focus,input[type=password]:focus{outline:3px solid #ddd6fe;border-color:var(--brand)}
@@ -118,6 +119,10 @@ footer{border-top:1px solid var(--line);background:#fff;padding:10px 20px;displa
     <section class="form">
       <h2>เข้าสู่ระบบ</h2>
       <p class="sub">ใช้ชื่อผู้ใช้และรหัสผ่าน HOSxP</p>
+
+      @if(session('info'))
+        <div class="notice" role="status">{{ session('info') }}</div>
+      @endif
 
       @if($errors->any())
         <div class="alert" id="login-error" role="alert">{{ $errors->first() }}</div>

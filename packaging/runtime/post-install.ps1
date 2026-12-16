@@ -40,6 +40,14 @@ try {
         else { Fail "Port $Port is already in use by another program. Choose another port and run the installer again." }
     }
 
+    # PHP needs Microsoft's Visual C++ runtime. 1638 = a newer one is already there; 3010 = installed, reboot later.
+    $vc = Join-Path $InstallDir 'runtime\vc_redist.x64.exe'
+    if (Test-Path $vc) {
+        $code = (Start-Process $vc -ArgumentList '/install', '/quiet', '/norestart' -Wait -PassThru).ExitCode
+        if ($code -notin 0, 1638, 3010) { Fail "The Microsoft Visual C++ runtime could not be installed (code $code)." }
+        Say "Visual C++ runtime ready (code $code)."
+    }
+
     # 4. App configuration + database. artisan runs as separate processes so each one sees the .env written before it.
     $env:RDU_DATA_DIR = $DataDir
     $phpExe  = Join-Path $InstallDir 'php\php.exe'

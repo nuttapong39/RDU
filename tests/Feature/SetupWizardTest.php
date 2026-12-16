@@ -10,6 +10,7 @@ use App\Services\FacilityProfileService;
 use App\Services\HisAuthService;
 use App\Services\HosxpSetupProbe;
 use App\Services\SetupState;
+use App\View\SetupSteps;
 use Database\Seeders\RduIndicatorSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -346,7 +347,7 @@ class SetupWizardTest extends TestCase
         $this->actingAs($admin)->post(route('setup.finish'))->assertRedirect(route('dashboard'));
 
         $this->assertTrue(app(SetupState::class)->isComplete());
-        $this->actingAs($admin)->get(route('setup.index'))->assertNotFound();
+        $this->actingAs($admin)->get(route('setup.index'))->assertRedirect(route('dashboard'));
         $this->actingAs($admin)->get(route('dashboard'))->assertOk();
         $this->actingAs(User::factory()->create(['username' => 'someone']))->get(route('dashboard'))->assertOk();
     }
@@ -376,5 +377,48 @@ class SetupWizardTest extends TestCase
             ->assertSee('data-setup-steps', false)
             ->assertDontSee('href="'.route('admin.database.show').'"', false)
             ->assertDontSee('aria-current="step"', false);
+    }
+
+    // ---- Step 2 is ticked once every table reads ----
+
+    private function tablesStep(): array
+    {
+        return app(SetupSteps::class)->all()[1];
+    }
+
+    public function test_the_permission_step_is_ticked_once_every_table_reads(): void
+    {
+        $this->hosxpConfigured();
+        $this->fakeProbe([['table' => 'patient', 'scope' => 'x', 'status' => 'ok']]);
+        $this->enterWithCode();
+        $this->assertFalse($this->tablesStep()['done'], 'not looked at yet');
+
+        $html = $this->get(route('setup.permissions'))->assertOk()->getContent();
+
+        $this->assertTrue($this->tablesStep()['done']);
+        $this->assertStringContainsString('ตรวจสิทธิ์ตาราง<span class="sr-only"> เสร็จแล้ว', $html);
+        $this->assertStringContainsString('✓', $this->get(route('setup.index'))->getContent());
+    }
+
+    public function test_the_tick_goes_when_a_table_stops_reading_or_the_connection_changes(): void
+    {
+        $this->hosxpConfigured();
+        $this->enterWithCode();
+        // One probe for the whole test (the route keeps its controller): readable first, refused the second time.
+        $this->mock(HosxpSetupProbe::class, function ($mock) {
+            $row = ['table' => 'patient', 'scope' => 'x'];
+            $mock->shouldReceive('tableAccess')->andReturn([$row + ['status' => 'ok']], [$row + ['status' => 'denied']]);
+            $mock->shouldReceive('looksLikeHosxp')->andReturn(true);
+        });
+        $this->get(route('setup.permissions'));
+
+        app(DatabaseConfigService::class)->save([
+            'host' => '10.0.0.9', 'port' => 5432, 'database' => 'hosxp', 'schema' => 'public',
+            'username' => 'rdu_readonly', 'password' => 'secret',
+        ]);
+        $this->assertFalse($this->tablesStep()['done'], 'another server has not been checked');
+
+        $this->get(route('setup.permissions'));
+        $this->assertFalse($this->tablesStep()['done']);
     }
 }

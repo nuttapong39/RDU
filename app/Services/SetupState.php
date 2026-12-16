@@ -23,6 +23,8 @@ class SetupState
     /** The code the finished setup belongs to, asked for again on reopening when the facility profile has none. */
     private const FINISHED_CODE  = 'setup.finished_hospcode';
     private const LEGACY_DONE    = 'setup.legacy_imported';
+    /** The HOSxP connection for which step 2 last found every table readable. */
+    private const TABLES_OK      = 'setup.tables_ok';
     private const SESSION_KEY    = 'setup_authorized';
 
     private ?bool $legacyChecked = null;
@@ -55,6 +57,32 @@ class SetupState
         $this->importLegacyAdmins();
 
         return SystemAdmin::isAdmin($username);
+    }
+
+    // ---- Step 2: every table readable ----
+
+    public function recordTableCheck(bool $allReadable): void
+    {
+        $allReadable
+            ? Setting::putValue(self::TABLES_OK, $this->connectionMark())
+            : Setting::forgetKeys([self::TABLES_OK]);
+    }
+
+    /** True only for the connection that was checked: saving another one asks for a new look. */
+    public function tablesChecked(): bool
+    {
+        $mark = $this->connectionMark();
+
+        return $mark !== null && Setting::getValue(self::TABLES_OK) === $mark;
+    }
+
+    private function connectionMark(): ?string
+    {
+        $config = app(DatabaseConfigService::class)->getSafeConfig();
+
+        return $config === null ? null : hash('sha256', json_encode(
+            array_intersect_key($config, array_flip(['host', 'port', 'database', 'schema', 'username']))
+        ));
     }
 
     // ---- Who may use the wizard ----

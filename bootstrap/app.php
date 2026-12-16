@@ -3,6 +3,8 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -26,7 +28,15 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // A form sent after its session ran out: back to where it was, with a reason, instead of "419 Page Expired".
+        // Nothing typed is kept (it may hold a password). Scripts still get the status code.
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
+            if ($response->getStatusCode() !== 419 || $request->expectsJson()) {
+                return $response;
+            }
+
+            return redirect()->back(fallback: route('login'))->with('info', 'หน้านี้หมดอายุ กรุณาทำรายการอีกครั้ง');
+        });
     })->create();
 
 // The packaged Windows install keeps its data (.env, SQLite file, storage, logs) outside the program folder so an

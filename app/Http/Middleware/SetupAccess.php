@@ -16,6 +16,12 @@ class SetupAccess
     {
         abort_if($this->setup->isComplete(), 404);
 
-        return $this->setup->mayUseWizard($request) ? $next($request) : redirect()->route('setup.index');
+        if ($this->setup->mayUseWizard($request)) {
+            return $next($request);
+        }
+
+        $request->session()->reflash();   // keep the message that explains why they are back here
+
+        return redirect()->route('setup.index');
     }
 }

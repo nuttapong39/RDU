@@ -45,7 +45,7 @@ class KpiHeroTest extends TestCase
             $this->assertNotEmpty(glob(public_path("images/kpi/{$code}.{svg,png}"), GLOB_BRACE), "{$code} has no picture");
         }
 
-        $this->assertStringContainsString('images/kpi/KPI01.png', $this->hero($this->page('KPI01')));
+        $this->assertStringContainsString('images/kpi/KPI01.svg', $this->hero($this->page('KPI01')));
         $this->assertStringContainsString('images/kpi/KPI09.svg', $this->hero($this->page('KPI09')));
     }
 }

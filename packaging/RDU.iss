@@ -1,4 +1,4 @@
-; Inno Setup 6 script for the RDU Dashboard Windows installer (ADR 0005).
+﻿; Inno Setup 6 script for the RDU Dashboard Windows installer (ADR 0005).
 ; Built by packaging\build-package.ps1:  ISCC /DAppVersion=1.0.0 /DStageDir=...\dist\stage\RDU /DOutDir=...\dist RDU.iss
 #ifndef AppVersion
   #error AppVersion is required
@@ -40,9 +40,6 @@ Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdir
 
 [Icons]
 Name: "{autoprograms}\RDU Dashboard (command prompt)"; Filename: "{cmd}"; Parameters: "/k cd /d ""{app}"" && echo Type: rdu list"; WorkingDir: "{app}"
-
-[Run]
-Filename: "{code:SiteUrl}/setup"; Description: "Open the setup wizard in the browser"; Flags: postinstall shellexec skipifsilent; Check: IsFirstInstall
 
 [UninstallRun]
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\runtime\pre-uninstall.ps1"" -InstallDir ""{app}"""; Flags: runhidden waituntilterminated; RunOnceId: "RduRemoveService"
@@ -101,6 +98,44 @@ begin
   else Result := 'http://localhost:' + IntToStr(UsedPort);
 end;
 
+{ Web servers installed on this PC, running or not. A stopped one does not show as a busy port, but would find 80
+  taken the next time it starts. Empty when none. }
+procedure AddName(var Found: String; Name: String);
+begin
+  if Pos(Name, Found) = 0 then
+  begin
+    if Found <> '' then Found := Found + ', ';
+    Found := Found + Name;
+  end;
+end;
+
+function HasService(Name: String): Boolean;
+begin
+  Result := RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\' + Name);
+end;
+
+function OtherWebServers: String;
+var
+  Found: String;
+begin
+  Found := '';
+  if FileExists('C:\xampp\apache\bin\httpd.exe') or FileExists('D:\xampp\apache\bin\httpd.exe') then AddName(Found, 'XAMPP');
+  if HasService('W3SVC') then AddName(Found, 'IIS');
+  if HasService('Apache2.4') or HasService('Apache2.2') then AddName(Found, 'Apache');
+  if HasService('wampapache64') or HasService('wampapache') then AddName(Found, 'WampServer');
+  if HasService('nginx') or FileExists('C:\nginx\nginx.exe') then AddName(Found, 'nginx');
+  if FileExists('C:\laragon\laragon.exe') then AddName(Found, 'Laragon');
+  Result := Found;
+end;
+
+function PortWarningText(Found: String): String;
+begin
+  Result := 'เครื่องนี้มีโปรแกรมเว็บอื่นติดตั้งอยู่: ' + Found + #13#10 + #13#10 +
+    'ถ้า RDU Dashboard ใช้พอร์ต 80 ระบบเดิมอาจเปิดไม่ขึ้น (แม้ตอนนี้จะปิดอยู่)' + #13#10 +
+    'แนะนำให้ใช้พอร์ต 8080 แล้วเข้าใช้งานด้วย http://ชื่อเครื่อง:8080' + #13#10 + #13#10 +
+    'ยืนยันใช้พอร์ต 80 หรือไม่' + #13#10 + '(เลือก No เพื่อกลับไปใช้ 8080)';
+end;
+
 procedure InitializeWizard;
 var
   Default: Integer;
@@ -108,9 +143,13 @@ begin
   FreshInstall := not FileExists(DataDir + '\.env');
   { Upgrade: keep the port chosen last time. }
   Default := SavedPort(80);
+  if FreshInstall and (OtherWebServers <> '') then Default := 8080;
   PortPage := CreateInputQueryPage(wpSelectDir, 'Web address', 'Which port should RDU Dashboard use?',
     'Other computers open it as http://<this computer>:<port>. Port 80 means no ":port" is needed. ' +
     'If 80 is taken by another program, the installer switches to 8080 by itself.');
+  if OtherWebServers <> '' then
+    PortPage.SubCaptionLabel.Caption := 'เครื่องนี้มีเว็บอื่น (' + OtherWebServers + ') ควรใช้ 8080 หรือเลขอื่นที่ว่าง กันพอร์ตชน' + #13#10 +
+      'ผู้ใช้จะเข้าด้วย http://ชื่อเครื่อง:พอร์ต';
   PortPage.Add('Port:', False);
   PortPage.Values[0] := IntToStr(Default);
 end;
@@ -123,7 +162,13 @@ begin
     begin
       MsgBox('Enter a port between 1 and 65535 (80 is the usual choice).', mbError, MB_OK);
       Result := False;
-    end;
+    end
+    else if (ReadPort = 80) and (OtherWebServers <> '') and (FreshInstall or (SavedPort(0) <> 80)) then
+      if SuppressibleMsgBox(PortWarningText(OtherWebServers), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDYES) <> IDYES then
+      begin
+        PortPage.Values[0] := '8080';
+        Result := False;
+      end;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -170,7 +215,40 @@ begin
   end;
 end;
 
+{ The popup shown once the install has succeeded: where to open the system, and what to do there, in order. }
+function NextStepsText(LocalUrl, OtherPcUrl: String; FirstInstall: Boolean): String;
+begin
+  if not FirstInstall then
+  begin
+    Result := 'อัปเดต RDU Dashboard เรียบร้อย ข้อมูลและการตั้งค่าเดิมยังอยู่ครบ' + #13#10 + #13#10 +
+      'เปิดใช้งานที่: ' + LocalUrl + #13#10 + 'จากเครื่องอื่นในโรงพยาบาล: ' + OtherPcUrl + #13#10 + #13#10 +
+      'กด OK เพื่อเปิดในเบราว์เซอร์';
+    Exit;
+  end;
+  Result := 'ติดตั้ง RDU Dashboard สำเร็จ' + #13#10 + #13#10 +
+    'ตั้งค่าครั้งแรกที่: ' + LocalUrl + '/setup' + #13#10 +
+    'จากเครื่องอื่นในโรงพยาบาล: ' + OtherPcUrl + '/setup' + #13#10 + #13#10 +
+    'ขั้นตอนต่อไป' + #13#10 +
+    '  1. กรอกรหัสสถานบริการ 5 หลัก แล้วยืนยันชื่อ' + #13#10 +
+    '  2. เชื่อมฐานข้อมูล HOSxP (ผู้ใช้ที่อ่านได้อย่างเดียว)' + #13#10 +
+    '  3. ตรวจสิทธิ์ตาราง' + #13#10 +
+    '  4. เลือกผู้ดูแลระบบ' + #13#10 +
+    '  5. กรอกข้อมูลสถานบริการ' + #13#10 +
+    '  6. ตั้งชุดรหัสยา แล้วกดเสร็จสิ้น' + #13#10 + #13#10 +
+    'กด OK เพื่อเปิดหน้าตั้งค่าในเบราว์เซอร์';
+end;
+
+{ The same address as SiteUrl, by computer name, for the other PCs on the hospital network. }
+function OtherPcUrl: String;
+begin
+  Result := SiteUrl('');
+  StringChangeEx(Result, 'localhost', Lowercase(GetComputerNameString), True);
+end;
+
 procedure CurPageChanged(CurPageID: Integer);
+var
+  ErrorCode: Integer;
+  Note: String;
 begin
   if (CurPageID = wpFinished) and InstalledOk then
   begin
@@ -183,5 +261,15 @@ begin
       WizardForm.FinishedLabel.Caption :=
         'RDU Dashboard was updated and is running at ' + SiteUrl('') + '. Your data and settings were kept.' + #13#10 + #13#10 +
         'If the setup was never finished, open ' + SiteUrl('') + '/setup and type your hospital''s 5-digit facility code.';
+    if not WizardSilent then
+    begin
+      Note := '';
+      if UsedPort <> 80 then
+        Note := #13#10 + #13#10 + 'ใช้พอร์ต ' + IntToStr(UsedPort) + ' — ต้องพิมพ์ :' + IntToStr(UsedPort) + ' ต่อท้ายชื่อเครื่องทุกครั้ง ควรบุ๊กมาร์กไว้';
+      MsgBox(NextStepsText(SiteUrl(''), OtherPcUrl, IsFirstInstall) + Note, mbInformation, MB_OK);
+      { Straight on to the wizard (a finished one sends the browser to sign-in). As the signed-in user, not the
+        installer's administrator. }
+      ShellExecAsOriginalUser('open', SiteUrl('') + '/setup', '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
+    end;
   end;
 end;

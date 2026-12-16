@@ -37,6 +37,15 @@ foreach ($r in $runtimes) {
     if ($hash -ne $r.Sha256) { Remove-Item $path; throw "SHA-256 of $($r.File) is $hash, expected $($r.Sha256). The file was removed; nothing was built." }
 }
 
+# Microsoft's Visual C++ runtime, which PHP needs and a fresh Windows may not have. The download address always serves the
+# newest release, so it is checked by Microsoft's signature, not by a pinned hash.
+$vcRedist = Join-Path $cache 'vc_redist.x64.exe'
+if (-not (Test-Path $vcRedist)) { Write-Host 'Downloading vc_redist.x64.exe ...'; Invoke-WebRequest 'https://aka.ms/vs/17/release/vc_redist.x64.exe' -OutFile $vcRedist -UseBasicParsing }
+$signature = Get-AuthenticodeSignature $vcRedist
+if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+    throw "$vcRedist is not signed by Microsoft. Nothing was built; check the file."
+}
+
 # 1. The web assets and the PHP dependencies (production only).
 Push-Location $repo
 try {
@@ -56,6 +65,8 @@ if (Test-Path "$stage\app\public\hot") { Remove-Item "$stage\app\public\hot" }
 Get-ChildItem "$stage\app\bootstrap\cache" -File | Where-Object Name -ne '.gitignore' | Remove-Item
 Remove-Item "$stage\app\database\*.sqlite" -ErrorAction SilentlyContinue
 foreach ($d in 'storage\app\private\config','storage\app\public','storage\framework\cache\data','storage\framework\sessions','storage\framework\views','storage\logs') { New-Item -ItemType Directory -Force "$stage\app\$d" | Out-Null }
+# The first KPI01 picture has no known licence, so it is not published; KPI01.svg replaces it.
+if (Test-Path "$stage\app\public\images\kpi\KPI01.png") { Remove-Item "$stage\app\public\images\kpi\KPI01.png" }   # our own build output
 Set-Content "$stage\app\VERSION" $Version -Encoding ascii -NoNewline
 Set-Content "$stage\VERSION" $Version -Encoding ascii -NoNewline
 
@@ -69,6 +80,7 @@ New-Item -ItemType Directory -Force "$stage\runtime" | Out-Null
 if (-not $SkipWinSW) { Copy-Item (Join-Path $cache ($runtimes | ? Name -eq 'winsw').File) "$stage\runtime\WinSW.exe" }
 foreach ($f in 'rdu-supervisor.ps1','post-install.ps1','pre-uninstall.ps1','rdu-service.xml') { Copy-Item "$PSScriptRoot\runtime\$f" "$stage\runtime\$f" }
 Copy-Item "$PSScriptRoot\runtime\rdu.cmd" "$stage\rdu.cmd"
+Copy-Item $vcRedist "$stage\runtime\vc_redist.x64.exe"
 Copy-Item "$repo\LICENSE" "$stage\LICENSE" -ErrorAction SilentlyContinue
 
 # 4. composer install --no-dev with the PACKAGED php, so the lock file is checked against the PHP that will run it.

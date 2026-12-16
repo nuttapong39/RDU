@@ -76,6 +76,7 @@ class SetupController extends Controller
         $access = $this->probe->tableAccess();
         $config = $this->database->getSafeConfig();
         $needed = collect($access)->where('status', '!=', 'ok')->pluck('table')->all();
+        $this->setup->recordTableCheck($access !== [] && $needed === []);
 
         return view('setup.permissions', [
             'access'      => $access,
