@@ -4,8 +4,7 @@
 
 @section('content')
 <div class="max-w-3xl">
-    <a href="{{ route('setup.index') }}" class="text-sm text-indigo-700 hover:text-indigo-900 underline underline-offset-2">← กลับตัวช่วยติดตั้ง</a>
-    <h1 class="text-xl font-bold text-slate-800 mt-3">ตรวจสิทธิ์ตาราง HOSxP</h1>
+    <h1 class="text-xl font-bold text-slate-800">ตรวจสิทธิ์ตาราง HOSxP</h1>
     <p class="text-slate-500 mt-1 mb-5 text-sm">ตัวชี้วัดอ่านตารางเหล่านี้ ถ้าผู้ใช้ฐานข้อมูลอ่านตารางใดไม่ได้ ตัวชี้วัดที่เกี่ยวข้องจะไม่มีตัวเลข</p>
 
     @unless($looksHosxp)

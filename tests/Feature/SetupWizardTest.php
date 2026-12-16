@@ -337,4 +337,24 @@ class SetupWizardTest extends TestCase
         $this->post(route('setup.code'), ['code' => $this->code])->assertNotFound();
         $this->get(route('admin.database.show'))->assertRedirect(route('login'));
     }
+
+    // ---- the step list beside every wizard page (docs/mockups/setup-wizard.html, design b) ----
+
+    public function test_wizard_pages_show_the_steps_and_mark_the_current_one(): void
+    {
+        $html = $this->enterWithCode()->get(route('admin.database.show'))->assertOk()
+            ->assertSee('data-setup-steps', false)->getContent();
+
+        $this->assertSame(1, substr_count($html, 'aria-current="step"'));
+        $this->assertMatchesRegularExpression('#aria-current="step"[^>]*>\s*<b[^>]*>1</b>#', $html);
+    }
+
+    public function test_the_code_page_shows_the_steps_without_links_or_progress(): void
+    {
+        $this->code;   // a code exists; this visitor has not entered it
+        $this->get(route('setup.index'))->assertOk()
+            ->assertSee('data-setup-steps', false)
+            ->assertDontSee('href="'.route('admin.database.show').'"', false)
+            ->assertDontSee('aria-current="step"', false);
+    }
 }

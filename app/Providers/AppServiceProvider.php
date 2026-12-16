@@ -106,6 +106,17 @@ class AppServiceProvider extends ServiceProvider
             $view->with('pageLayout', $this->app->make(SetupState::class)->isComplete() ? 'layouts.dashboard' : 'layouts.admin');
         });
 
+        // The step list beside every wizard page. A visitor who has not entered the setup code sees the names only.
+        View::composer('layouts.admin', function ($view) {
+            $open = $this->app->make(SetupState::class)->mayUseWizard(request());
+
+            $view->with('setupOpenToVisitor', $open)
+                ->with('setupSteps', array_map(
+                    fn (array $step) => $open ? $step : array_merge($step, ['done' => false, 'enabled' => false]),
+                    $this->app->make(\App\View\SetupSteps::class)->all()
+                ));
+        });
+
         // Every page that names the hospital reads it from the facility profile (CONTEXT.md: ข้อมูลสถานบริการ).
         View::composer(['layouts.*', 'auth.login', 'dashboard.*', 'admin.*'], function ($view) {
             $view->with('facility', $this->app->make(FacilityProfileService::class)->profile());

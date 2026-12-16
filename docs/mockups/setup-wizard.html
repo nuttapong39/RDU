@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตัวอย่างตัวช่วยติดตั้ง (mockup)</title>
+<!-- Mockup only. #a = sidebar of steps (like the system), #b = two-panel card (like the login page). -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#4f46e5;--brand-dark:#4c1d95;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:var(--ink);line-height:1.6;min-height:100vh;
+  background:radial-gradient(60% 50% at 8% 0,rgba(167,139,250,.30),transparent 70%),radial-gradient(60% 50% at 100% 100%,rgba(196,181,253,.34),transparent 70%),#fcfbff}
+h1{font-size:20px;font-weight:700} .sub{font-size:13.5px;color:var(--muted);margin:2px 0 20px}
+
+.steps{list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:8px;font-size:13.5px;color:#475569}
+.steps li b{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#fff;border:1px solid #cbd5e1}
+.steps li.done b{background:#059669;border-color:#059669;color:#fff}
+.steps li.now{background:#eef2ff;color:#4338ca;font-weight:600}
+.steps li.now b{background:var(--brand);border-color:var(--brand);color:#fff}
+.steps li.wait{opacity:.6}
+.steps small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
+
+.form{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgba(76,29,149,.07),0 12px 30px -16px rgba(76,29,149,.2);padding:24px}
+.row{display:grid;gap:16px;margin-bottom:16px}
+.r31{grid-template-columns:2fr 1fr}.r2{grid-template-columns:1fr 1fr}
+label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+input{width:100%;height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;font:inherit;font-size:14px}
+.actions{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #f1f5f9;padding-top:14px}
+button{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+.ghost{background:#f1f5f9;color:#334155}.primary{background:var(--brand);color:#fff}
+.note{margin-top:14px;font-size:12.5px;color:var(--muted);background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+
+.pill{display:grid;place-items:center;border-radius:50%;background:#fff;border:1px solid #ddd6fe;flex:none}
+.pill i{width:58%;height:30%;border-radius:99px;transform:rotate(-40deg);background:linear-gradient(90deg,#fff 50%,#6366f1 50%);border:2px solid #6366f1}
+
+/* (a) sidebar of steps */
+#a{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+#a aside{background:linear-gradient(180deg,#ede9fe,#fbfaff 35%,#f5f3ff);border-right:1px solid var(--line);display:flex;flex-direction:column}
+#a .brand{display:flex;gap:12px;align-items:center;padding:16px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px}
+#a .brand small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+#a .pill{width:40px;height:40px}
+#a .label{font-size:11.5px;font-weight:600;color:var(--muted);padding:14px 16px 6px}
+#a .steps{padding:0 10px}
+#a .help{margin-top:auto;padding:14px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+#a header{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;font-size:13.5px;color:var(--muted)}
+#a header b{color:var(--ink)}
+#a .content{padding:22px 24px;max-width:720px}
+
+/* (b) two-panel card, like the login page */
+#b{display:none;min-height:100vh;align-items:center;justify-content:center;padding:28px 20px}
+#b .panel{width:100%;max-width:1040px;display:grid;grid-template-columns:360px 1fr;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 16px 40px -18px rgba(76,29,149,.28)}
+#b .identity{background:linear-gradient(165deg,#e6defd,#d3c4fb);padding:28px 22px}
+#b .identity .pill{width:72px;height:72px;margin:0 auto 10px}
+#b .identity h2{text-align:center;font-size:18px;color:var(--brand-dark)}
+#b .identity p{text-align:center;font-size:12px;color:#5b21b6;margin-bottom:16px}
+#b .identity .steps{background:rgba(255,255,255,.65);border-radius:12px;padding:6px}
+#b .content{padding:32px}
+#b .form{border:0;box-shadow:none;padding:0}
+
+body.b #a{display:none}
+body.b #b{display:flex}
+
+@media(max-width:800px){
+  #a,#b .panel{grid-template-columns:1fr}
+  #a .help{display:none}
+  #b{padding:0} #b .panel{border-radius:0;border:0}
+  .r31,.r2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<template id="steps">
+  <ol class="steps">
+    <li class="now"><b>1</b><span>เชื่อมฐานข้อมูล HOSxP<small>กำลังทำขั้นนี้</small></span></li>
+    <li class="wait"><b>2</b><span>ตรวจสิทธิ์ตาราง</span></li>
+    <li class="wait"><b>3</b><span>เลือกผู้ดูแลระบบ</span></li>
+    <li class="wait"><b>4</b><span>ข้อมูลสถานบริการ</span></li>
+    <li class="wait"><b>5</b><span>ชุดรหัสยา</span></li>
+    <li class="wait"><b>6</b><span>เสร็จสิ้น</span></li>
+  </ol>
+</template>
+
+<template id="form">
+  <h1>ขั้นที่ 1 · เชื่อมฐานข้อมูล HOSxP</h1>
+  <p class="sub">ใช้ผู้ใช้ฐานข้อมูลที่มีสิทธิ์ SELECT อย่างเดียว</p>
+  <div class="form">
+    <div class="row r31"><div><label>Host / IP Address</label><input placeholder="192.168.1.100"></div><div><label>Port</label><input value="5432"></div></div>
+    <div class="row r2"><div><label>Database Name</label><input value="hosxp"></div><div><label>Schema</label><input value="public"></div></div>
+    <div class="row"><div><label>Username</label><input value="rdu_readonly"></div></div>
+    <div class="row"><div><label>Password</label><input type="password" placeholder="ระบุรหัสผ่าน HOSxP"></div></div>
+    <div class="actions"><button class="ghost" type="button">ทดสอบการเชื่อมต่อ</button><button class="primary" type="button">บันทึกและไปขั้นต่อไป</button></div>
+  </div>
+  <p class="note">ระบบอ่านข้อมูลอย่างเดียว ไม่แก้ไขข้อมูลใน HOSxP และเข้ารหัสรหัสผ่านก่อนบันทึก</p>
+</template>
+
+<div id="a">
+  <aside>
+    <div class="brand"><span class="pill"><i></i></span><span>RDU Dashboard<small>ตัวช่วยติดตั้ง</small></span></div>
+    <div class="label">ขั้นตอนการติดตั้ง · เสร็จ 0 จาก 6</div>
+    <div data-steps></div>
+    <div class="help">กลับมาทำต่อได้ทุกเมื่อ<br>ชุดรหัสยาตั้งภายหลังได้</div>
+  </aside>
+  <div>
+    <header>ตัวช่วยติดตั้ง &rsaquo; <b>เชื่อมฐานข้อมูล HOSxP</b></header>
+    <div class="content" data-form></div>
+  </div>
+</div>
+
+<div id="b">
+  <div class="panel">
+    <section class="identity">
+      <span class="pill"><i></i></span>
+      <h2>ตัวช่วยติดตั้ง</h2>
+      <p>RATIONAL DRUG USE (RDU) DASHBOARD</p>
+      <div data-steps></div>
+    </section>
+    <section class="content" data-form></section>
+  </div>
+</div>
+
+<script>
+for (const kind of ['steps', 'form'])
+  document.querySelectorAll('[data-' + kind + ']').forEach(el => el.append(document.getElementById(kind).content.cloneNode(true)));
+if (location.hash === '#b') document.body.className = 'b';
+window.addEventListener('hashchange', () => document.body.className = location.hash === '#b' ? 'b' : '');
+</script>
+</body>
+</html>

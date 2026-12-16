@@ -4,8 +4,7 @@
 
 @section('content')
 <div class="max-w-2xl">
-    <a href="{{ route('setup.index') }}" class="text-sm text-indigo-700 hover:text-indigo-900 underline underline-offset-2">← กลับตัวช่วยติดตั้ง</a>
-    <h1 class="text-xl font-bold text-slate-800 mt-3">เลือกผู้ดูแลระบบ</h1>
+    <h1 class="text-xl font-bold text-slate-800">เลือกผู้ดูแลระบบ</h1>
     <p class="text-slate-500 mt-1 mb-5 text-sm">
         ผู้ดูแลระบบดูแลการเชื่อมต่อฐานข้อมูล ข้อมูลสถานบริการ และให้สิทธิ์ผู้อื่นแก้ชุดรหัสยา เข้าสู่ระบบด้วยบัญชี HOSxP ของตนเอง
     </p>
