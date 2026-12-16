@@ -11,12 +11,15 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * The hospital this install belongs to (CONTEXT.md: ข้อมูลสถานบริการ, ADR 0004): name, province, 5-digit hospcode and
- * logo, kept in `settings`. Until a name is saved the app shows a neutral "RDU Dashboard" (no hospital named).
+ * The hospital this install belongs to (CONTEXT.md: ข้อมูลสถานบริการ, ADR 0004): name, province, 5-digit hospcode,
+ * logo and whom to contact about the system, kept in `settings`. Until a name is saved the app shows a neutral "RDU Dashboard" (no hospital named).
  */
 class FacilityProfileService
 {
-    public const KEYS = ['facility.name', 'facility.short_name', 'facility.province_code', 'facility.hospcode', 'facility.logo'];
+    public const KEYS = [
+        'facility.name', 'facility.short_name', 'facility.province_code', 'facility.hospcode', 'facility.logo',
+        'facility.contact_unit', 'facility.contact_phone',
+    ];
 
     public const LOGO_DIR = 'facility';
 
@@ -31,7 +34,7 @@ class FacilityProfileService
     /**
      * @return array{
      *     configured: bool, name: string, shortName: string, provinceCode: string, provinceName: string, hospcode: string,
-     *     logo: ?string, title: string, shortTitle: string, hasHospcode: bool
+     *     logo: ?string, title: string, shortTitle: string, hasHospcode: bool, contactUnit: string, contactPhone: string
      * }
      */
     public function profile(): array
@@ -70,7 +73,7 @@ class FacilityProfileService
     /**
      * Save the profile. `$logo` is validated by the caller (type, size); the file is re-checked here by content.
      *
-     * @param  array{name: string, short_name: string, province_code: string, hospcode: ?string}  $data
+     * @param  array{name: string, short_name: string, province_code: string, hospcode: ?string, contact_unit?: ?string, contact_phone?: ?string}  $data
      * @throws \InvalidArgumentException when the logo is not a PNG/JPEG/WebP image
      */
     public function save(array $data, ?UploadedFile $logo = null): void
@@ -84,6 +87,8 @@ class FacilityProfileService
             Setting::putValue('facility.province_code', $data['province_code']);
             // putValue skips null, so an emptied hospcode is stored as an empty string
             Setting::putValue('facility.hospcode', (string) ($data['hospcode'] ?? ''));
+            Setting::putValue('facility.contact_unit', trim((string) ($data['contact_unit'] ?? '')));
+            Setting::putValue('facility.contact_phone', trim((string) ($data['contact_phone'] ?? '')));
             if ($logoPath !== null) {
                 Setting::putValue('facility.logo', $logoPath);
             }
@@ -139,6 +144,8 @@ class FacilityProfileService
             'logo'         => ($values['facility.logo'] ?? '') !== '' ? $values['facility.logo'] : null,
             'title'        => $configured ? trim($name.' '.$this->provincePhrase($provinceCode, $province, false)) : 'RDU Dashboard',
             'shortTitle'   => $configured ? trim(($short !== '' ? $short : $name).' '.$this->provincePhrase($provinceCode, $province, true)) : '',
+            'contactUnit'  => trim((string) ($values['facility.contact_unit'] ?? '')),
+            'contactPhone' => trim((string) ($values['facility.contact_phone'] ?? '')),
         ];
     }
 

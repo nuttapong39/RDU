@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตัวอย่างหน้าเข้าสู่ระบบ (mockup)</title>
+<!-- Mockup only. Open with #new to see a fresh install: no logo, no contact, no status yet. -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#7c3aed;--brand-dark:#4c1d95;--ink:#1f2937;--muted:#4b5563;--line:#e5e7eb}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:var(--ink);line-height:1.6;
+  background:linear-gradient(155deg,#ede9fe 0%,#f7f5ff 32%,#ffffff 58%,#eef2ff 100%) fixed;
+  min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.panel{width:100%;max-width:980px;display:grid;grid-template-columns:1.1fr 1fr;background:#fff;border:1px solid var(--line);
+  border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(76,29,149,.06),0 16px 40px -18px rgba(76,29,149,.22)}
+
+.identity{background:linear-gradient(165deg,#e6defd,#d3c4fb);border-right:1px solid #c9bafa;color:var(--ink);padding:44px 40px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.logo{width:104px;height:104px;border-radius:50%;background:#fff;border:1px solid #ddd6fe;padding:6px;display:grid;place-items:center;overflow:hidden}
+.logo img,.logo svg{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.hospital{font-size:20px;font-weight:600;margin-top:16px;color:var(--brand-dark)}
+.rule{width:48px;height:3px;background:#7c3aed;border-radius:2px;margin:20px 0}
+.identity h1{font-size:25px;font-weight:700;line-height:1.4;text-wrap:balance;color:var(--brand-dark)}
+.en{font-size:12.5px;letter-spacing:1.2px;text-transform:uppercase;color:#5b21b6;margin-top:6px}
+.lead{font-size:14px;color:#374151;margin-top:16px;max-width:380px}
+.status{margin-top:auto;padding-top:28px;width:100%}
+.status-title{font-size:12.5px;color:#374151;margin-bottom:8px}
+.status ul{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #c4b5fd;border-radius:8px;background:#fff}
+.status li{padding:8px 4px;border-left:1px solid #ede9fe;font-size:11.5px}
+.status li:first-child{border-left:0}
+.status b{display:block;font-size:20px;line-height:1.3}
+.status i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.status .asof{font-size:11px;color:#4b5563;margin-top:6px}
+
+.form{padding:44px 44px 36px;display:flex;flex-direction:column;justify-content:center}
+.form h2{font-size:22px;font-weight:700}
+.form .sub{font-size:13.5px;color:var(--muted);margin:2px 0 24px}
+label.field{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+input[type=text],input[type=password]{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:14.5px;margin-bottom:16px}
+input:focus{outline:3px solid #ddd6fe;border-color:var(--brand)}
+.pw{position:relative}
+.pw input{padding-right:64px}
+.pw button{position:absolute;right:6px;top:7px;height:30px;padding:0 10px;border:0;background:none;color:var(--brand);font:inherit;font-size:13px;cursor:pointer}
+.remember{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-bottom:20px}
+.remember input{width:16px;height:16px;accent-color:var(--brand)}
+.submit{width:100%;height:46px;border:0;border-radius:6px;background:var(--brand);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.submit:hover{background:#6d28d9}
+.notice{margin-top:20px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:4px;background:#f9fafb;font-size:12.5px;color:var(--muted)}
+.contact{margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center}
+
+footer{border-top:1px solid var(--line);background:#fff;padding:10px 20px;text-align:center;font-size:11.5px;color:var(--muted)}
+footer span{display:inline-block;margin:0 8px}
+
+.only-new{display:none}
+body.new .only-new{display:revert}
+body.new .only-set{display:none}
+
+@media(max-width:760px){
+  main{padding:0;align-items:stretch}
+  .identity{border-right:0;border-bottom:1px solid #c9bafa}
+  .panel{grid-template-columns:1fr;border:0;border-radius:0;box-shadow:none;align-content:start}
+  .identity{padding:24px 20px}
+  .form{background:#fff}
+  .logo{width:72px;height:72px}
+  .hospital{font-size:17px;margin-top:10px}
+  .rule{margin:12px 0}
+  .identity h1{font-size:19px}
+  .lead{display:none}
+  .status{order:1;padding-top:18px}
+  .form{padding:28px 20px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <section class="identity">
+      <div class="logo">
+        <img class="only-set" src="../../public/images/logo_ck.png" alt="ตราสัญลักษณ์สถานบริการ">
+        <svg class="only-new" viewBox="0 0 48 48" aria-label="RDU Dashboard">
+          <circle cx="24" cy="24" r="22" fill="#e0e7ff"/>
+          <g transform="rotate(-40 24 24)"><rect x="11" y="17" width="26" height="14" rx="7" fill="#fff" stroke="#6366f1" stroke-width="2.4"/><path d="M24 17h6a7 7 0 010 14h-6z" fill="#6366f1"/></g>
+        </svg>
+      </div>
+      <div class="hospital only-set">โรงพยาบาลเชียงกลาง จังหวัดน่าน</div>
+      <div class="rule"></div>
+      <h1>ระบบติดตามตัวชี้วัด<br>การใช้ยาอย่างสมเหตุผล</h1>
+      <div class="en">Rational Drug Use (RDU) Dashboard</div>
+      <p class="lead">ติดตามผลการดำเนินงานตามตัวชี้วัดการใช้ยาอย่างสมเหตุผลของโรงพยาบาล จากข้อมูลในระบบ HOSxP</p>
+
+      <div class="status only-set">
+        <div class="status-title">สถานะ 12 ตัวชี้วัด ปีงบประมาณปัจจุบัน (ตัวเลขตัวอย่าง)</div>
+        <ul>
+          <li><b>7</b><i style="background:#22c55e"></i>ผ่านเกณฑ์</li>
+          <li><b>2</b><i style="background:#f59e0b"></i>ใกล้เป้า</li>
+          <li><b>3</b><i style="background:#ef4444"></i>ไม่ผ่าน</li>
+          <li><b>0</b><i style="background:#9ca3af"></i>ไม่มีข้อมูล</li>
+        </ul>
+        <div class="asof">สถานะ ณ 16 ธ.ค. 2569 เวลา 08:30 น. · อัปเดตเมื่อมีผู้เปิดหน้าภาพรวม</div>
+      </div>
+    </section>
+
+    <section class="form">
+      <h2>เข้าสู่ระบบ</h2>
+      <p class="sub">ใช้ชื่อผู้ใช้และรหัสผ่าน HOSxP</p>
+
+      <label class="field" for="u">ชื่อผู้ใช้งาน</label>
+      <input id="u" type="text" autocomplete="off">
+
+      <label class="field" for="p">รหัสผ่าน</label>
+      <div class="pw"><input id="p" type="password" autocomplete="off"><button type="button">แสดง</button></div>
+
+      <label class="remember"><input type="checkbox"> จดจำการเข้าสู่ระบบ</label>
+      <button class="submit" type="button">เข้าสู่ระบบ</button>
+
+      <div class="notice">สำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น<br>ห้ามเปิดเผยข้อมูลผู้ป่วยโดยไม่มีสิทธิ์</div>
+      <p class="contact only-set">พบปัญหาการเข้าใช้งาน ติดต่องานเทคโนโลยีสารสนเทศ<br>โทร. 0-54797111 ต่อ 106</p>
+      <p class="contact only-new">พบปัญหาการเข้าใช้งาน ติดต่อผู้ดูแลระบบของโรงพยาบาล</p>
+    </section>
+  </div>
+</main>
+<footer>
+  <span>&copy; 2569 <span class="only-set" style="margin:0">โรงพยาบาลเชียงกลาง จังหวัดน่าน |</span> RDU Dashboard</span>
+  <span>พัฒนาโดย นายณัฐพงษ์ นิลคง นักวิชาการคอมพิวเตอร์ งานเทคโนโลยีสารสนเทศ รพ.เชียงกลาง</span>
+</footer>
+<script>if (location.hash === '#new') document.body.classList.add('new');</script>
+</body>
+</html>

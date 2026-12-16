@@ -17,7 +17,7 @@ class LoginController extends Controller
 {
     public function __construct(private HisAuthService $hisAuthService) {}
 
-    /** The login page, with the last overview's KPI statuses for its 3D scene (CONTEXT.md: ภาพสถานะล่าสุด). */
+    /** The login page, with how many KPIs were in each status at the last overview (CONTEXT.md: ภาพสถานะล่าสุด). */
     public function showLoginForm(StatusSnapshotService $statusSnapshot): View
     {
         return view('auth.login', ['snapshot' => $statusSnapshot->forLogin()]);

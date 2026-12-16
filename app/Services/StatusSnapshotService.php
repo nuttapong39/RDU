@@ -50,13 +50,12 @@ class StatusSnapshotService
     }
 
     /**
-     * What the login page may show: each active KPI's code, name, category and status, plus how many
-     * KPIs are in each status. A snapshot from an earlier fiscal year counts as no data.
+     * What the login page may show: each active KPI's code and status, plus how many KPIs are in each status. A snapshot from an earlier fiscal year counts as no data.
      *
      * @return array{
      *     takenAt: Carbon|null,           // when the overview recorded it, in the hospital's local time (Asia/Bangkok)
      *     takenAtText: string|null,       // the same as Thai text, e.g. "16 ต.ค. 2569 12:11 น."
-     *     kpis: list<array{code: string, name: string, category: string, status: string}>,
+     *     kpis: list<array{code: string, status: string}>,
      *     counts: array{pass: int, warning: int, fail: int, na: int, not_configured?: int},
      * }
      */
@@ -67,10 +66,8 @@ class StatusSnapshotService
         $statuses = $current ? (array) ($snapshot['statuses'] ?? []) : [];
 
         $kpis = $this->indicators()->map(fn (RduIndicator $ind) => [
-            'code'     => $ind->code,
-            'name'     => $ind->name,
-            'category' => $ind->category,
-            'status'   => $this->statusFor($ind->code, $statuses),
+            'code'   => $ind->code,
+            'status' => $this->statusFor($ind->code, $statuses),
         ])->values()->all();
 
         $takenAt = $current ? $snapshot['taken_at'] : null;

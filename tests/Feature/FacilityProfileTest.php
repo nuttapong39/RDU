@@ -231,6 +231,83 @@ class FacilityProfileTest extends TestCase
             ->assertSee('รพ.ตัวอย่าง จ.น่าน')->assertDontSee('data-facility-warning', false);
     }
 
+    // ---- contact details on the login page ----
+
+    public function test_contact_details_are_optional_saved_audited_and_can_be_cleared(): void
+    {
+        $this->actingAs($this->admin())
+            ->post(route('admin.facility.update'), $this->valid(['contact_unit' => ' งานสารสนเทศ ', 'contact_phone' => '0-5400-0000 ต่อ 9']))
+            ->assertSessionHasNoErrors();
+
+        $p = $this->facility()->profile();
+        $this->assertSame('งานสารสนเทศ', $p['contactUnit']);
+        $this->assertSame('0-5400-0000 ต่อ 9', $p['contactPhone']);
+        $log = AuditLog::where('action', 'facility.update')->latest('id')->first();
+        $this->assertStringContainsString('0-5400-0000', json_encode($log->new_value, JSON_UNESCAPED_UNICODE));
+
+        $this->actingAs($this->admin())->post(route('admin.facility.update'), $this->valid(['contact_unit' => '', 'contact_phone' => '']))
+            ->assertSessionHasNoErrors();
+
+        $p = $this->facility()->profile();
+        $this->assertSame('', $p['contactUnit']);
+        $this->assertSame('', $p['contactPhone']);
+    }
+
+    /** @dataProvider tooLongContacts */
+    public function test_overlong_contact_details_are_rejected(string $field, int $max): void
+    {
+        $this->actingAs($this->admin())->post(route('admin.facility.update'), $this->valid([$field => str_repeat('1', $max + 1)]))
+            ->assertSessionHasErrors($field);
+    }
+
+    public static function tooLongContacts(): array
+    {
+        return ['unit' => ['contact_unit', 80], 'phone' => ['contact_phone', 60]];
+    }
+
+    /** @dataProvider contactLines */
+    public function test_the_login_page_says_whom_to_contact(string $unit, string $phone, array $shown, array $hidden): void
+    {
+        $this->actingAs($this->admin())->post(route('admin.facility.update'), $this->valid(['contact_unit' => $unit, 'contact_phone' => $phone]));
+        auth()->logout();
+
+        $page = $this->get(route('login'))->assertOk();
+        foreach ($shown as $text) {
+            $page->assertSeeText($text);
+        }
+        foreach ($hidden as $text) {
+            $page->assertDontSeeText($text);
+        }
+    }
+
+    public static function contactLines(): array
+    {
+        return [
+            'both'    => ['งานสารสนเทศ', '0-5400-0000', ['ติดต่องานสารสนเทศ', 'โทร. 0-5400-0000'], ['ผู้ดูแลระบบของโรงพยาบาล']],
+            'unit'    => ['งานสารสนเทศ', '', ['ติดต่องานสารสนเทศ'], ['โทร.']],
+            'phone'   => ['', '0-5400-0000', ['ติดต่อผู้ดูแลระบบของโรงพยาบาล', 'โทร. 0-5400-0000'], []],
+            'neither' => ['', '', ['ติดต่อผู้ดูแลระบบของโรงพยาบาล'], ['โทร.']],
+        ];
+    }
+
+    public function test_a_new_install_shows_no_phone_number_dead_link_or_unavailable_sign_in(): void
+    {
+        $page = $this->get(route('login'))->assertOk();
+
+        $page->assertDontSee('54797111');
+        $page->assertDontSee('Provider ID');
+        $page->assertDontSee('href="#"', false);
+    }
+
+    public function test_the_login_page_shows_the_packaged_version_only_when_there_is_one(): void
+    {
+        config(['rdu.version' => '']);
+        $this->get(route('login'))->assertDontSee('รุ่น')->assertDontSee('v1.0');
+
+        config(['rdu.version' => '9.8.7']);
+        $this->get(route('login'))->assertSeeText('RDU Dashboard รุ่น 9.8.7');
+    }
+
     // ---- HDC ----
 
     public function test_the_hdc_comparison_is_off_until_a_hospcode_is_set(): void
@@ -279,11 +356,11 @@ class FacilityProfileTest extends TestCase
         $this->assertSame('ชื่อที่แก้เอง', $this->facility()->profile()['name']);
     }
 
-    public function test_after_the_import_the_login_page_looks_as_before(): void
+    public function test_after_the_import_the_login_page_names_chiang_klang_and_credits_the_developer(): void
     {
         Artisan::call('rdu:import-drug-code-sets');
 
-        $this->get(route('login'))->assertSee('โรงพยาบาลเชียงกลาง จังหวัดน่าน')->assertSee('สำหรับเจ้าหน้าที่โรงพยาบาลเชียงกลาง')
+        $this->get(route('login'))->assertSee('โรงพยาบาลเชียงกลาง จังหวัดน่าน')->assertSee('สำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น')
             ->assertSee('พัฒนาโดย', false);
     }
 }

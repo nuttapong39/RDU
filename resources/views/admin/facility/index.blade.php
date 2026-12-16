@@ -6,7 +6,7 @@
 <div class="max-w-3xl">
     <h1 class="text-xl font-bold text-gray-900 mb-1">ข้อมูลสถานบริการ</h1>
     <p class="text-sm text-gray-600 mb-5">
-        ชื่อ จังหวัด รหัสหน่วยบริการ และโลโก้ของโรงพยาบาลนี้ ใช้แสดงในหน้าเข้าสู่ระบบ แถบด้านข้าง และหัวหน้าภาพรวม
+        ชื่อ จังหวัด รหัสหน่วยบริการ โลโก้ และข้อมูลติดต่อของโรงพยาบาลนี้ ใช้แสดงในหน้าเข้าสู่ระบบ แถบด้านข้าง และหัวหน้าภาพรวม
         รหัสหน่วยบริการ 5 หลักใช้เทียบผลกับข้อมูลของโรงพยาบาลอื่นในจังหวัดจาก HDC (ถ้าไม่กรอก ระบบจะซ่อนการเทียบ HDC)
     </p>
 
@@ -72,6 +72,27 @@
             </div>
             @error('logo') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
         </div>
+
+        <fieldset class="pt-3 border-t border-gray-100">
+            <legend class="text-sm font-medium text-gray-700">ข้อมูลติดต่อผู้ดูแลระบบ (ไม่บังคับ)</legend>
+            <p class="text-xs text-gray-500 mt-1 mb-3">แสดงในหน้าเข้าสู่ระบบ ซึ่งผู้ที่ยังไม่ได้เข้าสู่ระบบก็เห็น</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+                <label for="contact_unit" class="block text-sm font-medium text-gray-700 mb-1">หน่วยงานผู้ดูแล</label>
+                <input id="contact_unit" name="contact_unit" type="text" maxlength="80" value="{{ old('contact_unit', $facility['contactUnit']) }}"
+                       placeholder="เช่น งานเทคโนโลยีสารสนเทศ"
+                       class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 @error('contact_unit') border-red-400 @enderror">
+                @error('contact_unit') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <label for="contact_phone" class="block text-sm font-medium text-gray-700 mb-1">เบอร์ติดต่อ</label>
+                <input id="contact_phone" name="contact_phone" type="text" maxlength="60" value="{{ old('contact_phone', $facility['contactPhone']) }}"
+                       placeholder="เช่น 0-5400-0000 ต่อ 100"
+                       class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 @error('contact_phone') border-red-400 @enderror">
+                @error('contact_phone') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+            </div>
+        </fieldset>
 
         <div class="flex justify-end pt-3 border-t border-gray-100">
             <button type="submit"

@@ -118,6 +118,7 @@ class StatusSnapshotTest extends TestCase
             ->assertOk()
             ->assertSeeText('ผ่านเกณฑ์ '.$counts['pass'])
             ->assertSeeText('ไม่ผ่านเกณฑ์ '.$counts['fail'])
+            ->assertSee('data-login-status', false)
             ->assertSee('สถานะ ณ', false)
             ->assertSee('อัปเดตเมื่อมีผู้เปิดหน้าภาพรวม', false)
             ->assertDontSee('Real-time', false)
@@ -147,7 +148,26 @@ class StatusSnapshotTest extends TestCase
 
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('ยังไม่มีข้อมูลสถานะ', false);
+            ->assertDontSee('data-login-status', false);
+    }
+
+    public function test_no_summary_of_zero_kpis_is_shown_when_the_kpi_list_cannot_be_read(): void
+    {
+        $this->actingAs($this->user())->get(route('dashboard', ['year' => $this->currentYear()]));
+        auth()->logout();
+        \Illuminate\Support\Facades\Schema::rename('rdu_indicators', 'rdu_indicators_away');   // the in-memory test database only
+
+        $this->get(route('login'))->assertOk()->assertDontSee('data-login-status', false);
+    }
+
+    public function test_no_summary_is_shown_when_no_kpi_has_any_data(): void
+    {
+        // e.g. the overview was opened while HOSxP could not be reached: every KPI is recorded as "no data"
+        app(StatusSnapshotService::class)->record($this->currentYear(), \App\Models\RduIndicator::active()->get()
+            ->map(fn ($indicator) => ['indicator' => $indicator, 'status' => 'na']));
+
+        $this->assertNotNull($this->snapshot()['takenAt']);
+        $this->get(route('login'))->assertOk()->assertDontSee('data-login-status', false);
     }
 
     public function test_a_malformed_snapshot_file_counts_as_no_data(): void
@@ -155,7 +175,7 @@ class StatusSnapshotTest extends TestCase
         Storage::disk('local')->put('status_snapshot.json', json_encode(['year' => $this->currentYear(), 'statuses' => ['KPI09' => 'pass']]));
 
         $this->assertSame(count(self::ACTIVE_KPI_CODES), $this->snapshot()['counts']['na']);
-        $this->get(route('login'))->assertOk()->assertSee('ยังไม่มีข้อมูลสถานะ', false);
+        $this->get(route('login'))->assertOk()->assertDontSee('data-login-status', false);
     }
 
     public function test_the_time_is_shown_in_thai_local_time(): void
@@ -166,12 +186,12 @@ class StatusSnapshotTest extends TestCase
         $this->assertSame('16 ต.ค. 2569 12:11 น.', $this->snapshot()['takenAtText']);   // UTC+7
     }
 
-    public function test_the_login_page_works_before_any_snapshot_exists(): void
+    public function test_the_login_page_shows_no_status_summary_before_any_snapshot_exists(): void
     {
         $this->forbidHosxp();
 
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('ยังไม่มีข้อมูลสถานะ', false);
+            ->assertDontSee('data-login-status', false);
     }
 }
