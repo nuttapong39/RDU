@@ -289,7 +289,7 @@ class KpiNotConfiguredTest extends TestCase
         $this->actingAs($user)->get(route('dashboard'));   // the overview records the snapshot
         auth()->logout();
 
-        $snapshot = app(StatusSnapshotService::class)->forLogin();
+        $snapshot = app(StatusSnapshotService::class)->latest();
 
         $this->assertSame(12, $snapshot['counts']['not_configured']);
         $this->assertSame(0, $snapshot['counts']['pass']);

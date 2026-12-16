@@ -50,7 +50,7 @@ class StatusSnapshotService
     }
 
     /**
-     * What the login page may show: each active KPI's code and status, plus how many KPIs are in each status. A snapshot from an earlier fiscal year counts as no data.
+     * What the login page and the sidebar may show: each active KPI's code and status, plus how many KPIs are in each status. A snapshot from an earlier fiscal year counts as no data.
      *
      * @return array{
      *     takenAt: Carbon|null,           // when the overview recorded it, in the hospital's local time (Asia/Bangkok)
@@ -59,7 +59,7 @@ class StatusSnapshotService
      *     counts: array{pass: int, warning: int, fail: int, na: int, not_configured?: int},
      * }
      */
-    public function forLogin(): array
+    public function latest(): array
     {
         $snapshot = $this->read();
         $current  = $snapshot !== null && ($snapshot['year'] ?? null) === $this->calcService->currentFiscalYear();

@@ -20,7 +20,7 @@ class LoginController extends Controller
     /** The login page, with how many KPIs were in each status at the last overview (CONTEXT.md: ภาพสถานะล่าสุด). */
     public function showLoginForm(StatusSnapshotService $statusSnapshot): View
     {
-        return view('auth.login', ['snapshot' => $statusSnapshot->forLogin()]);
+        return view('auth.login', ['snapshot' => $statusSnapshot->latest()]);
     }
 
     public function login(Request $request): RedirectResponse

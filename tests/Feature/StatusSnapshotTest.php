@@ -47,7 +47,7 @@ class StatusSnapshotTest extends TestCase
 
     private function snapshot(): array
     {
-        return app(StatusSnapshotService::class)->forLogin();
+        return app(StatusSnapshotService::class)->latest();
     }
 
     private function statusOf(string $code): string

@@ -72,6 +72,6 @@ class Kpi06RemovedTest extends TestCase
             ->assertOk()
             ->assertDontSee('KPI06', false);
 
-        $this->assertSame(self::ACTIVE_KPI_CODES, array_column(app(StatusSnapshotService::class)->forLogin()['kpis'], 'code'));
+        $this->assertSame(self::ACTIVE_KPI_CODES, array_column(app(StatusSnapshotService::class)->latest()['kpis'], 'code'));
     }
 }

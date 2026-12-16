@@ -8,6 +8,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RduIndicator extends Model
 {
+    /** Category keys in the order the menus list them, with their Thai names. */
+    public const CATEGORIES = [
+        'Antibiotic'     => 'ยาปฏิชีวนะ',
+        'DrugQuality'    => 'คุณภาพยา',
+        'PatientSafety'  => 'ความปลอดภัย',
+        'ChronicDisease' => 'โรคเรื้อรัง',
+    ];
+
     protected $fillable = [
         'code', 'name', 'category', 'description',
         'numerator_desc', 'denominator_desc',

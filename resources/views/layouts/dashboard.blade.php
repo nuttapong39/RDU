@@ -228,7 +228,7 @@
         </header>
 
         {{-- HOSxP not configured: say so instead of letting every KPI silently read as "no data" --}}
-        @unless(app(\App\Services\DatabaseConfigService::class)->hasConfig())
+        @unless(request()->routeIs('admin.database.*') || app(\App\Services\DatabaseConfigService::class)->hasConfig())
             <div class="mx-4 lg:mx-6 mt-3 p-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg text-sm flex items-center gap-2" role="alert">
                 <span class="msi text-amber-600" aria-hidden="true">link_off</span>
                 <span>ยังไม่ได้เชื่อมต่อฐานข้อมูล HOSxP — ตัวชี้วัดทั้งหมดจะแสดงเป็น "ไม่มีข้อมูล" จนกว่าจะตั้งค่าการเชื่อมต่อ
@@ -273,7 +273,7 @@
 
         {{-- Page Content --}}
         <main class="flex-1 px-4 lg:px-6 py-5">
-            @if(! $facility['configured'])
+            @if(! $facility['configured'] && ! request()->routeIs('admin.facility.*'))
                 @can('manage-settings')
                     <div data-facility-warning class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 flex flex-wrap items-center gap-2" role="status">
                         <span class="msi text-[1.1rem]" aria-hidden="true">info</span>

@@ -281,7 +281,7 @@ class FullQaTest extends TestCase
         $this->actingAs($user)
             ->get(route('admin.database.show'))
             ->assertOk()
-            ->assertSee('HOSxP Database Configuration', false);
+            ->assertSee('ตั้งค่าฐานข้อมูล HOSxP', false);
     }
 
     public function test_admin_db_config_shows_unconfigured_status_when_no_json(): void

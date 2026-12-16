@@ -89,11 +89,21 @@ class AppServiceProvider extends ServiceProvider
         // The sidebar's "ภาพรวม N ตัวชี้วัด" follows the KPIs switched on (rdu_indicators.is_active).
         // A KPI not configured yet (no drug code sets) is not counted (CONTEXT.md: ยังไม่ตั้งค่า).
         View::composer('layouts.dashboard', function ($view) {
+            // Pages that calculate KPIs bring their own list; the others get it from the last snapshot.
+            if (! array_key_exists('kpiByCategory', $view->getData())) {
+                $view->with($this->app->make(\App\View\SidebarKpiList::class)->viewData());
+            }
+
             $sets         = $this->app->make(DrugCodeSetService::class);
             $codes        = RduIndicator::active()->pluck('code');
             $unconfigured = $codes->reject(fn ($code) => $sets->isKpiConfigured($code))->count();
 
             $view->with('activeKpiCount', $codes->count() - $unconfigured)->with('unconfiguredKpiCount', $unconfigured);
+        });
+
+        // Settings pages sit in the dashboard like any module; during first-time setup they belong to the wizard.
+        View::composer(['admin.database.show', 'admin.drug-code-editors.index', 'admin.facility.index'], function ($view) {
+            $view->with('pageLayout', $this->app->make(SetupState::class)->isComplete() ? 'layouts.dashboard' : 'layouts.admin');
         });
 
         // Every page that names the hospital reads it from the facility profile (CONTEXT.md: ข้อมูลสถานบริการ).

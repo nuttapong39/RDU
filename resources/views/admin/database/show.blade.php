@@ -1,14 +1,14 @@
-@extends('layouts.admin')
+@extends($pageLayout)
 
-@section('title', 'HOSxP Database Configuration')
+@section('title', 'ตั้งค่าฐานข้อมูล HOSxP')
 
 @section('content')
 <div class="max-w-2xl">
 
     {{-- Page Header --}}
     <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900">HOSxP Database Configuration</h1>
-        <p class="text-gray-500 mt-1 text-sm">ตั้งค่าการเชื่อมต่อกับ HOSxP Hospital Database (Read-Only)</p>
+        <h1 class="text-xl font-bold text-slate-800">ตั้งค่าฐานข้อมูล HOSxP</h1>
+        <p class="text-slate-500 mt-1 text-sm">ตั้งค่าการเชื่อมต่อกับ HOSxP Hospital Database (Read-Only)</p>
     </div>
 
     {{-- Current Status --}}
@@ -39,20 +39,20 @@
 
     {{-- Config Form --}}
     <form id="configForm" method="POST" action="{{ route('admin.database.update') }}"
-          class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-5">
+          class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
         @csrf
 
         <div class="grid grid-cols-3 gap-4">
             {{-- Host --}}
             <div class="col-span-2">
-                <label for="host" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                <label for="host" class="block text-sm font-semibold text-slate-700 mb-1.5">
                     Host / IP Address <span class="text-red-500" aria-hidden="true">*</span>
                 </label>
                 <input type="text" id="host" name="host"
                        value="{{ old('host', $config['host'] ?? '') }}"
                        placeholder="192.168.1.100"
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
-                              focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                       class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm
+                              focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none
                               transition-colors duration-150
                               @error('host') border-red-400 bg-red-50 @enderror"
                        @error('host') aria-describedby="host-error" @enderror>
@@ -63,14 +63,14 @@
 
             {{-- Port --}}
             <div>
-                <label for="port" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                <label for="port" class="block text-sm font-semibold text-slate-700 mb-1.5">
                     Port <span class="text-red-500" aria-hidden="true">*</span>
                 </label>
                 <input type="number" id="port" name="port"
                        value="{{ old('port', $config['port'] ?? 5432) }}"
                        min="1" max="65535"
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
-                              focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                       class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm
+                              focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none
                               transition-colors duration-150
                               @error('port') border-red-400 bg-red-50 @enderror"
                        @error('port') aria-describedby="port-error" @enderror>
@@ -83,13 +83,13 @@
         <div class="grid grid-cols-2 gap-4">
             {{-- Database --}}
             <div>
-                <label for="database" class="block text-sm font-semibold text-gray-700 mb-1.5">
+                <label for="database" class="block text-sm font-semibold text-slate-700 mb-1.5">
                     Database Name <span class="text-red-500" aria-hidden="true">*</span>
                 </label>
                 <input type="text" id="database" name="database"
                        value="{{ old('database', $config['database'] ?? 'hosxp') }}"
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
-                              focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                       class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm
+                              focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none
                               transition-colors duration-150
                               @error('database') border-red-400 bg-red-50 @enderror"
                        @error('database') aria-describedby="database-error" @enderror>
@@ -100,24 +100,24 @@
 
             {{-- Schema --}}
             <div>
-                <label for="schema" class="block text-sm font-semibold text-gray-700 mb-1.5">Schema</label>
+                <label for="schema" class="block text-sm font-semibold text-slate-700 mb-1.5">Schema</label>
                 <input type="text" id="schema" name="schema"
                        value="{{ old('schema', $config['schema'] ?? 'public') }}"
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
-                              focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                       class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm
+                              focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none
                               transition-colors duration-150">
             </div>
         </div>
 
         {{-- Username --}}
         <div>
-            <label for="username" class="block text-sm font-semibold text-gray-700 mb-1.5">
+            <label for="username" class="block text-sm font-semibold text-slate-700 mb-1.5">
                 Username <span class="text-red-500" aria-hidden="true">*</span>
             </label>
             <input type="text" id="username" name="username" autocomplete="off"
                    value="{{ old('username', $config['username'] ?? 'rdu_readonly') }}"
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
-                          focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm
+                          focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none
                           transition-colors duration-150
                           @error('username') border-red-400 bg-red-50 @enderror"
                    @error('username') aria-describedby="username-error" @enderror>
@@ -128,10 +128,10 @@
 
         {{-- Password --}}
         <div>
-            <label for="db-password" class="block text-sm font-semibold text-gray-700 mb-1.5">
+            <label for="db-password" class="block text-sm font-semibold text-slate-700 mb-1.5">
                 Password
                 @if($hasConfig)
-                    <span class="text-gray-400 font-normal text-xs ml-1">(เว้นว่างเพื่อใช้รหัสผ่านเดิม)</span>
+                    <span class="text-slate-400 font-normal text-xs ml-1">(เว้นว่างเพื่อใช้รหัสผ่านเดิม)</span>
                 @else
                     <span class="text-red-500" aria-hidden="true">*</span>
                 @endif
@@ -139,15 +139,15 @@
             <div class="relative">
                 <input type="password" id="db-password" name="password" autocomplete="new-password"
                        placeholder="{{ $hasConfig ? '••••••••' : 'ระบุรหัสผ่าน HOSxP' }}"
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-sm
-                              focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none
+                       class="w-full border border-slate-300 rounded-lg px-3 py-2 pr-10 text-sm
+                              focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none
                               transition-colors duration-150
                               @error('password') border-red-400 bg-red-50 @enderror"
                        @error('password') aria-describedby="password-error" @enderror>
                 <button type="button" id="toggleDbPassword"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600
                                transition-colors duration-150 cursor-pointer
-                               focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded"
                         aria-label="แสดง/ซ่อนรหัสผ่าน">
                     <svg id="db-eye-show" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -161,18 +161,18 @@
             @error('password')
                 <p id="password-error" class="text-red-600 text-xs mt-1">{{ $message }}</p>
             @enderror
-            <p class="text-xs text-gray-400 mt-1">รหัสผ่านจะถูก Encrypt ก่อนบันทึก — ไม่มีการเก็บ Plain Text</p>
+            <p class="text-xs text-slate-400 mt-1">รหัสผ่านจะถูก Encrypt ก่อนบันทึก — ไม่มีการเก็บ Plain Text</p>
         </div>
 
         {{-- Test Result Area --}}
         <div id="testResult" class="hidden p-3 rounded-lg text-sm" role="status" aria-live="polite"></div>
 
         {{-- Action Buttons --}}
-        <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
             <button type="button" id="btnTest"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-300
-                           text-gray-700 rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer
-                           focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-1
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 active:bg-slate-300
+                           text-slate-700 rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-1
                            disabled:opacity-50 disabled:cursor-not-allowed">
                 <svg id="testSpinner" class="hidden animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -186,91 +186,91 @@
             </button>
 
             <button type="submit"
-                    class="px-6 py-2 bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white rounded-lg
+                    class="px-6 py-2 bg-indigo-700 hover:bg-indigo-800 active:bg-indigo-900 text-white rounded-lg
                            text-sm font-semibold transition-colors duration-150 cursor-pointer
-                           focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1">
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1">
                 บันทึก Configuration
             </button>
         </div>
     </form>
 
     {{-- Security Notice --}}
-    <div class="mt-4 p-4 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-500 space-y-2">
+    <div class="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500 space-y-2">
         <div class="flex items-start gap-2">
             <svg class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                 <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
             </svg>
-            <p><strong>ข้อควรระวัง:</strong> Connection นี้ใช้สิทธิ์ <code class="font-mono bg-gray-100 px-1 rounded">SELECT</code> เท่านั้น — ไม่สามารถแก้ไขข้อมูลใน HOSxP ได้</p>
+            <p><strong>ข้อควรระวัง:</strong> Connection นี้ใช้สิทธิ์ <code class="font-mono bg-slate-100 px-1 rounded">SELECT</code> เท่านั้น — ไม่สามารถแก้ไขข้อมูลใน HOSxP ได้</p>
         </div>
         <div class="flex items-start gap-2">
-            <svg class="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <svg class="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                 <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
             </svg>
-            <p>Config ถูกเก็บใน <code class="font-mono bg-gray-100 px-1 rounded">storage/app/private/config/rdu_database.json</code> (ไม่อยู่ใน public directory)</p>
+            <p>Config ถูกเก็บใน <code class="font-mono bg-slate-100 px-1 rounded">storage/app/private/config/rdu_database.json</code> (ไม่อยู่ใน public directory)</p>
         </div>
     </div>
 
     {{-- ============ System Fonts (Google Fonts) — not part of the first-time setup ============ --}}
     @unless($inSetup ?? false)
     <form id="fontForm" method="POST" action="{{ route('admin.fonts.update') }}"
-          class="mt-8 scroll-mt-6 bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-5">
+          class="mt-8 scroll-mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
         @csrf
         <div id="fonts">
-            <h2 class="text-lg font-bold text-gray-900">ฟอนต์ของระบบ</h2>
-            <p class="text-gray-500 mt-1 text-sm">เลือกจาก Google Fonts — มีผลกับผู้ใช้ทุกคน ทุกหน้า (รวมหน้า Login และกราฟ)</p>
+            <h2 class="text-lg font-bold text-slate-900">ฟอนต์ของระบบ</h2>
+            <p class="text-slate-500 mt-1 text-sm">เลือกจาก Google Fonts — มีผลกับผู้ใช้ทุกคน ทุกหน้า (รวมหน้า Login และกราฟ)</p>
         </div>
 
         @foreach (['font_sans' => ['sans', 'ฟอนต์หลัก (ข้อความทั่วไป)'], 'font_mono' => ['mono', 'ฟอนต์ Monospace (รหัสตัวชี้วัด/ตัวเลข)']] as $field => [$role, $label])
             <div class="font-picker" data-role="{{ $role }}">
-                <label for="search-{{ $role }}" class="block text-sm font-semibold text-gray-700 mb-1.5">{{ $label }}</label>
+                <label for="search-{{ $role }}" class="block text-sm font-semibold text-slate-700 mb-1.5">{{ $label }}</label>
                 <input type="hidden" name="{{ $field }}" value="{{ old($field, $fontCurrent[$role]) }}">
                 <div class="flex items-center justify-between gap-3 mb-2">
                     <input type="search" id="search-{{ $role }}" placeholder="ค้นหาชื่อฟอนต์…" autocomplete="off"
-                           class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none">
-                    <label class="flex items-center gap-1.5 text-xs text-gray-600 whitespace-nowrap cursor-pointer">
-                        <input type="checkbox" class="filter-toggle rounded border-gray-300" checked>
+                           class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none">
+                    <label class="flex items-center gap-1.5 text-xs text-slate-600 whitespace-nowrap cursor-pointer">
+                        <input type="checkbox" class="filter-toggle rounded border-slate-300" checked>
                         {{ $role === 'sans' ? 'เฉพาะที่รองรับภาษาไทย' : 'เฉพาะ Monospace' }}
                     </label>
                 </div>
-                <div class="font-list border border-gray-200 rounded-lg max-h-48 overflow-y-auto divide-y divide-gray-100" role="listbox" aria-label="{{ $label }}"></div>
-                <p class="text-xs text-gray-500 mt-1">ที่เลือก: <strong class="picked-name text-gray-800"></strong> <span class="list-note text-gray-400"></span></p>
+                <div class="font-list border border-slate-200 rounded-lg max-h-48 overflow-y-auto divide-y divide-slate-100" role="listbox" aria-label="{{ $label }}"></div>
+                <p class="text-xs text-slate-500 mt-1">ที่เลือก: <strong class="picked-name text-slate-800"></strong> <span class="list-note text-slate-400"></span></p>
                 @error($field) <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
         @endforeach
 
         <fieldset>
-            <legend class="block text-sm font-semibold text-gray-700 mb-1.5">ขนาดตัวอักษร</legend>
+            <legend class="block text-sm font-semibold text-slate-700 mb-1.5">ขนาดตัวอักษร</legend>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 @foreach (\App\Services\FontService::SCALES as $value => $label)
                     @php $value = (string) $value; $checked = old('font_scale', $fontScale) === $value; @endphp
                     <label class="flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm cursor-pointer transition-colors duration-150
-                                  has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 has-[:checked]:text-blue-800 has-[:checked]:font-semibold
-                                  border-gray-300 text-gray-700 hover:bg-gray-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500">
+                                  has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-800 has-[:checked]:font-semibold
+                                  border-slate-300 text-slate-700 hover:bg-slate-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500">
                         <input type="radio" name="font_scale" value="{{ $value }}" class="sr-only" @checked($checked)>
-                        {{ $label }} <span class="text-xs text-gray-400">{{ $value }}%</span>
+                        {{ $label }} <span class="text-xs text-slate-400">{{ $value }}%</span>
                     </label>
                 @endforeach
             </div>
             @error('font_scale') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
-            <p class="text-xs text-gray-500 mt-1">ปรับขนาดข้อความและระยะห่างทั้งระบบพร้อมกัน (หน้า Login คงขนาดเดิม)</p>
+            <p class="text-xs text-slate-500 mt-1">ปรับขนาดข้อความและระยะห่างทั้งระบบพร้อมกัน (หน้า Login คงขนาดเดิม)</p>
         </fieldset>
 
-        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4">
-            <div class="text-xs font-semibold text-gray-500 mb-2">ตัวอย่าง</div>
-            <div id="preview-sans" class="text-base text-gray-900">การใช้ยาอย่างสมเหตุผล — Rational Drug Use 0123456789 (ร้อยละ 20.5)</div>
-            <div id="preview-sans-bold" class="text-base font-bold text-gray-900 mt-1">{{ $facility['configured'] ? $facility['title'] : 'โรงพยาบาลตัวอย่าง จังหวัดตัวอย่าง' }}</div>
-            <div id="preview-mono" class="text-sm text-gray-700 mt-2">KPI01 · 12,345 ครั้ง · 85.2%</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <div class="text-xs font-semibold text-slate-500 mb-2">ตัวอย่าง</div>
+            <div id="preview-sans" class="text-base text-slate-900">การใช้ยาอย่างสมเหตุผล — Rational Drug Use 0123456789 (ร้อยละ 20.5)</div>
+            <div id="preview-sans-bold" class="text-base font-bold text-slate-900 mt-1">{{ $facility['configured'] ? $facility['title'] : 'โรงพยาบาลตัวอย่าง จังหวัดตัวอย่าง' }}</div>
+            <div id="preview-mono" class="text-sm text-slate-700 mt-2">KPI01 · 12,345 ครั้ง · 85.2%</div>
         </div>
 
-        <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
             <button type="submit" form="fontResetForm"
-                    class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer
-                           focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">
+                    class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
                 คืนค่าเริ่มต้น ({{ \App\Services\FontService::DEFAULT_SANS }} + {{ \App\Services\FontService::DEFAULT_MONO }})
             </button>
             <button type="submit"
-                    class="px-6 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-sm font-semibold transition-colors duration-150 cursor-pointer
-                           focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1">
+                    class="px-6 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-sm font-semibold transition-colors duration-150 cursor-pointer
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1">
                 บันทึกฟอนต์
             </button>
         </div>
@@ -361,18 +361,18 @@
                 btn.setAttribute('role', 'option');
                 const on = f.f === hidden.value;
                 btn.setAttribute('aria-selected', on ? 'true' : 'false');
-                btn.className = 'w-full text-left px-3 py-1.5 text-sm flex items-center justify-between gap-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 '
-                    + (on ? 'bg-blue-50 text-blue-800 font-semibold' : 'text-gray-700 hover:bg-gray-50');
+                btn.className = 'w-full text-left px-3 py-1.5 text-sm flex items-center justify-between gap-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 '
+                    + (on ? 'bg-indigo-50 text-indigo-800 font-semibold' : 'text-slate-700 hover:bg-slate-50');
                 const nameEl = document.createElement('span');
                 nameEl.textContent = f.f;
                 const meta = document.createElement('span');
-                meta.className = 'text-xs text-gray-400 whitespace-nowrap';
+                meta.className = 'text-xs text-slate-400 whitespace-nowrap';
                 meta.textContent = f.c + (f.t ? ' · ไทย' : '');
                 btn.append(nameEl, meta);
                 btn.addEventListener('click', () => select(f.f));
                 list.appendChild(btn);
             });
-            if (!rows.length) list.innerHTML = '<div class="px-3 py-3 text-sm text-gray-400">ไม่พบฟอนต์ที่ตรงกับเงื่อนไข</div>';
+            if (!rows.length) list.innerHTML = '<div class="px-3 py-3 text-sm text-slate-400">ไม่พบฟอนต์ที่ตรงกับเงื่อนไข</div>';
             note.textContent = total > MAX_ROWS ? `(แสดง ${MAX_ROWS} จาก ${total} — พิมพ์ค้นหาเพื่อกรอง)` : `(${total} ฟอนต์)`;
         }
 

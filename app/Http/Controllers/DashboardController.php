@@ -64,7 +64,7 @@ class DashboardController extends Controller
         return view('dashboard.index', [
             'kpiData'        => $kpiData,
             'kpiByCategory'  => $kpiByCategory,
-            'categories'     => $this->categories(),
+            'categories'     => RduIndicator::CATEGORIES,
             'summary'        => $summary,
             'attention'      => $attention,
             'smallSampleMin' => self::SMALL_SAMPLE_MIN,
@@ -124,7 +124,7 @@ class DashboardController extends Controller
                 'indicator'     => $indicator,
                 'missingSets'   => $this->drugSets->missingSets($indicator->code),
                 'kpiByCategory' => $kpiData->groupBy(fn ($i) => $i['indicator']->category),
-                'categories'    => $this->categories(),
+                'categories'    => RduIndicator::CATEGORIES,
                 'year'          => $year,
                 'month'         => $month,
             ]);
@@ -184,7 +184,7 @@ class DashboardController extends Controller
             'month'             => $month,
             'quarter'           => $quarter,
             'kpiByCategory'     => $kpiByCategory,
-            'categories'        => $this->categories(),
+            'categories'        => RduIndicator::CATEGORIES,
             'yearOptions'       => $this->calcService->fiscalYearOptions(4),
             'monthOptions'      => RduCalculationService::thaiMonths(),
             'drugUsage'         => $drugUsage,
@@ -567,15 +567,5 @@ class DashboardController extends Controller
         }
 
         return $result;
-    }
-
-    private function categories(): array
-    {
-        return [
-            'Antibiotic'     => 'ยาปฏิชีวนะ',
-            'DrugQuality'    => 'คุณภาพยา',
-            'PatientSafety'  => 'ความปลอดภัย',
-            'ChronicDisease' => 'โรคเรื้อรัง',
-        ];
     }
 }
