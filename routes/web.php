@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DatabaseConfigController;
 use App\Http\Controllers\Admin\DrugCodeEditorController;
 use App\Http\Controllers\Admin\FacilityController;
+use App\Http\Controllers\Admin\InstallationController;
 use App\Http\Controllers\Admin\FontConfigController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CountingMethodController;
@@ -67,6 +68,10 @@ Route::middleware(['auth', 'can:manage-settings'])->prefix('admin')->name('admin
     Route::post('/settings/fonts/reset', [FontConfigController::class, 'reset'])->name('fonts.reset');
     Route::get('/facility', [FacilityController::class, 'show'])->name('facility.show');
     Route::post('/facility', [FacilityController::class, 'update'])->name('facility.update');
+    Route::middleware('can:view-installations')->group(function () {
+        Route::get('/installations', [InstallationController::class, 'index'])->name('installations.index');
+        Route::post('/installations/visibility', [InstallationController::class, 'visibility'])->name('installations.visibility');
+    });
     Route::get('/drug-code-editors', [DrugCodeEditorController::class, 'index'])->name('drug-code-editors.index');
     Route::post('/drug-code-editors', [DrugCodeEditorController::class, 'store'])->name('drug-code-editors.store');
     Route::delete('/drug-code-editors/{editor}', [DrugCodeEditorController::class, 'destroy'])->name('drug-code-editors.destroy');

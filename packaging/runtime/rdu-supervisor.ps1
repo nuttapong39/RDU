@@ -81,6 +81,19 @@ function Start-Caddy {
         -WorkingDirectory $InstallDir -WindowStyle Hidden -PassThru
 }
 
+# Check-in to the installation registry (ADR 0007): every 2 hours, first a minute after the service starts. It runs beside the loop and its
+# failure changes nothing; the app itself decides whether there is anything to send.
+function Start-CheckIn {
+    try {
+        $checkInArgs = @('-c', (Q (Join-Path $InstallDir 'php\php.ini')),
+                         '-d', (Q "extension_dir=$(Join-Path $InstallDir 'php\ext')"),
+                         (Q (Join-Path $InstallDir 'app\artisan')), 'rdu:check-in')
+        Start-Process -FilePath (Join-Path $InstallDir 'php\php.exe') -ArgumentList $checkInArgs -WindowStyle Hidden | Out-Null
+    }
+    catch { Write-Log "check-in could not start: $($_.Exception.Message)" }
+}
+$nextCheckIn = (Get-Date).AddMinutes(1)
+
 $procs = @{}; $fails = @{}; $startedAt = @{}; $nextTry = @{}
 function Start-One([string] $key) {
     $procs[$key] = if ($key -eq 'caddy') { Start-Caddy } else { Start-Worker ($FirstWorkerPort + [int]$key.Substring(1)) }
@@ -93,6 +106,7 @@ try {
 
     while ($true) {
         Start-Sleep -Seconds 1
+        if ((Get-Date) -ge $nextCheckIn) { Start-CheckIn; $nextCheckIn = (Get-Date).AddHours(2) }
         foreach ($key in @($procs.Keys)) {
             if (-not $procs[$key].HasExited) {
                 if (((Get-Date) - $startedAt[$key]).TotalSeconds -gt 30) { $fails[$key] = 0 }   # it has been healthy for a while

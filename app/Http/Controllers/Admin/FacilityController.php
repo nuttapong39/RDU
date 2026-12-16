@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Services\FacilityProfileService;
+use App\Services\InstallationRegistryService;
 use App\Services\SetupState;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class FacilityController extends Controller
 {
     public function __construct(private FacilityProfileService $facility) {}
 
-    public function show(SetupState $setup): View
+    public function show(SetupState $setup, InstallationRegistryService $registry): View
     {
         // Not set up yet: start from the facility code typed into the setup wizard. Nothing is saved until the form is.
         $prefill = [];
@@ -24,10 +25,11 @@ class FacilityController extends Controller
             $prefill = FacilityProfileService::lookup($code) ?? ['hospcode' => $code];
         }
 
-        return view('admin.facility.index', ['provinces' => FacilityProfileService::provinces(), 'prefill' => $prefill]);
+        return view('admin.facility.index', ['provinces' => FacilityProfileService::provinces(), 'prefill' => $prefill,
+            'registryEnabled' => $registry->enabled()]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, InstallationRegistryService $registry): RedirectResponse
     {
         $data = $request->validate([
             'name'          => ['required', 'string', 'max:120'],
@@ -37,6 +39,7 @@ class FacilityController extends Controller
             // Shown on the login page, to people who have not signed in.
             'contact_unit'  => ['nullable', 'string', 'max:80'],
             'contact_phone' => ['nullable', 'string', 'max:60'],
+            'registry_enabled' => ['sometimes', 'boolean'],
             // PNG/JPEG/WebP only — never SVG, which can carry script. The bytes are checked again on save.
             'logo'          => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=4000,max_height=4000'],
         ], [
@@ -55,11 +58,15 @@ class FacilityController extends Controller
             return back()->withInput()->withErrors(['logo' => 'ไฟล์นี้ไม่ใช่รูปภาพ PNG, JPG หรือ WebP']);
         }
 
+        if (array_key_exists('registry_enabled', $data)) {
+            $registry->setEnabled((bool) $data['registry_enabled']);
+        }
+
         $new = $this->facility->profile();
         AuditLog::record('facility.update', [
             'subject'   => 'facility',
             'old_value' => $this->audited($old),
-            'new_value' => $this->audited($new) + ['logo_changed' => $request->hasFile('logo')],
+            'new_value' => $this->audited($new) + ['logo_changed' => $request->hasFile('logo'), 'registry_enabled' => $registry->enabled()],
         ]);
 
         return back()->with('success', 'บันทึกข้อมูลสถานบริการแล้ว');

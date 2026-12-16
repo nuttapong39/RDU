@@ -22,8 +22,12 @@ use App\Queries\Kpi\PatientSafety\NsaidDuplicationQuery;
 use App\Queries\Kpi\PatientSafety\RasDualBlockadeQuery;
 use App\Services\DrugCodeSetService;
 use App\Services\FacilityProfileService;
+use App\Services\InstallationRegistryService;
 use App\Services\SetupState;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -68,6 +72,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // The packaged PHP (ADR 0005) has no CA bundle, so every HTTPS call (HDC, new-version check, check-in) failed.
+        // Let curl use the Windows certificate store; an install that sets its own bundle in php.ini keeps it.
+        if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA') && ! ini_get('curl.cainfo')) {
+            Http::globalOptions(['curl' => [CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA]]);
+        }
+
         // The HOSxP connection is built from rdu_database.json when first used, not at boot:
         // `config:cache` would otherwise write the decrypted password into bootstrap/cache/config.php,
         // and artisan commands that never touch HOSxP would need to read the file. Building it here
@@ -124,6 +134,13 @@ class AppServiceProvider extends ServiceProvider
 
         // System admins live in the database (ADR 0006); SETTINGS_ADMIN_USERNAMES is only read once, to import an older install's list.
         Gate::define('manage-settings', fn ($user) => $this->app->make(SetupState::class)->isAdmin($user->username));
+
+        // The distributor's list of hospitals: an admin, on the install that holds the receiver's read key.
+        Gate::define('view-installations', fn ($user) => $this->app->make(InstallationRegistryService::class)->canList()
+            && $this->app->make(SetupState::class)->isAdmin($user->username));
+
+        // "เข้าใช้ล่าสุด" in the registry is a date only. A failure here must never stop a sign-in.
+        Event::listen(Login::class, fn () => rescue(fn () => $this->app->make(InstallationRegistryService::class)->recordLogin()));
 
         // Admins always may; other users only when an admin granted it (admin/drug-code-editors).
         Gate::define('edit-drug-code-sets', fn ($user) => DrugCodeSetService::userCanEdit($user));

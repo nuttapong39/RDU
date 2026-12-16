@@ -14,6 +14,15 @@ return [
         'retry_ttl' => 60 * 60,        // after a failure (offline, rate limit)
     ],
 
+    // ทะเบียนการติดตั้ง (ADR 0007). `url` is the receiver beside the install guide (set it empty = nothing is sent).
+    // `read_key` is set in .env on the distributor's install only; it turns on the list of hospitals there.
+    'registry' => [
+        'url'          => env('RDU_REGISTRY_URL', 'https://ckhospital.net/project/RDU/rdu-registry.php'),
+        'read_key'     => env('RDU_REGISTRY_KEY', ''),
+        'active_hours' => 24,
+        'cache_ttl'    => 60 * 60 * 2,   // seconds between reads of the list
+    ],
+
     // LEGACY. Admins now live in the system_admins table (ADR 0006, chosen in the setup wizard). An install made before
     // the wizard keeps its admins here: SetupState imports them once on first use and then ignores this list.
     // The default stays 'nuttapong' only because Chiang Klang's production .env never defined the key and relied on it.

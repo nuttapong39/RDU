@@ -94,6 +94,18 @@
             </div>
         </fieldset>
 
+        <fieldset class="pt-3 border-t border-slate-100">
+            <legend class="text-sm font-medium text-slate-700">ทะเบียนการติดตั้ง</legend>
+            <input type="hidden" name="registry_enabled" value="0">
+            <label class="mt-2 flex items-start gap-2 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" name="registry_enabled" value="1" class="mt-1 h-4 w-4 accent-indigo-600"
+                       @checked(old('registry_enabled', $registryEnabled ? '1' : '0') === '1')>
+                <span>รายงานสถานะการใช้งานให้ผู้พัฒนาระบบทุก 2 ชั่วโมง
+                    <span class="block text-xs text-slate-500 mt-0.5">ส่งเฉพาะรหัสหน่วยบริการ ชื่อโรงพยาบาล จังหวัด เลขรุ่น และวันที่เข้าใช้ล่าสุด ไม่ส่งข้อมูลผู้ป่วย ค่าตัวชี้วัด ชื่อผู้ใช้ หรือข้อมูลการเชื่อมต่อ HOSxP</span>
+                </span>
+            </label>
+        </fieldset>
+
         <div class="flex justify-end pt-3 border-t border-slate-100">
             <button type="submit"
                     class="px-4 py-2 rounded-md bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
