@@ -167,12 +167,16 @@ class HdcComparisonTest extends TestCase
         $this->withKpiAwaitingQuery('KPI02');
         $this->fakeHdc([$this->row('11179', '55090111', ['target1' => 2000, 'result1' => 46])]);
 
-        $this->actingAs($this->user())->get(route('dashboard.kpi', ['code' => 'KPI02', 'year' => 2569, 'quarter' => 2]))
+        $html = $this->actingAs($this->user())->get(route('dashboard.kpi', ['code' => 'KPI02', 'year' => 2569, 'quarter' => 2]))
             ->assertOk()
             ->assertSee('ตัวเลขนี้จึงไม่เปลี่ยนตามช่วงเวลาที่เลือก', false)
             ->assertDontSee('id="visitProportionDonut"', false)
             ->assertDontSee('id="quarterPieChart"', false)
-            ->assertDontSee('46 / 2,000');        // quarter cards would print "num / den ราย"
+            ->getContent();
+
+        // The hero shows the whole-year figure and says so; no quarter card may repeat it as its own.
+        $this->assertStringContainsString('ทั้งปี (ข้อมูล HDC)', $html);
+        $this->assertStringNotContainsString('46 / 2,000', preg_replace('#<section class="ov-hero kpi-hero.*?</section>#s', '', $html));
     }
 
     public function test_kpi_with_hosxp_query_ignores_hdc(): void
@@ -271,7 +275,7 @@ class HdcComparisonTest extends TestCase
         }
     }
 
-    public function test_compare_button_is_the_hdc_logo_with_an_accessible_name(): void
+    public function test_compare_button_is_the_hdc_logo_with_its_name_under_it(): void
     {
         $html = $this->actingAs($this->user())->get(route('dashboard.kpi', 'KPI01'))->assertOk()->getContent();
 
@@ -279,9 +283,8 @@ class HdcComparisonTest extends TestCase
         $this->assertNotEmpty($m, 'compare button not found');
         $button = $m[0];
 
-        $this->assertStringContainsString('aria-label="เทียบข้อมูลกับ HDC"', $button);
         $this->assertStringContainsString('images/hdc-logo.png', $button);
-        $this->assertStringNotContainsString('เทียบ HDC', strip_tags($button)); // logo only, no visible label
+        $this->assertSame('เทียบ HDC', trim(strip_tags($button)));
         $this->assertFileExists(public_path('images/hdc-logo.png'));
     }
 }

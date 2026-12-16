@@ -49,42 +49,14 @@
 @endphp
 
 {{-- ============ HEADER ============ --}}
-<div class="mb-5">
+<div>
     <a href="{{ route('dashboard') }}"
        class="inline-flex items-center gap-1.5 text-sm text-indigo-600 hover:text-indigo-800 mb-3 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded">
         <span class="msi text-[1rem]">arrow_back</span>
         กลับภาพรวม
     </a>
 
-    <div class="flex flex-wrap items-start gap-3">
-        <span class="cat-badge {{ $meta['catBadge'] }} text-base px-3 py-1">{{ $ind->code }}</span>
-        <div class="flex-1 min-w-0">
-            <h1 class="text-xl font-bold text-slate-800 leading-tight">{{ $ind->name }}</h1>
-            <div class="flex items-center gap-2 mt-1.5 text-xs text-slate-500">
-                <span class="msi text-[.9rem]">{{ $meta['icon'] }}</span>
-                หมวด{{ $meta['label'] }}
-                <span class="text-slate-300">·</span>
-                <span>เป้าหมาย <b class="text-slate-700">{{ $ind->targetLabel() }}</b></span>
-            </div>
-            @if($ind->description)
-                <p class="text-slate-500 text-sm mt-2">{{ $ind->description }}</p>
-            @endif
-        </div>
-        {{-- Secondary action: purple, but smaller than the HDC button beside it (h-10 vs h-12). --}}
-        <button type="button" id="countingMethodBtn"
-                class="ml-auto self-center inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 active:bg-violet-800 shadow-sm hover:shadow-md transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
-                aria-haspopup="dialog" aria-controls="countingMethodModal">
-            <span class="msi text-[1.1rem]" aria-hidden="true">menu_book</span>
-            วิธีนับ
-        </button>
-        {{-- Primary action. Logo only: the button's name comes from aria-label/title. --}}
-        <button type="button" id="hdcCompareBtn"
-                class="inline-flex items-center justify-center h-12 px-4 rounded-xl bg-white border border-hdc hover:bg-hdc/10 active:bg-hdc/20 shadow-sm hover:shadow-md transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-hdc focus-visible:ring-offset-2"
-                aria-label="เทียบข้อมูลกับ HDC" title="เทียบข้อมูลกับ HDC"
-                aria-haspopup="dialog" aria-controls="hdcModal">
-            <img src="{{ asset('images/hdc-logo.png') }}" alt="" class="h-8 w-auto" width="79" height="32">
-        </button>
-    </div>
+    @include('dashboard.partials.kpi-hero')
 </div>
 
 {{-- ============ HDC COMPARISON MODAL — data loaded on open from dashboard.kpi.hdc ============ --}}
@@ -160,8 +132,8 @@
     </div>
 @endif
 
-{{-- ============ QUARTERLY HERO CARDS ============ --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+{{-- ============ QUARTER CARDS ============ --}}
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
     @foreach($quarterlyBreakdown as $qb)
         @php
             $qPct    = $qb['percentage'];
@@ -210,74 +182,6 @@
         </a>
     @endforeach
 </div>
-
-{{-- ============ FILTER TOOLBAR ============ --}}
-<form method="GET" action="{{ route('dashboard.kpi', $ind->code) }}"
-      class="bg-white rounded-2xl px-4 py-3 mb-10 rdu-surface">
-    <input type="hidden" name="quarter" id="quarterInput" value="{{ $quarter ?? '' }}">
-
-    <div class="flex flex-wrap items-center gap-3">
-        <span class="msi text-indigo-600">filter_list</span>
-
-        <div class="flex items-center gap-2">
-            <label for="filter-year" class="text-xs text-slate-500 font-medium whitespace-nowrap">ปีงบประมาณ</label>
-            <select id="filter-year" name="year"
-                    onchange="this.form.submit()"
-                    class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none cursor-pointer bg-white">
-                @foreach($yearOptions as $y)
-                    <option value="{{ $y }}" @selected($y === $year)>{{ $y }}</option>
-                @endforeach
-            </select>
-        </div>
-
-        {{-- Segmented period buttons: ทั้งปี + ไตรมาส 1-4 --}}
-        <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden shadow-sm" role="group" aria-label="เลือกช่วงเวลา">
-            <button type="button"
-                    onclick="document.getElementById('quarterInput').value=''; this.form.submit();"
-                    class="px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap
-                           {{ !$quarter && $month === 0 ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50' }}">
-                ทั้งปี
-            </button>
-            @foreach([1, 2, 3, 4] as $q)
-                <button type="button"
-                        onclick="document.getElementById('quarterInput').value='{{ $q }}'; this.form.submit();"
-                        class="px-3 py-1.5 text-sm font-medium border-l border-slate-300 transition-colors cursor-pointer whitespace-nowrap
-                               {{ $quarter === $q ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50' }}">
-                    ไตรมาส {{ $q }}
-                </button>
-            @endforeach
-        </div>
-
-        <div class="flex items-center gap-2">
-            <label for="filter-month" class="text-xs text-slate-500 font-medium whitespace-nowrap">หรือเลือกเดือน</label>
-            <select id="filter-month" name="month"
-                    onchange="document.getElementById('quarterInput').value=''; this.form.submit()"
-                    class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none cursor-pointer bg-white">
-                <option value="0" @selected(!$quarter && $month === 0)>ทั้งปี</option>
-                @foreach($monthOptions as $num => $name)
-                    <option value="{{ $num }}" @selected(!$quarter && $num === $month)>{{ $name }}</option>
-                @endforeach
-            </select>
-        </div>
-
-        {{-- Choosing a year, quarter or month reloads the page by itself; this button only exists when JavaScript is off --}}
-        <noscript>
-            <button type="submit" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-sm font-medium">แสดงผล</button>
-        </noscript>
-
-        <div class="ml-auto flex items-center gap-1.5 text-xs text-slate-400">
-            <span class="msi text-[.9rem]">history</span>
-            {{ $fromHdc ? 'ตัวเลขหลักจาก HDC (ยังไม่มี query HOSxP)' : 'คำนวณจาก HOSxP · โหมด Read-Only' }}
-        </div>
-    </div>
-
-    @if($quarter)
-        <div class="mt-2.5 inline-flex items-center gap-1.5 text-xs text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">
-            <span class="msi text-[.9rem]">date_range</span>
-            กำลังดู {{ \App\Support\FiscalDateRange::quarterLabel($quarter) }} · ปีงบ {{ $year }}
-        </div>
-    @endif
-</form>
 
 {{-- ============ HERO METRIC + TREND ============ --}}
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">

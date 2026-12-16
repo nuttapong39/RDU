@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตัวอย่างหน้า KPI01 แบบมี Hero (mockup)</title>
+<!-- Mockup only. All figures are made-up examples, not hospital data. -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1e1b3a;--muted:#8b87a3;--line:#ece8f7}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:var(--ink);line-height:1.6;background:#fcfbff;padding:20px}
+.wrap{max-width:1100px;margin:0 auto}
+.back{font-size:13.5px;color:#4f46e5;display:inline-block;margin-bottom:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(76,29,149,.06),0 10px 26px -18px rgba(76,29,149,.25)}
+.hero{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:22px 24px;border-radius:24px;margin-bottom:14px;background:linear-gradient(110deg,#fff 0%,#f6f1ff 45%,#fff3e8 100%)}
+.l{flex:1 1 400px;min-width:0}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:#4b4766}
+.tag b{background:#fee2e2;color:#b91c1c;border-radius:10px;padding:2px 10px}
+h1{font-size:clamp(1.1rem,2.2vw,1.45rem);line-height:1.35;margin:8px 0 2px}
+.desc{font-size:13.5px;color:#4b4766}
+.result{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0}
+.num{font-size:2.75rem;font-weight:700;line-height:1;color:#047857;font-variant-numeric:tabular-nums}
+.num small{font-size:1.2rem}
+.status{background:#d1fae5;color:#047857;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+.of{font-size:13px;color:#4b4766}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.hdc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-color:#c9d2f0;line-height:1.3;font-size:12.5px}
+.hdc img{height:28px;width:auto}
+button,select{font:inherit}
+.chip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 14px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.chips .chip{box-shadow:0 1px 2px rgba(76,29,149,.10);transition:transform .18s ease,box-shadow .18s ease,border-color .18s}
+.chips .chip:hover,.chips .chip:focus-visible{transform:translateY(-4px);box-shadow:0 2px 0 #ddd6fe,0 14px 22px -8px rgba(76,29,149,.38);border-color:#c4b5fd}
+.chips .chip:focus-visible{outline:2px solid #6d3fd0;outline-offset:2px}
+.chips .chip:active{transform:translateY(-1px);box-shadow:0 3px 8px -4px rgba(76,29,149,.3)}
+@media(prefers-reduced-motion:reduce){.chips .chip{transition:none}.chips .chip:hover{transform:none}}
+.art{flex:0 1 200px;display:flex;justify-content:center}
+.art span{width:184px;height:184px;border-radius:50%;background:#ede9fe;display:grid;place-items:center}
+.art img{width:160px;height:160px}
+.r{flex:0 1 220px;display:flex;flex-direction:column;gap:8px}
+.r label{font-size:12px;color:var(--muted);display:block}
+.r select{width:100%;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;background:#fff}
+.q{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.q .card{padding:16px 18px}
+.q h3{font-size:12px;color:#64748b;font-weight:600}
+.q p{font-size:1.5rem;font-weight:700;color:#047857}
+.q p.bad{color:#b91c1c}.q p.na{color:#94a3b8}
+.q span{font-size:11.5px;color:var(--muted)}
+.rest{padding:40px;text-align:center;color:var(--muted);font-size:13.5px}
+.note{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+@media(max-width:800px){
+  body{padding:12px}.hero{padding:18px}
+  .art{flex-basis:100%;order:-1}.art span{width:128px;height:128px}.art img{width:110px;height:110px}
+  .r{flex-basis:100%}.q{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="#">← กลับภาพรวม</a>
+
+  <section class="card hero" aria-labelledby="t">
+    <div class="l">
+      <div class="tag"><b>KPI01</b><span>หมวดยาปฏิชีวนะ · เป้าหมาย <strong>≤ 40%</strong></span></div>
+      <h1 id="t">ร้อยละการใช้ยาปฏิชีวนะในบาดแผลจากอุบัติเหตุ ครอบคลุมแผลทุกชนิด</h1>
+      <p class="desc">จำนวนครั้งบริการแผลอุบัติเหตุที่ได้รับยาปฏิชีวนะ ต่อจำนวนครั้งบริการแผลอุบัติเหตุทั้งหมด</p>
+      <div class="result">
+        <span class="num">34.6<small>%</small></span>
+        <span class="status">✓ ผ่านเกณฑ์</span>
+        <span class="of">214 / 618 ครั้ง · ปีงบ 2570 ทั้งปี</span>
+      </div>
+      <div class="chips">
+        <button class="chip" type="button">📖 วิธีนับ</button>
+        <button class="chip hdc" type="button"><img src="../../public/images/hdc-logo.png" alt="" width="69" height="28"><span>เทียบ HDC</span></button>
+      </div>
+    </div>
+
+    <div class="art" aria-hidden="true"><span><img src="../../asset/image/patient.png" alt=""></span></div>
+
+    <div class="r">
+      <label>ปีงบประมาณ<select><option>ปีงบ 2570</option><option>ปีงบ 2569</option></select></label>
+      <label>ไตรมาส<select><option>ทั้งปี</option><option>ไตรมาส 1</option><option>ไตรมาส 2</option><option>ไตรมาส 3</option><option>ไตรมาส 4</option></select></label>
+      <label>หรือเลือกเดือน<select><option>ทั้งปี</option><option>ตุลาคม</option><option>พฤศจิกายน</option><option>ธันวาคม</option></select></label>
+    </div>
+  </section>
+
+  <div class="q">
+    <div class="card"><h3>● ไตรมาส 1</h3><p>34.6%</p><span>214 / 618 ราย</span></div>
+    <div class="card"><h3>● ไตรมาส 2</h3><p class="na">N/A</p><span>0 / 0 ราย</span></div>
+    <div class="card"><h3>● ไตรมาส 3</h3><p class="na">N/A</p><span>0 / 0 ราย</span></div>
+    <div class="card"><h3>● ไตรมาส 4</h3><p class="na">N/A</p><span>0 / 0 ราย</span></div>
+  </div>
+
+  <div class="card rest">กราฟรายเดือนและข้อมูลรายกรณี — เหมือนเดิม ไม่เปลี่ยน</div>
+  <p class="note">ตัวเลขทั้งหมดเป็นตัวอย่าง ไม่ใช่ข้อมูลจริง</p>
+</div>
+</body>
+</html>
