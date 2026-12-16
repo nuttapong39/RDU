@@ -1,7 +1,7 @@
 {{-- Hero of a KPI page (docs/mockups/kpi-hero.html): what the KPI is, the result of the period being viewed, and the
-     period filter. A picture appears when public/images/kpi/{CODE}.png exists. --}}
+     period filter. A picture appears when public/images/kpi/{CODE}.svg or .png exists. --}}
 @php
-    $art    = 'images/kpi/'.$ind->code.'.png';
+    $art    = collect(['svg', 'png'])->map(fn ($ext) => "images/kpi/{$ind->code}.{$ext}")->first(fn ($file) => is_file(public_path($file)));
     $period = $quarter ? 'ไตรมาส '.$quarter : ($month > 0 ? ($monthOptions[$month] ?? '') : 'ทั้งปี');
     // An HDC figure is always the whole year, whatever period is chosen.
     if ($fromHdc) {
@@ -41,7 +41,7 @@
         </div>
     </div>
 
-    @if(is_file(public_path($art)))
+    @if($art)
         <div class="art kpi-art" aria-hidden="true"><span><img src="{{ asset($art) }}" alt="" width="160" height="160"></span></div>
     @endif
 

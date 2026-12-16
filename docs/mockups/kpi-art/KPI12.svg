@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>เครื่องวัดความดัน หัวใจ และยาสองชนิด</title>
+  <g stroke="#3b3a5c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" d="M356 326c70 0 90-60 60-104" stroke="#54507a" stroke-width="18"/><rect x="360" y="126" width="112" height="112" rx="34" fill="#5b8def" /><path fill="none" d="M372 160h88" /><path fill="none" d="M372 204h88" /><rect x="72" y="256" width="290" height="200" rx="30" fill="#fff" /><rect x="100" y="286" width="160" height="140" rx="14" fill="#dff7ee" /><path fill="none" d="M118 356h30l16-34 24 68 20-46 10 12h24" stroke="#1f9d6b"/><circle cx="312" cy="318" r="24" fill="#7c5cf0" /><circle cx="312" cy="392" r="24" fill="#c4b5fd" /><path fill="#ff6f86" d="M192 92c24-44 100-24 90 32-8 44-90 92-90 92s-82-48-90-92c-10-56 66-76 90-32z" /><path fill="none" d="M138 116c2-14 12-24 24-24" stroke="#fff"/><g transform="rotate(-30 398 420)"><rect x="362" y="403" width="72" height="34" rx="17" fill="#fff" /><path fill="#f59e0b" d="M398 403h19a17 17 0 0 1 0 34h-19z" /></g><g transform="rotate(15 432 472)"><rect x="396" y="455" width="72" height="34" rx="17" fill="#fff" /><path fill="#10b981" d="M432 455h19a17 17 0 0 1 0 34h-19z" /></g>
+  </g>
+</svg>

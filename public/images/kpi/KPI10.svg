@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>เครื่องวัดน้ำตาล หยดเลือด และเม็ดยา</title>
+  <g stroke="#3b3a5c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="128" y="76" width="196" height="330" rx="40" fill="#7c8cf8" /><rect x="156" y="112" width="140" height="128" rx="16" fill="#dff7ee" /><path fill="none" d="M184 180l26 26 46-52" stroke="#1f9d6b" stroke-width="18"/><circle cx="190" cy="300" r="22" fill="#fff" /><circle cx="262" cy="300" r="22" fill="#fff" /><rect x="196" y="344" width="60" height="24" rx="12" fill="#c4b5fd" /><rect x="194" y="402" width="64" height="74" rx="8" fill="#fff" /><path fill="none" d="M212 450h28" /><path fill="#e8495a" d="M394 118c34 42 50 70 50 96a50 50 0 0 1-100 0c0-26 16-54 50-96z" /><path fill="none" d="M370 214c0 14 8 24 20 28" stroke="#fff"/><g transform="rotate(-18 392 384)"><rect x="336" y="358" width="112" height="52" rx="26" fill="#fff" /><path fill="none" d="M392 358v52" /></g><circle cx="372" cy="462" r="30" fill="#fff" /><path fill="none" d="M354 480l36-36" />
+  </g>
+</svg>

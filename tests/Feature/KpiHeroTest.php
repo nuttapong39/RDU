@@ -39,9 +39,13 @@ class KpiHeroTest extends TestCase
         $this->assertMatchesRegularExpression('#<option value="2"\s+selected#', $hero);
     }
 
-    public function test_kpi01_has_its_picture_and_a_kpi_without_one_has_none(): void
+    public function test_every_active_kpi_has_a_picture_and_the_hero_shows_it(): void
     {
+        foreach (\App\Models\RduIndicator::active()->pluck('code') as $code) {
+            $this->assertNotEmpty(glob(public_path("images/kpi/{$code}.{svg,png}"), GLOB_BRACE), "{$code} has no picture");
+        }
+
         $this->assertStringContainsString('images/kpi/KPI01.png', $this->hero($this->page('KPI01')));
-        $this->assertStringNotContainsString('images/kpi/', $this->hero($this->page('KPI02')));
+        $this->assertStringContainsString('images/kpi/KPI09.svg', $this->hero($this->page('KPI09')));
     }
 }

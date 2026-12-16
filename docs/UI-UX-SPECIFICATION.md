@@ -109,7 +109,7 @@ URL: `/dashboard` (`resources/views/dashboard/index.blade.php` + `resources/view
 
 แถบบนสุดของทุกตัวชี้วัด (`dashboard/partials/kpi-hero`): รหัส หมวด เป้าหมาย ชื่อ คำอธิบาย ผลของช่วงที่ดู (ร้อยละ สถานะ ตัวตั้ง/ตัวหาร)
 ปุ่ม "วิธีนับ" และ "เทียบ HDC" (ลอยขึ้นเมื่อ hover) และตัวกรองปีงบ/ไตรมาส/เดือน ซึ่งแทนแถบกรองเดิม
-รูปประกอบมาจาก `public/images/kpi/{รหัส}.png` — ตัวที่ไม่มีไฟล์จะไม่มีช่องรูป ใต้ Hero คือการ์ดรายไตรมาส
+รูปประกอบมาจาก `public/images/kpi/{รหัส}.svg` หรือ `.png` — ตัวที่ไม่มีไฟล์จะไม่มีช่องรูป ใต้ Hero คือการ์ดรายไตรมาส
 
 URL: `/dashboard/kpi/{code}` เช่น `/dashboard/kpi/uri_no_antibiotic`
 

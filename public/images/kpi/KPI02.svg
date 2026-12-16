@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>ผู้ป่วยมีบาดแผลสดตื้นที่แขนจากอุบัติเหตุ</title>
+  <g stroke="#3b3a5c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <!-- body -->
+    <path fill="#8ee0c8" d="M96 506v-96c0-55 38-93 92-102l40-8h56l40 8c54 9 92 47 92 102v96z"/>
+    <path fill="#5cc8ac" stroke="none" d="M346 320c38 14 62 45 62 90v90h-44v-96c0-34-6-62-18-84z"/>
+    <!-- neck -->
+    <path fill="#fbc5a8" d="M226 254h60v46c0 17-13 28-30 28s-30-11-30-28z"/>
+    <!-- ears -->
+    <circle cx="168" cy="178" r="22" fill="#fbc5a8"/>
+    <circle cx="344" cy="178" r="22" fill="#fbc5a8"/>
+    <!-- head -->
+    <path fill="#fbc5a8" d="M172 120h168v78c0 52-38 84-84 84s-84-32-84-84z"/>
+    <!-- hair -->
+    <path fill="#54507a" d="M166 166c-12-84 36-134 98-134 58 0 92 34 90 92 0 16-3 30-8 42l-10-2c-2-22-8-36-18-46-34 16-84 18-126 6-8 12-13 26-14 44z"/>
+  </g>
+  <!-- face -->
+  <g stroke="#3b3a5c" stroke-width="12" stroke-linecap="round" fill="none">
+    <path d="M208 178l26-10"/>
+    <path d="M304 178l-26-10"/>
+    <path d="M214 200h2"/>
+    <path d="M296 200h2"/>
+    <path d="M236 248c12-10 28-10 40 0"/>
+  </g>
+  <!-- small plaster on the cheek -->
+  <g transform="rotate(-24 312 232)">
+    <rect x="288" y="221" width="48" height="22" rx="11" fill="#f6ddb4" stroke="#3b3a5c" stroke-width="8"/>
+    <rect x="304" y="221" width="16" height="22" fill="#e9c690"/>
+  </g>
+  <!-- raised forearm in front of the chest, with a shallow fresh wound -->
+  <g stroke="#3b3a5c" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#fbc5a8" d="M150 446c-24-6-36-30-28-52l8-22c6-16 20-24 36-22l206 36c24 4 38 24 34 47s-25 37-49 33z"/>
+    <path fill="#8ee0c8" d="M334 390l72 12c26 6 40 28 36 52s-28 40-54 36l-70-13z"/>
+    <path fill="#fbc5a8" d="M168 352c-4-18-20-36-38-34-10 2-12 12-6 20l8 12-34-14c-14-4-24 10-12 20l20 14-28-2c-14 0-16 18-2 22l30 8-18 6c-12 6-6 22 8 20l52-8z"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <ellipse cx="246" cy="395" rx="58" ry="27" transform="rotate(10 246 395)" fill="#f79a92" stroke="none"/>
+    <path d="M212 383l56 10M222 399l60 10M206 404l34 6" stroke="#d93a4a" stroke-width="11"/>
+  </g>
+  <!-- drops: the wound is fresh -->
+  <g fill="#e8495a" stroke="#3b3a5c" stroke-width="8" stroke-linejoin="round">
+    <path d="M262 452c10 13 15 21 15 29a15 15 0 0 1-30 0c0-8 5-16 15-29z"/>
+    <path d="M222 450c6 8 9 13 9 18a9 9 0 0 1-18 0c0-5 3-10 9-18z"/>
+  </g>
+  <!-- accident marks -->
+  <g stroke="#f5a623" stroke-width="12" stroke-linecap="round">
+    <path d="M236 342l-6-22M272 346l8-22M302 362l20-14"/>
+  </g>
+</svg>
