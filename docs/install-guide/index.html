@@ -5,15 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>คู่มือติดตั้ง RDU Dashboard</title>
 <style>
+@font-face{font-family:"Noto Sans Thai Guide";src:url("fonts/NotoSansThai-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Sans Thai Guide";src:url("fonts/NotoSansThai-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
 :root{--ink:#1f2340;--mute:#5b6178;--line:#e4e2f4;--brand:#4f2fd0;--soft:#f5f3ff}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Sarabun","Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif;font-size:17px;line-height:1.75;color:var(--ink);background:#fbfaff}
+html{font-size:16px}
+body{margin:0;font-family:"Noto Sans Thai Guide","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:1rem;line-height:1.75;color:var(--ink);background:#fbfaff}
 header{background:linear-gradient(135deg,#ece8ff,#cfc2ff);padding:40px 20px 32px;text-align:center}
 header h1{margin:0;font-size:2rem;line-height:1.35;color:#3a1f9e}
 header p{margin:6px 0 18px;color:var(--mute)}
 .btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;border:0;border-radius:10px;padding:13px 26px;font:inherit;font-weight:700;cursor:pointer}
 .btn.alt{background:#fff;color:var(--brand);border:1px solid #b9aef0;margin-left:8px}
-.meta{font-size:.82rem;color:var(--mute);margin-top:12px;overflow-wrap:anywhere}
+.meta{font-size:.9rem;color:var(--mute);margin-top:12px;overflow-wrap:anywhere}
 main{max-width:880px;margin:0 auto;padding:12px 18px 60px}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 nav a{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:3px 14px;text-decoration:none;color:var(--brand);font-size:.92rem}
@@ -35,7 +38,8 @@ code{background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anyw
 pre code{background:none;padding:0}
 footer{text-align:center;color:var(--mute);font-size:.9rem;padding:22px;border-top:1px solid var(--line)}
 @media (max-width:560px){ol.steps>li{padding:58px 14px 14px}ol.steps>li::before{top:14px;left:14px}.btn.alt{margin:8px 0 0}}
-@media print{nav,.btn{display:none}body{background:#fff;font-size:12pt}header{background:none}figure,tr,.note{break-inside:avoid}pre{background:#fff;color:#000;border:1px solid #999;white-space:pre-wrap}figure img{max-height:105mm;width:auto}}
+@media print{nav,.btn{display:none}body{background:#fff;font-size:11pt}header{background:none}figure,tr,.note{break-inside:avoid}pre{background:#fff;color:#000;border:1px solid #999;white-space:pre-wrap}figure img{max-height:105mm;width:auto}}
+summary{cursor:pointer;color:var(--brand);font-weight:700;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 </style>
 </head>
 <body>
@@ -47,7 +51,7 @@ footer{text-align:center;color:var(--mute);font-size:.9rem;padding:22px;border-t
   <div class="meta">{{FILE}} · {{SIZE}} MB<br>SHA-256: {{SHA256}}</div>
 </header>
 <main>
-<nav><a href="#before">เตรียมก่อนติดตั้ง</a><a href="#db">สร้างผู้ใช้ HOSxP</a><a href="#port">พอร์ต</a><a href="#install">ติดตั้ง</a><a href="#setup">ตั้งค่าครั้งแรก</a><a href="#use">ใช้งาน</a><a href="#help">แก้ปัญหา</a></nav>
+<nav><a href="#before">เตรียมก่อนติดตั้ง</a><a href="#db">บัญชีฐานข้อมูล</a><a href="#port">พอร์ต</a><a href="#install">ติดตั้ง</a><a href="#setup">ตั้งค่าครั้งแรก</a><a href="#use">ใช้งาน</a><a href="#help">แก้ปัญหา</a></nav>
 
 <h2 id="before">1. เตรียมก่อนติดตั้ง</h2>
 <table>
@@ -59,8 +63,15 @@ footer{text-align:center;color:var(--mute);font-size:.9rem;padding:22px;border-t
 </table>
 <p>ไม่ต้องติดตั้ง XAMPP, PHP หรือฐานข้อมูลอื่น ตัวติดตั้งมีครบแล้ว</p>
 
-<h2 id="db">2. สร้างผู้ใช้ HOSxP แบบอ่านอย่างเดียว (ผู้ดูแลฐานข้อมูล)</h2>
-<p>RDU Dashboard <b>อ่านข้อมูลอย่างเดียว</b> ห้ามใช้บัญชีที่แก้ไขข้อมูลได้ แก้ชื่อฐานข้อมูล <code>hosxp</code> และรหัสผ่านให้ตรงกับของท่าน แล้วรันบน PostgreSQL ของ HOSxP</p>
+<h2 id="db">2. เตรียมบัญชีฐานข้อมูล HOSxP</h2>
+<p>ตอนตั้งค่าจะต้องกรอกชื่อผู้ใช้และรหัสผ่าน<b>ฐานข้อมูล</b> HOSxP (คนละอย่างกับรหัสที่ใช้ login โปรแกรม HOSxP)</p>
+<ul>
+<li><b>มีบัญชีที่อ่านได้อย่างเดียวอยู่แล้ว</b> ใช้บัญชีนั้นได้เลย <b>ข้ามหัวข้อนี้</b></li>
+<li><b>ยังไม่มี</b> ส่งคำสั่งด้านล่างให้ผู้ดูแลฐานข้อมูลสร้างให้ ครั้งเดียวพอ</li>
+</ul>
+<details>
+<summary>คำสั่งสำหรับผู้ดูแลฐานข้อมูล (กดเพื่อเปิด)</summary>
+<p>แก้ 2 จุดก่อนรัน: ชื่อฐานข้อมูล <code>hosxp</code> และรหัสผ่าน จากนั้นอนุญาต IP ของเครื่องแม่ข่าย RDU ใน <code>pg_hba.conf</code> แล้ว reload PostgreSQL</p>
 <pre><code>CREATE ROLE rdu_readonly LOGIN PASSWORD 'ตั้งรหัสผ่านของท่านเอง';
 ALTER ROLE rdu_readonly SET default_transaction_read_only = on;
 GRANT CONNECT ON DATABASE hosxp TO rdu_readonly;
@@ -86,7 +97,7 @@ GRANT SELECT ON
   public.spclty,
   public.ward
 TO rdu_readonly;</code></pre>
-<div class="note">ควรสำรองข้อมูลและทดลองตามระเบียบของโรงพยาบาลก่อน และต้องอนุญาต IP ของเครื่องแม่ข่าย RDU ใน <code>pg_hba.conf</code> ด้วย แล้ว reload PostgreSQL</div>
+</details>
 
 <h2 id="port">3. เลือกพอร์ตไม่ให้ชนกัน</h2>
 <table>
@@ -100,7 +111,7 @@ TO rdu_readonly;</code></pre>
 <ol class="steps"><li><h3>ดาวน์โหลดตัวติดตั้ง</h3><p>กดปุ่ม <b>ดาวน์โหลด</b> ด้านบน แล้วคัดลอกไฟล์ไปไว้ในเครื่องที่จะเป็นเครื่องแม่ข่าย</p></li><li><h3>เปิดไฟล์ติดตั้ง</h3><p>ดับเบิลคลิกไฟล์ แล้วตอบ <b>Yes</b> เมื่อ Windows ถามสิทธิ์ผู้ดูแลเครื่อง</p><div class="note">ถ้าขึ้นหน้าสีน้ำเงิน “Windows protected your PC” เป็นเพราะไฟล์ยังไม่มีลายเซ็นดิจิทัล ให้ตรวจ SHA-256 ด้านบนว่าตรงกันก่อน แล้วกด <b>More info</b> → <b>Run anyway</b></div></li><li><h3>เลือกพอร์ต</h3><p>ปกติใช้ <b>80</b> ถ้าเครื่องมีเว็บระบบอื่น ให้ใช้ <b>8080</b> (ดู <a href="#port">หัวข้อพอร์ต</a>) แล้วกด Next ไปจนจบ</p><figure class="small"><a href="img/g-port.png" target="_blank"><img src="img/g-port.png" alt="หน้าเลือกพอร์ต" loading="lazy"></a><figcaption>หน้าเลือกพอร์ต</figcaption></figure></li><li><h3>จดที่อยู่เว็บ แล้วกด OK</h3><p>เมื่อติดตั้งเสร็จจะมีหน้าต่างบอกที่อยู่เว็บ กด <b>OK</b> เบราว์เซอร์จะเปิดหน้าตั้งค่าให้เอง</p><figure class="small"><a href="img/g-pop.png" target="_blank"><img src="img/g-pop.png" alt="หน้าต่างหลังติดตั้งเสร็จ (ชื่อเครื่องเป็นตัวอย่าง)" loading="lazy"></a><figcaption>หน้าต่างหลังติดตั้งเสร็จ (ชื่อเครื่องเป็นตัวอย่าง)</figcaption></figure></li></ol>
 
 <h2 id="setup">5. ตั้งค่าครั้งแรกในเบราว์เซอร์</h2>
-<ol class="steps"><li><h3>กรอกรหัสสถานบริการ 5 หลัก</h3><figure class=""><a href="img/code.png" target="_blank"><img src="img/code.png" alt="กรอกรหัส แล้วกด “เริ่มตั้งค่า”" loading="lazy"></a><figcaption>กรอกรหัส แล้วกด “เริ่มตั้งค่า”</figcaption></figure><p>ตรวจชื่อโรงพยาบาลให้ถูก แล้วกดไปขั้นตอนต่อไป</p><figure class=""><a href="img/found.png" target="_blank"><img src="img/found.png" alt="ยืนยันชื่อสถานบริการ" loading="lazy"></a><figcaption>ยืนยันชื่อสถานบริการ</figcaption></figure></li><li><h3>เชื่อมฐานข้อมูล HOSxP</h3><p>ใส่ IP ของเครื่อง HOSxP ชื่อฐานข้อมูล และผู้ใช้ <code>rdu_readonly</code> กด <b>ทดสอบการเชื่อมต่อ</b> ให้ผ่าน แล้ว <b>บันทึก</b></p><figure class=""><a href="img/database.png" target="_blank"><img src="img/database.png" alt="ค่าในภาพเป็นตัวอย่าง" loading="lazy"></a><figcaption>ค่าในภาพเป็นตัวอย่าง</figcaption></figure></li><li><h3>ตรวจสิทธิ์ตาราง</h3><p>ทุกตารางต้องขึ้น “อ่านได้” ถ้าไม่ครบ หน้านี้จะแสดงคำสั่ง GRANT ให้ส่งผู้ดูแลฐานข้อมูล</p><figure class=""><a href="img/permissions.png" target="_blank"><img src="img/permissions.png" alt="อ่านได้ครบทุกตาราง" loading="lazy"></a><figcaption>อ่านได้ครบทุกตาราง</figcaption></figure></li><li><h3>เลือกผู้ดูแลระบบ</h3><p>พิมพ์ชื่อค้นหาเจ้าหน้าที่จาก HOSxP แล้วให้คนแรกกรอกรหัสผ่าน HOSxP ของตนเองเพื่อยืนยัน</p><figure class=""><a href="img/admins.png" target="_blank"><img src="img/admins.png" alt="ชื่อในภาพเป็นชื่อสมมติ" loading="lazy"></a><figcaption>ชื่อในภาพเป็นชื่อสมมติ</figcaption></figure></li><li><h3>ข้อมูลสถานบริการ</h3><p>ตรวจชื่อ จังหวัด รหัส ใส่โลโก้ และเบอร์ติดต่อผู้ดูแลระบบของโรงพยาบาลท่าน</p><figure class=""><a href="img/facility.png" target="_blank"><img src="img/facility.png" alt="หน้าข้อมูลสถานบริการ" loading="lazy"></a><figcaption>หน้าข้อมูลสถานบริการ</figcaption></figure></li><li><h3>ตั้งชุดรหัสยา (สำคัญมาก)</h3><p><b>ระบบติดตั้งใหม่ยังไม่มีรหัสยา</b> รหัสยา (icode) ของแต่ละโรงพยาบาลไม่เหมือนกัน ให้เภสัชกรเลือกยาจากรายการด้านซ้ายไปใส่ด้านขวา แล้วกด <b>บันทึก</b> ให้ครบทุกตัวชี้วัด ตัวที่ยังไม่ตั้งค่าจะยังไม่มีผล</p><figure class=""><a href="img/drugcodes.png" target="_blank"><img src="img/drugcodes.png" alt="ตัวอย่างหลังเพิ่มยาแล้ว (รายการยาสมมติ)" loading="lazy"></a><figcaption>ตัวอย่างหลังเพิ่มยาแล้ว (รายการยาสมมติ)</figcaption></figure></li><li><h3>กดเสร็จสิ้น</h3><p>กด <b>“ตั้งค่าเสร็จแล้ว เริ่มใช้งาน”</b></p><figure class=""><a href="img/finish.png" target="_blank"><img src="img/finish.png" alt="หน้ารวมขั้นตอน" loading="lazy"></a><figcaption>หน้ารวมขั้นตอน</figcaption></figure></li></ol>
+<ol class="steps"><li><h3>กรอกรหัสสถานบริการ 5 หลัก</h3><figure class=""><a href="img/code.png" target="_blank"><img src="img/code.png" alt="กรอกรหัส แล้วกด “เริ่มตั้งค่า”" loading="lazy"></a><figcaption>กรอกรหัส แล้วกด “เริ่มตั้งค่า”</figcaption></figure><p>ตรวจชื่อโรงพยาบาลให้ถูก แล้วกดไปขั้นตอนต่อไป</p><figure class=""><a href="img/found.png" target="_blank"><img src="img/found.png" alt="ยืนยันชื่อสถานบริการ" loading="lazy"></a><figcaption>ยืนยันชื่อสถานบริการ</figcaption></figure></li><li><h3>เชื่อมฐานข้อมูล HOSxP</h3><p>ใส่ IP ของเครื่อง HOSxP ชื่อฐานข้อมูล และบัญชีฐานข้อมูลจาก<a href="#db">หัวข้อที่ 2</a> กด <b>ทดสอบการเชื่อมต่อ</b> ให้ผ่าน แล้ว <b>บันทึก</b></p><figure class=""><a href="img/database.png" target="_blank"><img src="img/database.png" alt="ค่าในภาพเป็นตัวอย่าง" loading="lazy"></a><figcaption>ค่าในภาพเป็นตัวอย่าง</figcaption></figure></li><li><h3>ตรวจสิทธิ์ตาราง</h3><p>ทุกตารางต้องขึ้น “อ่านได้” ถ้าไม่ครบ หน้านี้จะแสดงคำสั่ง GRANT ให้ส่งผู้ดูแลฐานข้อมูล</p><figure class=""><a href="img/permissions.png" target="_blank"><img src="img/permissions.png" alt="อ่านได้ครบทุกตาราง" loading="lazy"></a><figcaption>อ่านได้ครบทุกตาราง</figcaption></figure></li><li><h3>เลือกผู้ดูแลระบบ</h3><p>พิมพ์ชื่อค้นหาเจ้าหน้าที่จาก HOSxP แล้วให้คนแรกกรอกรหัสผ่าน HOSxP ของตนเองเพื่อยืนยัน</p><figure class=""><a href="img/admins.png" target="_blank"><img src="img/admins.png" alt="ชื่อในภาพเป็นชื่อสมมติ" loading="lazy"></a><figcaption>ชื่อในภาพเป็นชื่อสมมติ</figcaption></figure></li><li><h3>ข้อมูลสถานบริการ</h3><p>ตรวจชื่อ จังหวัด รหัส ใส่โลโก้ และเบอร์ติดต่อผู้ดูแลระบบของโรงพยาบาลท่าน</p><figure class=""><a href="img/facility.png" target="_blank"><img src="img/facility.png" alt="หน้าข้อมูลสถานบริการ" loading="lazy"></a><figcaption>หน้าข้อมูลสถานบริการ</figcaption></figure></li><li><h3>ตั้งชุดรหัสยา (สำคัญมาก)</h3><p><b>ระบบติดตั้งใหม่ยังไม่มีรหัสยา</b> รหัสยา (icode) ของแต่ละโรงพยาบาลไม่เหมือนกัน ให้เภสัชกรเลือกยาจากรายการด้านซ้ายไปใส่ด้านขวา แล้วกด <b>บันทึก</b> ให้ครบทุกตัวชี้วัด ตัวที่ยังไม่ตั้งค่าจะยังไม่มีผล</p><figure class=""><a href="img/drugcodes.png" target="_blank"><img src="img/drugcodes.png" alt="ตัวอย่างหลังเพิ่มยาแล้ว (รายการยาสมมติ)" loading="lazy"></a><figcaption>ตัวอย่างหลังเพิ่มยาแล้ว (รายการยาสมมติ)</figcaption></figure></li><li><h3>กดเสร็จสิ้น</h3><p>กด <b>“ตั้งค่าเสร็จแล้ว เริ่มใช้งาน”</b></p><figure class=""><a href="img/finish.png" target="_blank"><img src="img/finish.png" alt="หน้ารวมขั้นตอน" loading="lazy"></a><figcaption>หน้ารวมขั้นตอน</figcaption></figure></li></ol>
 
 <h2 id="use">6. ใช้งาน</h2>
 <p>แจ้งเจ้าหน้าที่ให้เข้า <code>http://ชื่อเครื่อง</code> (หรือมี <code>:พอร์ต</code> ต่อท้าย) ใช้ชื่อผู้ใช้และรหัสผ่าน HOSxP และบุ๊กมาร์กไว้</p>
@@ -126,5 +137,6 @@ TO rdu_readonly;</code></pre>
 <footer>
   <b>ติดต่อสอบถาม</b><br>งานเทคโนโลยีสารสนเทศ โรงพยาบาลเชียงกลาง จังหวัดน่าน
 </footer>
+<script>addEventListener("beforeprint",function(){document.querySelectorAll("details").forEach(function(d){d.open=true})})</script>
 </body>
 </html>

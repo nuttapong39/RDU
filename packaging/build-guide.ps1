@@ -1,7 +1,7 @@
 <#
  Puts the install guide and one installer into a folder that can be uploaded to a web server as it is.
    .\packaging\build-guide.ps1 -Version 1.0.0 # after build-package.ps1 -Version 1.0.0
- Output: dist\rdu-install-guide\ (index.html, img\, the installer). Source of the page: docs\install-guide\.
+ Output: dist\rdu-install-guide\ (index.html, img\, fonts\, the installer). Source of the page: docs\install-guide\.
 #>
 param(
     [Parameter(Mandatory)] [string] $Version
@@ -15,6 +15,8 @@ if (-not (Test-Path $exe)) { throw "$exe does not exist. Run build-package.ps1 -
 
 New-Item -ItemType Directory -Force "$out\img" | Out-Null
 Copy-Item "$repo\docs\install-guide\img\*.png" "$out\img" -Force
+New-Item -ItemType Directory -Force "$out\fonts" | Out-Null
+Copy-Item "$repo\docs\install-guide\fonts\NotoSansThai-*.ttf" "$out\fonts" -Force
 Copy-Item $exe $out -Force
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
