@@ -460,6 +460,7 @@ class RduCalculationService
      * Adds the year-to-date figure (start of the fiscal year through each month) to every trend point as
      * `cum_num` / `cum_den` / `cum_pct`. Visits never repeat across months, so a visit KPI's figure is the
      * running sum of its months; a KPI counted in patients is counted over the whole span instead.
+     * A month that has not started yet has none, so the chart's line stops at the current month.
      */
     private function withYearToDate(array $trend, RduIndicator $indicator, int $fyYear): array
     {
@@ -469,6 +470,12 @@ class RduCalculationService
         $cumDen    = 0;
 
         foreach ($trend as $i => $point) {
+            [$monthStart] = FiscalDateRange::toGregorian($fyYear, $point['month']);
+            if (now()->lt(Carbon::parse($monthStart))) {
+                $trend[$i] += ['cum_num' => null, 'cum_den' => null, 'cum_pct' => null];
+                continue;
+            }
+
             if ($additive) {
                 $cumNum += $point['num'];
                 $cumDen += $point['den'];

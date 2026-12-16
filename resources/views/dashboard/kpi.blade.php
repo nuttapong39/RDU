@@ -441,6 +441,10 @@
             <div style="height: {{ max(220, count($icd10Ranking['items']) * 32) }}px;">
                 <canvas id="icd10DonutChart" aria-label="การวินิจฉัย ICD-10 ที่พบบ่อย 10 อันดับแรก" role="img"></canvas>
             </div>
+            {{-- The rest, summed, would be a bar many times longer than any of the ten: said in words instead. --}}
+            @if($icd10Other = collect($icd10Ranking['items'])->whereNull('code')->sum('count'))
+                <p class="mt-2 text-xs text-slate-400">รหัสอื่นนอก 10 อันดับ: {{ number_format($icd10Other) }} ครั้ง ({{ \App\Services\RduCalculationService::percentage($icd10Other, $icd10Ranking['total']) }}%)</p>
+            @endif
         @else
             <div class="status-empty py-8">
                 <span class="msi">local_hospital</span>
@@ -492,34 +496,21 @@
 @if($ind->code === 'KPI03')
 <script>
 (function () {
-    // KPI03's qualifying population (normal full-term deliveries) is genuinely rare in recent
-    // data — the denominator is often 0. Two distinct, non-overlapping situations get their own
-    // message: no qualifying cases at all (neutral) vs. cases exist but none got an antibiotic
-    // (a good outcome worth calling out). A sessionStorage prefix of its own keeps it to once per period.
+    // Cases exist but none got an antibiotic without need: worth calling out, once per period.
+    // (No qualifying case at all needs no popup — the hero already says there is no data.)
     const denominator = @json($item['denominator']);
     const numerator    = @json($item['numerator']);
-    if (denominator === 0 || (denominator > 0 && numerator === denominator)) {
-        const periodKey = @json($ind->code.':'.$year.':'.($quarter ? 'q'.$quarter : $month));
-        const seenKey = 'rdu_alert_zeroatb_' + periodKey;
+    if (denominator > 0 && numerator === denominator) {
+        const seenKey = 'rdu_alert_zeroatb_' + @json($ind->code.':'.$year.':'.($quarter ? 'q'.$quarter : $month));
         if (!sessionStorage.getItem(seenKey)) {
             sessionStorage.setItem(seenKey, '1');
-            if (denominator === 0) {
-                Swal.fire({
-                    icon: 'info',
-                    title: 'ไม่พบข้อมูล',
-                    text: 'ไม่พบเคสหญิงคลอดปกติครบกำหนดในช่วงเวลานี้',
-                    confirmButtonText: 'รับทราบ',
-                    confirmButtonColor: '#4F46E5',
-                });
-            } else {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'ยอดเยี่ยม',
-                    text: 'ไม่มีการใช้ยาปฏิชีวนะโดยไม่จำเป็นเลยในกลุ่มหญิงคลอดปกติครบกำหนดช่วงเวลานี้',
-                    confirmButtonText: 'รับทราบ',
-                    confirmButtonColor: '#059669',
-                });
-            }
+            Swal.fire({
+                icon: 'success',
+                title: 'ยอดเยี่ยม',
+                text: 'ไม่มีการใช้ยาปฏิชีวนะโดยไม่จำเป็นเลยในกลุ่มหญิงคลอดปกติครบกำหนดช่วงเวลานี้',
+                confirmButtonText: 'รับทราบ',
+                confirmButtonColor: '#059669',
+            });
         }
     }
 })();
@@ -850,11 +841,12 @@
     const canvas = document.getElementById('icd10DonutChart');
     if (!canvas) return; // hidden when there's no diagnosis data for the period
 
-    const items  = @json($icd10Ranking['items']);
+    // Only the top codes are charted; percentages stay out of every diagnosis, the unlisted ones included.
+    const items  = @json($icd10Ranking['items']).filter(i => i.code);
 
-    const labels = items.map(i => i.code ? (i.code + (i.tname ? ' ' + i.tname : '')) : 'อื่นๆ');
+    const labels = items.map(i => i.code + (i.tname ? ' ' + i.tname : ''));
     const values = items.map(i => i.count);
-    const total  = values.reduce((a, b) => a + b, 0);
+    const total  = {{ (int) $icd10Ranking['total'] }};
 
     new Chart(canvas, {
         type: 'bar',

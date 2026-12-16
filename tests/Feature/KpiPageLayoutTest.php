@@ -2,6 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\DataSources\MockRduDataSource;
+use App\DataSources\RduDataSourceInterface;
+use App\Models\RduIndicator;
+use App\Services\RduCalculationService;
+use Illuminate\Support\Collection;
 use App\Models\RduDoctorAlias;
 use App\Models\User;
 use Database\Seeders\RduIndicatorSeeder;
@@ -78,5 +83,40 @@ class KpiPageLayoutTest extends TestCase
         $this->assertStringNotContainsString('ICSอ', $html);
         // The average is over each patient's representative visit, not over everything the patient got.
         $this->assertStringContainsString('ยาเฉลี่ยต่อครั้งบริการ', $html);
+    }
+
+    public function test_the_year_to_date_line_stops_at_the_current_month(): void
+    {
+        $this->travelTo('2025-12-16');   // fiscal year 2569: October to December have started
+
+        foreach (['KPI01', 'KPI08'] as $code) {   // counted in visits, counted in patients
+            $trend = app(RduCalculationService::class)->getTrend(RduIndicator::where('code', $code)->firstOrFail(), 2569);
+
+            $this->assertNotNull($trend[2]['cum_pct'], "$code December");
+            $this->assertSame([null], array_values(array_unique(array_column(array_slice($trend, 3), 'cum_pct'))), "$code January onwards");
+        }
+    }
+
+    public function test_diagnoses_outside_the_top_ten_are_a_note_not_a_bar(): void
+    {
+        $rows = collect(range(1, 40))->map(fn ($i) => [
+            'HN' => "h$i", 'VN' => "v$i", 'vstdate' => '2025-10-10', 'dx' => sprintf('S%03d', $i % 20), 'fullname' => 'x',
+            'drugitems_name' => null, 'atb_cost' => 0, 'total_drug_items' => 1, 'attending_doctor' => 'd', 'attending_doctor_code' => 'd1',
+            'coverage' => 'c', 'department' => 'd', 'room' => 'r',
+        ]);
+        $this->app->instance(RduDataSourceInterface::class, new class($rows) extends MockRduDataSource {
+            public function __construct(private Collection $rows) {}
+            public function getDetails(string $kpiCode, int $year, int $month): Collection { return $this->rows; }
+            public function getDetailsBetween(string $kpiCode, string $startDate, string $endDate): Collection { return $this->rows; }
+        });
+
+        $html = $this->page('KPI01');   // 20 codes, twice each: ten are charted, ten are not
+
+        $this->assertStringContainsString('รหัสอื่นนอก 10 อันดับ: 20 ครั้ง (50%)', $html);
+    }
+
+    public function test_no_popup_repeats_that_there_is_no_data(): void
+    {
+        $this->assertStringNotContainsString('ไม่พบข้อมูล', $this->page('KPI03'));
     }
 }
