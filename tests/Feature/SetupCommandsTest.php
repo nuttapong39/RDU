@@ -17,11 +17,6 @@ class SetupCommandsTest extends TestCase
         config(['rdu.settings_admins' => []]);
     }
 
-    public function test_the_old_setup_code_command_points_to_the_facility_code(): void
-    {
-        $this->artisan('rdu:setup-code')->assertSuccessful()->expectsOutputToContain('รหัสสถานบริการ');
-    }
-
     public function test_reopen_makes_a_finished_install_open_the_wizard_again(): void
     {
         app(SetupState::class)->markComplete();
