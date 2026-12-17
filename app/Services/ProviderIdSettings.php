@@ -18,6 +18,10 @@ class ProviderIdSettings
 
     public const FIELDS = ['redirect_uri', 'health_client_id', 'health_client_secret', 'provider_client_id', 'provider_secret_key'];
 
+    /** What the settings page calls them, in the ministry's own words. */
+    public const LABELS = ['redirect_uri' => 'Redirect URI', 'health_client_id' => 'Health ID: client_id', 'health_client_secret' => 'Health ID: client_secret',
+        'provider_client_id' => 'Provider ID: client_id', 'provider_secret_key' => 'Provider ID: secret_key'];
+
     /** Where Health ID sends the browser back to; whatever is registered must end with this. */
     public const CALLBACK_PATH = '/login/provider-id/callback';
 
@@ -83,6 +87,12 @@ class ProviderIdSettings
     public function isComplete(array $credentials): bool
     {
         return ! in_array('', $credentials, true);
+    }
+
+    /** @return list<string> labels of the boxes not filled in yet */
+    public function missing(string $environment): array
+    {
+        return array_values(array_intersect_key(self::LABELS, array_filter($this->credentials($environment), fn (string $value) => $value === '')));
     }
 
     public function save(array $input): void

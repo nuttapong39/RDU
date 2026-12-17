@@ -52,17 +52,24 @@
             @error('enabled') <p class="text-red-600 text-xs mt-2">{{ $message }}</p> @enderror
         </div>
 
+        @if($errors->any())
+            <p class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">ยังไม่ได้บันทึก กรุณากรอกรหัสลับอีกครั้ง เพราะระบบล้างช่องรหัสลับทุกครั้งที่บันทึกไม่ผ่าน</p>
+        @endif
+
         @foreach($environments as $environment => $saved)
             <fieldset class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
                 <legend class="sr-only">{{ $titles[$environment][0] }}</legend>
                 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
                     <div class="min-w-0 flex-1">
                         <h2 class="font-semibold text-slate-800">{{ $titles[$environment][0] }}
-                            <span class="ml-1 rounded-full px-2 py-0.5 text-xs font-medium {{ $saved['complete'] ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200' }}">{{ $saved['complete'] ? 'กรอกครบแล้ว' : 'ยังไม่ครบ' }}</span>
+                            <span class="ml-1 rounded-full px-2 py-0.5 text-xs font-medium {{ $saved['missing'] === [] ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200' }}">{{ $saved['missing'] === [] ? 'กรอกครบแล้ว' : 'ยังไม่ครบ' }}</span>
                         </h2>
                         <p class="text-xs text-slate-500 mt-0.5">{{ $titles[$environment][1] }}</p>
+                        @if($saved['redirect_uri'] !== '' && $saved['missing'] !== [])
+                            <p class="text-xs text-amber-700 mt-1">ยังขาด {{ implode(', ', $saved['missing']) }}</p>
+                        @endif
                     </div>
-                    @if($saved['complete'])
+                    @if($saved['missing'] === [])
                         <button type="submit" form="test-{{ $environment }}" class="px-3 py-1.5 rounded-md border border-indigo-200 text-indigo-700 text-sm font-medium hover:bg-indigo-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">ทดสอบ</button>
                     @endif
                 </div>
@@ -75,7 +82,7 @@
                         @error($environment.'.redirect_uri') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        @foreach(['health_client_id' => 'Health ID: client_id', 'health_client_secret' => 'Health ID: client_secret', 'provider_client_id' => 'Provider ID: client_id', 'provider_secret_key' => 'Provider ID: secret_key'] as $field => $label)
+                        @foreach(\Illuminate\Support\Arr::except(\App\Services\ProviderIdSettings::LABELS, 'redirect_uri') as $field => $label)
                             @php $secret = array_key_exists('has_'.$field, $saved); @endphp
                             <div>
                                 <label for="{{ $environment }}-{{ $field }}" class="block text-sm font-medium text-slate-700 mb-1">{{ $label }}</label>

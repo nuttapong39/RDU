@@ -380,10 +380,23 @@ class ProviderIdLoginTest extends TestCase
     {
         $form = $this->form(['prd' => ['health_client_secret' => '']]);
 
-        $this->actingAs($this->admin())->post('/admin/provider-id', $form)->assertSessionHasErrors('enabled');
-        $this->assertFalse(app(ProviderIdSettings::class)->enabled());
-        // A rejected form must not carry what was typed into the secret boxes back through the session.
+        $this->followRedirects($this->actingAs($this->admin())->post('/admin/provider-id', $form))
+            ->assertSee('ยังขาด Health ID: client_secret')->assertDontSee('prd-provider-secret');
+        $this->assertFalse(app(ProviderIdSettings::class)->switchedOn());
+
+        // What was typed is kept, so only the missing box has to be filled in before trying again.
+        $retry = $this->form(['prd' => ['provider_secret_key' => ''], 'uat' => ['health_client_secret' => '', 'provider_secret_key' => '']]);
+        $this->post('/admin/provider-id', $retry)->assertSessionHasNoErrors();
+        $this->assertTrue(app(ProviderIdSettings::class)->enabled());
+        $this->assertSame('prd-provider-secret', app(ProviderIdSettings::class)->credentials('prd')['provider_secret_key']);
+    }
+
+    public function test_a_rejected_form_drops_the_secrets_and_says_so(): void
+    {
+        $response = $this->actingAs($this->admin())->from('/admin/provider-id')->post('/admin/provider-id', $this->form(['prd' => ['redirect_uri' => 'http://localhost/elsewhere']]));
+
         $this->assertStringNotContainsString('secret', json_encode(session()->getOldInput()));
+        $this->followRedirects($response)->assertSee('กรุณากรอกรหัสลับอีกครั้ง');
     }
 
     public function test_the_registered_address_must_lead_back_to_this_system(): void

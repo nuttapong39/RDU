@@ -10,7 +10,6 @@ use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /** Admin page for the Provider ID registration, its test and the switch for the login page's button (ADR 0008). */
@@ -23,7 +22,7 @@ class ProviderIdController extends Controller
         $environments = [];
         foreach (ProviderIdSettings::ENVIRONMENTS as $environment) {
             $environments[$environment] = $this->settings->safe($environment)
-                + ['complete' => $this->settings->isComplete($this->settings->credentials($environment))];
+                + ['missing' => $this->settings->missing($environment)];
         }
 
         return view('admin.provider-id.show', [
@@ -45,16 +44,19 @@ class ProviderIdController extends Controller
         }
         $data = $request->validate($rules);
 
-        if ($data['enabled'] && ! $this->settings->isComplete($this->settings->merged('prd', $data['prd'] ?? []))) {
-            throw ValidationException::withMessages(['enabled' => 'เปิดใช้ไม่ได้ กรุณากรอกข้อมูลชุดใช้งานจริง (PROD) ให้ครบทุกช่องก่อน']);
-        }
+        // An incomplete set is saved all the same, only not switched on. Rejecting the form would empty the secret boxes
+        // (they are never sent back), and the next try would be short of them too.
+        $complete = $this->settings->isComplete($this->settings->merged('prd', $data['prd'] ?? []));
+        $refused = $data['enabled'] && ! $complete;
 
         $old = $this->audited();
-        $this->settings->save($data);
+        $this->settings->save(['enabled' => $data['enabled'] && $complete] + $data);
         AuditLog::record('provider_id.update', ['subject' => 'Provider ID', 'old_value' => $old,
             'new_value' => $this->audited() + ['secrets_replaced' => $this->secretsIn($data)]]);
 
-        return redirect()->route('admin.provider-id.show')->with('success', 'บันทึกการตั้งค่า Provider ID แล้ว');
+        return $refused
+            ? redirect()->route('admin.provider-id.show')->with('error', 'บันทึกข้อมูลแล้ว แต่ยังเปิดปุ่มไม่ได้ เพราะชุดใช้งานจริง (PROD) ยังขาด '.implode(', ', $this->settings->missing('prd')))
+            : redirect()->route('admin.provider-id.show')->with('success', 'บันทึกการตั้งค่า Provider ID แล้ว');
     }
 
     public function test(Request $request, ProviderIdClient $client): RedirectResponse
