@@ -61,11 +61,14 @@ input.is-error{border-color:#f87171;background:#fff5f5}
 .submit:hover{background:var(--brand-hover)}
 .or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;font-size:12.5px;color:var(--muted)}
 .or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
-.provider{display:flex;align-items:center;gap:12px;border:1px solid #b9a5f5;border-radius:6px;padding:9px 14px;color:var(--brand-dark);text-decoration:none;background:#fff}
-.provider:hover{background:#f5f3ff}
-.provider svg{width:26px;height:26px;flex:none;color:var(--brand)}
-.provider b{display:block;font-size:14.5px;font-weight:600;line-height:1.4}
-.provider span{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+/* The gold of the logo on it: glows at rest, lifts off the card under the pointer */
+.provider{display:flex;justify-content:center;border:1.5px solid #e5b93c;border-radius:8px;padding:9px 14px;background:#fff;
+  box-shadow:0 0 0 3px rgba(240,200,80,.16),0 0 14px rgba(234,179,8,.34);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.provider:hover{border-color:#d4a017;transform:translateY(-3px);
+  box-shadow:0 0 0 3px rgba(240,200,80,.28),0 0 22px rgba(234,179,8,.5),0 12px 20px -8px rgba(120,84,0,.38),inset 0 1px 0 #fff,inset 0 -3px 0 rgba(212,160,23,.2)}
+.provider:active{transform:translateY(0);box-shadow:0 0 0 3px rgba(240,200,80,.28),0 0 12px rgba(234,179,8,.4),inset 0 2px 4px rgba(120,84,0,.16)}
+@media(prefers-reduced-motion:reduce){.provider{transition:none}.provider:hover{transform:none}}
+.provider img{display:block;width:auto;height:52px}
 .provider:focus-visible,button:focus-visible,.remember input:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}
 .notice{margin-top:20px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:4px;background:#f9fafb;font-size:12.5px;color:var(--muted)}
 .contact{margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
@@ -157,8 +160,7 @@ footer{border-top:1px solid var(--line);background:#fff;padding:10px 20px;displa
       @if($offersProviderId)
         <p class="or">หรือ</p>
         <a class="provider" href="{{ route('provider-id.start') }}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 2.8v5.4c0 4.6-3.1 8-7.5 9.8-4.4-1.8-7.5-5.2-7.5-9.8V5.8z"/><circle cx="12" cy="10" r="2.3"/><path d="M8.2 16.2a4 4 0 0 1 7.6 0"/></svg>
-          <span><b>เข้าสู่ระบบด้วย Provider ID</b>ยืนยันตัวตนผ่าน Health ID แล้วกลับมาที่ RDU</span>
+          <img src="{{ asset('images/provider-id.png') }}" alt="เข้าสู่ระบบด้วย Provider ID" width="133" height="52">
         </a>
       @endif
 
