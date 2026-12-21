@@ -148,7 +148,7 @@ class DashboardOverviewTest extends TestCase
 
     // ---- KPI cards ----
 
-    public function test_card_shows_the_counts_with_their_unit_and_a_target_tick(): void
+    public function test_a_row_shows_the_counts_with_their_unit_and_the_target(): void
     {
         $this->withCounts(['KPI01' => [1032, 1794], 'KPI08' => [71, 87]] + $this->allPassing());
 
@@ -158,11 +158,11 @@ class DashboardOverviewTest extends TestCase
         $this->assertStringContainsString('1,032 / 1,794 visit', $kpi01);
         $this->assertStringContainsString('57.5%', $kpi01);
         $this->assertStringContainsString('ไม่ผ่านเกณฑ์', $kpi01);
-        $this->assertMatchesRegularExpression('~data-target-tick[^>]*left:\s*40%~', $kpi01);
+        $this->assertStringContainsString('≤ 40%', $kpi01);
 
         $kpi08 = $this->card($html, 'KPI08');
         $this->assertStringContainsString('71 / 87 ผู้ป่วย', $kpi08);   // counted in patients
-        $this->assertMatchesRegularExpression('~data-target-tick[^>]*left:\s*80%~', $kpi08);
+        $this->assertStringContainsString('≥ 80%', $kpi08);
     }
 
     public function test_card_drops_the_decoration(): void

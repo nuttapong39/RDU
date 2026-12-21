@@ -40,6 +40,31 @@ final class OverviewChart
     }
 
     /**
+     * How the latest month with a result moved from the month with a result before it, in percentage points.
+     * `good` follows the target's direction (down is good for a lower-is-better KPI). Null with fewer than two
+     * months to compare, or for a KPI that has no monthly series.
+     *
+     * @param  list<array{label: string, pct: ?float}>|null  $series  one point per fiscal month, as getOverviewTrends() gives them
+     * @return array{points: float, good: bool, label: string}|null
+     */
+    public static function monthChange(?array $series, string $direction): ?array
+    {
+        $counted = array_values(array_filter($series ?? [], fn (array $p) => $p['pct'] !== null));
+        if (count($counted) < 2) {
+            return null;
+        }
+
+        [$before, $latest] = array_slice($counted, -2);
+        $diff = round($latest['pct'] - $before['pct'], 1);
+
+        return [
+            'points' => abs($diff),
+            'good'   => $direction === 'higher' ? $diff >= 0 : $diff <= 0,
+            'label'  => $latest['label'],
+        ];
+    }
+
+    /**
      * Donut segments, in the order given, skipping statuses with no KPI.
      *
      * @param  array<string, int>  $counts  status => number of KPIs

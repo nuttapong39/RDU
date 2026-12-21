@@ -54,22 +54,23 @@ class DashboardOverviewLayoutTest extends TestCase
         });
     }
 
-    public function test_every_kpi_has_a_table_row_and_a_heatmap_row(): void
+    public function test_one_table_has_a_row_per_kpi_with_the_twelve_months_in_the_row(): void
     {
         $html = $this->overview();
 
         $this->assertSame(12, preg_match_all('/<a [^>]*class="ov-row"/', $html));
-        $this->assertSame(12, preg_match_all('/class="ov-hm-row"/', $html));
-        $this->assertSame(12 * 12, preg_match_all('/<div class="c (pass|warning|fail|na|not_configured|future)"/', $html), 'twelve month cells per KPI');
+        $this->assertSame(12 * 12, preg_match_all('/<span class="ov-mc (pass|warning|fail|na|not_configured|future)"/', $html), 'twelve month cells per KPI');
+        $this->assertStringNotContainsString('สถานะรายเดือนของทุกตัวชี้วัด', $html, 'no separate heatmap');
+        $this->assertStringNotContainsString('class="ov-hm', $html);
     }
 
-    public function test_a_heatmap_cell_shows_the_months_result_coloured_by_its_status(): void
+    public function test_a_month_cell_shows_the_months_result_coloured_by_its_status(): void
     {
         $this->withCounts(['KPI01' => [575, 1000]]);   // 57.5% against a ≤ 40% target
 
         $html = $this->overview();
 
-        $this->assertMatchesRegularExpression('~<div class="c fail" title="KPI01 · ต\.ค\.: 57\.5% \(575/1,000 visit\) — ไม่ผ่านเกณฑ์">57\.5</div>~u', $html);
+        $this->assertMatchesRegularExpression('~<span class="ov-mc fail" title="KPI01 · ต\.ค\.: 57\.5% \(575/1,000 visit\) — ไม่ผ่านเกณฑ์">57\.5</span>~u', $html);
     }
 
     public function test_months_that_are_still_ahead_are_empty_cells(): void
@@ -78,13 +79,44 @@ class DashboardOverviewLayoutTest extends TestCase
 
         $html = $this->overview(['year' => 2570]);
 
-        $this->assertSame(12 * 9, preg_match_all('/<div class="c future"/', $html), 'Jan–Sep of every KPI');
-        $this->assertSame(12 * 3, preg_match_all('/<div class="c (pass|warning|fail|na)"/', $html), 'Oct–Dec of every KPI');
+        $this->assertSame(12 * 9, preg_match_all('/<span class="ov-mc future"/', $html), 'Jan–Sep of every KPI');
+        $this->assertSame(12 * 3, preg_match_all('/<span class="ov-mc (pass|warning|fail|na)"/', $html), 'Oct–Dec of every KPI');
     }
 
-    public function test_the_heatmap_covers_the_whole_fiscal_year_whatever_month_is_chosen(): void
+    public function test_the_months_cover_the_whole_fiscal_year_whatever_month_is_chosen(): void
     {
-        $this->assertSame(12 * 12, preg_match_all('/<div class="c [a-z_]+"/', $this->overview(['month' => 3])));
+        $this->assertSame(12 * 12, preg_match_all('/<span class="ov-mc [a-z_]+"/', $this->overview(['month' => 3])));
+    }
+
+    public function test_the_four_status_counts_are_buttons_that_filter_the_table(): void
+    {
+        $html = $this->overview();
+
+        foreach (['fail', 'warning', 'pass', 'na'] as $status) {
+            $this->assertMatchesRegularExpression('~<button type="button" class="ov-count"[^>]*data-ov-status="'.$status.'"[^>]*aria-pressed="false"~', $html);
+            $this->assertStringContainsString('data-status-count="'.$status.'"', $html);
+        }
+        $this->assertSame(12, preg_match_all('/<a [^>]*class="ov-row"[^>]*data-status="/', $html), 'every row says its status, for the filter to read');
+    }
+
+    public function test_the_old_strip_donut_and_quick_menu_are_gone(): void
+    {
+        $html = $this->overview();
+
+        foreach (['เมนูที่ใช้บ่อย', 'สัดส่วนสถานะ', 'ห่างเป้ามากสุด', 'เดือนล่าสุดที่มีข้อมูล'] as $gone) {
+            $this->assertStringNotContainsString($gone, $html);
+        }
+    }
+
+    public function test_a_kpi_that_needs_attention_says_how_many_cases_to_change_and_how_it_moved(): void
+    {
+        $this->withCounts(['KPI04' => [112, 500]]);   // 22.4% against ≤ 20% → 12 fewer to reach 100 of 500
+
+        $html = $this->overview();
+
+        preg_match('~<section[^>]*data-attention[^>]*>(.*?)</section>~s', $html, $bar);
+        $this->assertNotEmpty($bar);
+        $this->assertMatchesRegularExpression('~KPI04.*?ต้องลดอีก <b style="display:inline">12 visit</b>~su', $bar[1]);
     }
 
     public function test_the_trend_chart_shows_one_kpi_at_a_time_starting_with_the_one_furthest_from_target(): void
@@ -118,6 +150,5 @@ class DashboardOverviewLayoutTest extends TestCase
 
         $this->assertStringNotContainsString('chart.js', strtolower($html));
         $this->assertStringContainsString('<svg viewBox="0 0 640 270"', $html);   // a trend chart
-        $this->assertStringContainsString('aria-label="สัดส่วนสถานะของตัวชี้วัด 12 ตัว"', $html);
     }
 }

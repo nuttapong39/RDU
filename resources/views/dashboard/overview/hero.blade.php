@@ -12,9 +12,6 @@
             <span><span class="msi" aria-hidden="true">database</span> ข้อมูลจาก HOSxP · อัปเดตทุก 1 ชั่วโมง</span>
         </div>
         <div class="ov-chips">
-            @if($attention->isNotEmpty())
-                <a class="ov-chip" href="#attention-list"><span class="msi" aria-hidden="true">hourglass_top</span>ต้องดูก่อน <span class="ov-badge">{{ $attention->count() }}</span></a>
-            @endif
             <a class="ov-chip" href="{{ route('dashboard.counting-methods') }}"><span class="msi" aria-hidden="true">menu_book</span>วิธีนับ</a>
             <a class="ov-chip" href="{{ route('drug-code-sets.index') }}"><span class="msi" aria-hidden="true">medication</span>ตั้งค่ารหัสยา</a>
         </div>

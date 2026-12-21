@@ -17,7 +17,9 @@
 
     <div class="ov-hscroll">
         <div class="ov-tbl-head" aria-hidden="true">
-            <span>รหัส</span><span>ตัวชี้วัด</span><span>ผลเทียบเป้า</span><span style="text-align:right">ผล</span><span style="text-align:right">เป้า</span><span style="text-align:right">ตัวตั้ง / ตัวหาร</span><span>แนวโน้ม</span><span>สถานะ</span>
+            <span>รหัส</span><span>ตัวชี้วัด</span><span style="text-align:right">ผล</span><span style="text-align:right">เป้า</span>
+            @foreach($fiscalMonths as $label)<span style="text-align:center">{{ $label }}</span>@endforeach
+            <span>สถานะ</span>
         </div>
 
         @foreach($kpiData as $item)
@@ -27,28 +29,16 @@
                 $status = $item['status'];
                 $unit   = $ind->countUnit();
                 $series = $trends[$ind->code] ?? null;
-                $spark  = $series ? OverviewChart::sparkline($series, (float) $ind->target_value) : null;
                 $attrs  = 'data-cat="'.e($ind->category).'" data-status="'.e($status).'" data-dir="'.e($ind->target_direction).'" data-small="'.(($item['small_sample'] ?? false) ? '1' : '0').'"';
             @endphp
 
-            @if($status === 'not_configured')
-                <a href="{{ KpiLink::to($ind->code) }}" data-kpi-card="{{ $ind->code }}" data-not-configured class="ov-row" {!! $attrs !!}>
-                    <span><span class="code">{{ $ind->code }}</span></span>
-                    <span class="min-w-0"><span class="ov-clamp2 font-semibold text-sm" title="{{ $ind->name }}">{{ $ind->shortName() }}</span></span>
-                    <span class="text-sm text-slate-500">ยังไม่ได้ตั้งค่ารหัสยาของตัวชี้วัดนี้</span>
-                    <span class="num ov-muted">—</span>
-                    <span class="num ov-muted text-sm">{{ $ind->targetLabel() }}</span>
-                    <span class="num ov-muted text-sm">—</span>
-                    <span></span>
-                    <span><span class="ov-pill not_configured"><span class="msi" aria-hidden="true">settings_suggest</span>ยังไม่ตั้งค่า</span></span>
-                </a>
-                @continue
-            @endif
-
-            <a href="{{ KpiLink::to($ind->code) }}" data-kpi-card="{{ $ind->code }}" class="ov-row" {!! $attrs !!}>
+            <a href="{{ KpiLink::to($ind->code) }}" data-kpi-card="{{ $ind->code }}"@if($status === 'not_configured') data-not-configured @endif class="ov-row" {!! $attrs !!}>
                 <span><span class="code">{{ $ind->code }}</span></span>
                 <span class="min-w-0">
                     <span class="ov-clamp2 font-semibold text-sm" title="{{ $ind->name }}">{{ $ind->shortName() }}</span>
+                    @if($status === 'not_configured')
+                        <span class="text-xs text-slate-500">ยังไม่ได้ตั้งค่ารหัสยาของตัวชี้วัดนี้</span>
+                    @endif
                     @if($item['small_sample'])
                         <span class="ov-small" title="ตัวหารน้อยกว่า {{ $smallSampleMin }} — ร้อยละแกว่งได้มากจากเคสเดียว">เคสน้อย · n={{ $item['denominator'] }}</span>
                     @endif
@@ -60,32 +50,32 @@
                         @endif
                     @endif
                 </span>
-                <span>
-                    <div class="ov-bar {{ $status }}">
-                        @if($pct !== null)
-                            <i style="width: {{ min($pct, 100) }}%" role="progressbar" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="ผลลัพธ์ {{ $pct }}%"></i>
-                        @endif
-                        <b data-target-tick style="left: {{ min((float) $ind->target_value, 100) }}%" aria-hidden="true"></b>
-                    </div>
-                    <div class="ov-cap mt-1">{{ OverviewChart::gapText($pct, (float) $ind->target_value, $ind->target_direction) }}</div>
-                </span>
-                <span class="num font-bold">{{ $pct !== null ? $pct.'%' : '—' }}</span>
-                <span class="num ov-muted text-sm">{{ $ind->targetLabel() }}</span>
-                <span class="num ov-muted text-sm">{{ number_format($item['numerator']) }} / {{ number_format($item['denominator']) }} {{ $unit['name'] }}</span>
-                <span aria-hidden="true">
-                    @if($spark)
-                        <svg viewBox="0 0 110 34" width="110" height="34">
-                            <line x1="0" x2="110" y1="{{ round($spark['targetY'], 1) }}" y2="{{ round($spark['targetY'], 1) }}" stroke="#b3adc9" stroke-dasharray="3 3"/>
-                            <polyline fill="none" stroke="#6d3fd0" stroke-width="2" stroke-linejoin="round" points="{{ collect($spark['points'])->map(fn ($p) => round($p['x'], 1).','.round($p['y'], 1))->implode(' ') }}"/>
-                            <circle cx="{{ round($spark['last']['x'], 1) }}" cy="{{ round($spark['last']['y'], 1) }}" r="3.4" fill="{{ $statusMeta[$status]['color'] ?? '#94a3b8' }}" stroke="#fff" stroke-width="1.5"/>
-                        </svg>
+                <span class="num">
+                    <b class="ov-tone-{{ $status }}">{{ $pct !== null ? $pct.'%' : '—' }}</b>
+                    @if($status !== 'not_configured')
+                        <span class="ov-cap block">{{ number_format($item['numerator']) }} / {{ number_format($item['denominator']) }} {{ $unit['name'] }}</span>
                     @endif
                 </span>
-                <span><span class="ov-pill {{ $status }}"><span class="msi" aria-hidden="true">{{ $statusMeta[$status]['icon'] }}</span>{{ $statusMeta[$status]['label'] }}</span></span>
+                <span class="num ov-muted text-sm hide-s">{{ $ind->targetLabel() }}</span>
+
+                @foreach($fiscalMonths as $i => $label)
+                    @php $p = $series[$i] ?? null; @endphp
+                    @if($p !== null && $p['pct'] !== null)
+                        <span class="ov-mc {{ $p['status'] }}" title="{{ $ind->code }} · {{ $label }}: {{ $p['pct'] }}% ({{ number_format($p['num']) }}/{{ number_format($p['den']) }} {{ $unit['name'] }}) — {{ $statusMeta[$p['status']]['label'] }}">{{ $p['pct'] }}</span>
+                    @elseif($p !== null && $p['started'])
+                        <span class="ov-mc na" title="{{ $ind->code }} · {{ $label }}: ไม่มีข้อมูล">–</span>
+                    @elseif($p === null)
+                        <span class="ov-mc not_configured" title="{{ $ind->code }}: {{ $status === 'not_configured' ? 'ยังไม่ตั้งค่ารหัสยา' : 'ไม่มีตัวเลขรายเดือน' }}">–</span>
+                    @else
+                        <span class="ov-mc future" aria-hidden="true"></span>
+                    @endif
+                @endforeach
+
+                <span class="wide"><span class="ov-pill {{ $status }}"><span class="msi" aria-hidden="true">{{ $statusMeta[$status]['icon'] }}</span>{{ $statusMeta[$status]['label'] }}</span></span>
             </a>
         @endforeach
     </div>
 
     <div class="ov-empty mt-3" id="ov-table-empty" hidden>ไม่พบตัวชี้วัดตามตัวกรองที่เลือก</div>
-    <p class="ov-cap mt-2.5">แท่งเทียบเป้า: เส้นดำ = ค่าเป้าหมาย · สีแสดงสถานะ · กดแถวเพื่อเปิดหน้าตัวชี้วัด</p>
+    <p class="ov-cap mt-2.5">ช่องรายเดือนมีสีตามสถานะของเดือนนั้น · กดแถวเพื่อเปิดหน้าตัวชี้วัด</p>
 </section>

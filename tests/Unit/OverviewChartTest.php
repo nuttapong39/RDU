@@ -35,6 +35,43 @@ class OverviewChartTest extends TestCase
         $this->assertSame('ยังไม่มีข้อมูลในช่วงนี้', OverviewChart::gapText(null, 40, 'lower'));
     }
 
+    // ---- change from the month before ----
+
+    private function point(?float $pct, string $label = 'x'): array
+    {
+        return ['label' => $label, 'pct' => $pct, 'num' => 1, 'den' => 2, 'started' => true, 'status' => 'pass'];
+    }
+
+    public function test_month_change_compares_the_last_two_months_that_have_a_result(): void
+    {
+        $series = [$this->point(50.0, 'ต.ค.'), $this->point(46.1, 'พ.ย.'), $this->point(44.8, 'ธ.ค.'), $this->point(null, 'ม.ค.')];
+
+        $change = OverviewChart::monthChange($series, 'lower');
+
+        $this->assertEqualsWithDelta(1.3, $change['points'], 0.001);
+        $this->assertTrue($change['good'], 'a lower-is-better KPI went down');
+        $this->assertSame('ธ.ค.', $change['label']);
+    }
+
+    public function test_month_change_is_good_when_a_higher_is_better_kpi_goes_up_and_bad_when_it_goes_down(): void
+    {
+        $this->assertTrue(OverviewChart::monthChange([$this->point(60.0), $this->point(71.4)], 'higher')['good']);
+        $this->assertFalse(OverviewChart::monthChange([$this->point(71.4), $this->point(60.0)], 'higher')['good']);
+        $this->assertFalse(OverviewChart::monthChange([$this->point(18.9), $this->point(25.5)], 'lower')['good']);
+    }
+
+    public function test_month_change_needs_two_months_with_a_result(): void
+    {
+        $this->assertNull(OverviewChart::monthChange([$this->point(50.0), $this->point(null)], 'lower'));
+        $this->assertNull(OverviewChart::monthChange([], 'lower'));
+        $this->assertNull(OverviewChart::monthChange(null, 'lower'));
+    }
+
+    public function test_month_change_of_zero_is_no_change(): void
+    {
+        $this->assertSame(0.0, OverviewChart::monthChange([$this->point(20.0), $this->point(20.0)], 'lower')['points']);
+    }
+
     // ---- donut ----
 
     public function test_donut_segments_share_the_circumference_in_proportion(): void

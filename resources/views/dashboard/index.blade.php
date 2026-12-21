@@ -27,17 +27,6 @@
     $smallCount    = $kpiData->where('small_sample', true)->count();
     $periodLabel   = $quarter ? 'ไตรมาส '.$quarter : ($month === 0 ? 'ทั้งปี' : 'เดือน'.$monthOptions[$month]);
 
-    // The KPI furthest on the wrong side of its target (failures and near-misses only).
-    $worst = $attention->sortByDesc(fn ($a) => OverviewChart::gap((float) $a['percentage'], (float) $a['indicator']->target_value, $a['indicator']->target_direction))->first();
-
-    // Latest month of the fiscal year in which any KPI has counted cases.
-    $latestMonth = null;
-    foreach ($trends as $series) {
-        foreach ($series ?? [] as $i => $point) {
-            if ($point['den'] > 0 && ($latestMonth === null || $i > $latestMonth)) { $latestMonth = $i; }
-        }
-    }
-
     // KPIs that have monthly figures (configured and counted from HOSxP) — the trend chart and heatmap use these.
     $withSeries  = $kpiData->filter(fn ($i) => ($trends[$i['indicator']->code] ?? null) !== null);
     $trendFirst  = $attention->first()['indicator']->code ?? $withSeries->first()['indicator']->code ?? null;
@@ -45,9 +34,8 @@
 
 <div id="ov-root">
     @include('dashboard.overview.hero')
-    @include('dashboard.overview.filters')
 
-    <div class="ov-notice mb-4">
+    <div class="ov-notice mb-3">
         <span class="msi" aria-hidden="true">hourglass_top</span>
         <span>
             @if($attention->isNotEmpty())
@@ -57,25 +45,19 @@
             @else
                 ปีงบ {{ $year }} ({{ $periodLabel }}): ยังไม่มีตัวชี้วัดที่มีผลให้ตัดสิน
             @endif
-            @if($summary['na'] > 0) · <b>{{ $summary['na'] }} ตัวชี้วัด</b>ไม่มีข้อมูลในช่วงที่เลือก @endif
-            @if($notConfigured > 0) · <b>{{ $notConfigured }} ตัวชี้วัด</b>ยังไม่ตั้งค่ารหัสยา @endif
+            @if($smallCount > 0) · <b>{{ $smallCount }} ตัวชี้วัด</b>เคสน้อย (n &lt; {{ $smallSampleMin }}) ร้อยละแกว่งได้มาก @endif
+            @if($notConfigured > 0) <span data-not-configured-count>· <b>{{ $notConfigured }} ตัวชี้วัด</b>ยังไม่ตั้งค่ารหัสยา (<a href="{{ route('drug-code-sets.index') }}" class="underline">ตั้งค่า</a>)</span> @endif
         </span>
     </div>
 
-    @include('dashboard.overview.strip')
+    @include('dashboard.overview.counts')
 
-    <div class="ov-grid ov-row-3 mb-4">
+    <div class="ov-grid {{ $attention->isNotEmpty() ? 'ov-row-b' : '' }} mb-4" style="align-items:start">
+        @include('dashboard.overview.attention')
         @include('dashboard.overview.trend')
-        @include('dashboard.overview.donut')
-        @include('dashboard.overview.quick')
     </div>
 
     @include('dashboard.overview.table')
-
-    <div class="ov-grid ov-row-2">
-        @include('dashboard.overview.heatmap')
-        @include('dashboard.overview.attention')
-    </div>
 </div>
 
 @push('scripts')

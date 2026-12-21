@@ -14,6 +14,8 @@
             var isDesktop = window.innerWidth >= 992;
             var state = stored || (isDesktop ? 'open' : 'closed');
             document.documentElement.setAttribute('data-sidebar', state);
+            // Meeting mode (PCT): menu hidden, text larger. Remembered per browser, applied before paint.
+            if (localStorage.getItem('rduMeeting') === '1') document.documentElement.classList.add('meeting-mode');
         })();
     </script>
 </head>
@@ -211,6 +213,13 @@
                 <span class="msi sidebar-toggle-icon">menu_open</span>
             </button>
 
+            {{-- Meeting mode: for projecting the page at the PCT meeting. Esc leaves it. --}}
+            <button type="button" data-meeting-toggle aria-pressed="false"
+                    class="order-last md:order-none inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-white px-3 py-1.5 text-sm font-semibold text-violet-800 hover:bg-violet-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                <span class="msi" aria-hidden="true">present_to_all</span>
+                <span data-meeting-label class="hidden sm:inline">โหมดประชุม</span>
+            </button>
+
             {{-- Breadcrumb --}}
             <nav class="hidden sm:flex items-center gap-1.5 text-sm text-slate-500 min-w-0 flex-1" aria-label="breadcrumb">
                 <a href="{{ route('dashboard') }}" class="hover:text-blue-600 flex items-center gap-1 transition-colors flex-shrink-0">
@@ -315,9 +324,28 @@ function rduCloseSidebar() {
     document.documentElement.setAttribute('data-sidebar', 'closed');
     localStorage.setItem('rduSidebar', 'closed');
 }
-/* Close on Escape (helpful on mobile overlay) */
+/* Meeting mode: the class on <html> is set in <head>; this keeps the button, the storage and Esc in step with it. */
+function rduSetMeeting(on) {
+    var html = document.documentElement;
+    html.classList.toggle('meeting-mode', on);
+    try { localStorage.setItem('rduMeeting', on ? '1' : '0'); } catch (e) {}
+    document.querySelectorAll('[data-meeting-toggle]').forEach(function (b) {
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var label = b.querySelector('[data-meeting-label]');
+        if (label) label.textContent = on ? 'ออกจากโหมดประชุม (Esc)' : 'โหมดประชุม';
+    });
+}
+document.addEventListener('DOMContentLoaded', function () {
+    rduSetMeeting(document.documentElement.classList.contains('meeting-mode'));
+    document.querySelectorAll('[data-meeting-toggle]').forEach(function (b) {
+        b.addEventListener('click', function () { rduSetMeeting(!document.documentElement.classList.contains('meeting-mode')); });
+    });
+});
+/* Escape: leaves meeting mode first; otherwise closes the mobile menu */
 document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && window.innerWidth < 992) rduCloseSidebar();
+    if (e.key !== 'Escape') return;
+    if (document.documentElement.classList.contains('meeting-mode')) { rduSetMeeting(false); return; }
+    if (window.innerWidth < 992) rduCloseSidebar();
 });
 /* Auto-close on mobile when clicking a sidebar link */
 document.addEventListener('DOMContentLoaded', function () {
