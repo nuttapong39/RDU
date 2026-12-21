@@ -1,15 +1,15 @@
 @php
     $fontSvc     = app(\App\Services\FontService::class);
     $fontCurrent = $fontSvc->current();
-    $fontUrl     = $fontSvc->isCustomized()
-        ? $fontSvc->stylesheetUrl([$fontCurrent['sans'], $fontCurrent['mono']])
-        : $fontSvc->defaultStylesheetUrl();
+    // The default fonts are bundled (resources/css/fonts.css); Google Fonts is asked only for a font the hospital picked itself.
+    $fontUrl     = $fontSvc->stylesheetUrl(array_diff([$fontCurrent['sans'], $fontCurrent['mono']], [\App\Services\FontService::DEFAULT_SANS, \App\Services\FontService::DEFAULT_MONO]));
     $fontSansStack = $fontSvc->sansStack($fontCurrent['sans']);
     $fontMonoStack = $fontSvc->monoStack($fontCurrent['mono']);
 @endphp
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+@vite('resources/css/fonts.css')
 @if($fontUrl)
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="{{ $fontUrl }}" rel="stylesheet">
 @endif
 @php $fontScale = $fontSvc->scale(); @endphp

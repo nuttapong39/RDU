@@ -6,9 +6,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>เข้าสู่ระบบ | RDU Dashboard{{ $facility['configured'] ? ' - '.$facility['name'] : '' }}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Same violet as inside the system (resources/css/app.css --brand-*) */
 :root{--brand:#7c3aed;--brand-hover:#6d28d9;--brand-dark:#4c1d95;--ink:#1f2937;--muted:#4b5563;--line:#e5e7eb;--panel-line:#c9bafa}

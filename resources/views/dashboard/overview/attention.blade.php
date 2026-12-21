@@ -1,4 +1,5 @@
 @use('App\Support\OverviewChart')
+@use('App\Support\KpiLink')
 {{-- Every KPI short of its target, failures first, then furthest from the target. Omitted when there is none. --}}
 @if($attention->isNotEmpty())
     <section data-attention id="attention-list" class="ov-card" aria-labelledby="ov-attn-title">
@@ -8,7 +9,7 @@
         </div>
         @foreach($attention as $a)
             @php $ind = $a['indicator']; @endphp
-            <a href="{{ route('dashboard.kpi', $ind->code) }}" data-attention-item class="ov-li" title="{{ $ind->name }} — {{ $statusMeta[$a['status']]['label'] }}">
+            <a href="{{ KpiLink::to($ind->code) }}" data-attention-item class="ov-li" title="{{ $ind->name }} — {{ $statusMeta[$a['status']]['label'] }}">
                 <span class="ov-tile sm {{ $a['status'] }}"><span class="msi" aria-hidden="true">{{ $statusMeta[$a['status']]['icon'] }}</span></span>
                 <div class="tx">
                     <b><span style="font-family:var(--font-mono)">{{ $ind->code }}</span> · {{ $ind->shortName() }}</b>

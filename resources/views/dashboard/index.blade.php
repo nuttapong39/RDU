@@ -25,7 +25,7 @@
     $judged        = $summary['pass'] + $summary['warning'] + $summary['fail'];   // KPIs that have a verdict
     $passRate      = $judged > 0 ? (int) round($summary['pass'] * 100 / $judged) : 0;
     $smallCount    = $kpiData->where('small_sample', true)->count();
-    $periodLabel   = $month === 0 ? 'ทั้งปี' : 'เดือน'.$monthOptions[$month];
+    $periodLabel   = $quarter ? 'ไตรมาส '.$quarter : ($month === 0 ? 'ทั้งปี' : 'เดือน'.$monthOptions[$month]);
 
     // The KPI furthest on the wrong side of its target (failures and near-misses only).
     $worst = $attention->sortByDesc(fn ($a) => OverviewChart::gap((float) $a['percentage'], (float) $a['indicator']->target_value, $a['indicator']->target_direction))->first();

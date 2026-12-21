@@ -25,6 +25,7 @@ function init(root) {
         sets: {},
         filters: {}, // per set: {q, antibiotic, inactive}
         picked: {}, // per set: Set of icodes ticked on the left
+        checks: {}, // per set: the checker's findings, once "ตรวจทานชุดนี้" was pressed
     };
 
     Object.values(cfg.sets).forEach((s) => {
@@ -156,6 +157,13 @@ function init(root) {
                     <button type="button" data-save class="px-4 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer disabled:opacity-40 disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">บันทึก</button>
                 </div>
             </div>
+            ${s.checkable ? `<div data-check class="mb-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <button type="button" data-check-run class="px-3 py-1.5 rounded-lg text-sm font-medium border border-indigo-300 bg-white text-indigo-700 hover:bg-indigo-50 cursor-pointer disabled:opacity-40 disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">ตรวจทานชุดนี้</button>
+                    <span class="text-xs text-slate-600 min-w-0">ระบบเตือนยาที่น่าจะไม่ควรอยู่ในชุด หรือน่าจะขาดไป เภสัชกรเป็นผู้ตัดสิน และต้องกด “บันทึก” ก่อนผลตัวชี้วัดจึงเปลี่ยน</span>
+                </div>
+                <div data-check-result class="hidden mt-3" aria-live="polite"></div>
+            </div>` : ''}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div class="min-w-0">
                     <div class="text-xs font-semibold text-slate-600 mb-1.5">${isLab ? 'ค้นหารายการ Lab ใน HOSxP (อ่านอย่างเดียว)' : 'รายการยาใน HOSxP (อ่านอย่างเดียว)'}</div>
@@ -195,6 +203,17 @@ function init(root) {
         sec.querySelector('[data-add-picked]')?.addEventListener('click', () => {
             [...state.picked[s.key]].forEach((code) => addItem(s, code));
             state.picked[s.key].clear();
+            refreshSet(s);
+        });
+
+        sec.querySelector('[data-check-run]')?.addEventListener('click', () => runCheck(s));
+        sec.querySelector('[data-check-result]')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-check-act]');
+            if (!btn) return;
+            const { checkAct: act, code } = btn.dataset;
+            if (act === 'keep') { keepFinding(s, code, btn); return; }
+            if (act === 'remove') s.draft = s.draft.filter((i) => i.code !== code);
+            if (act === 'add') addItem(s, code);
             refreshSet(s);
         });
 
@@ -265,12 +284,88 @@ function init(root) {
         index === undefined ? s.draft.push(item) : s.draft.splice(index, 0, item);
     }
 
+    // ---------- the checker (DrugCodeSetChecker): it warns, the pharmacist decides ----------
+    const CHECK_GROUPS = [
+        ['not_antibiotic', 'ไม่ใช่ยาปฏิชีวนะ แต่อยู่ในชุด', 'remove', 'เอาออกจากชุด'],
+        ['topical', 'ยาปฏิชีวนะหยอดหรือป้ายตา/หู อยู่ในชุด', 'remove', 'เอาออกจากชุด'],
+        ['missing', 'ยาปฏิชีวนะที่ยังใช้อยู่ แต่ไม่อยู่ในชุด', 'add', 'เพิ่มเข้าชุด'],
+    ];
+
+    async function runCheck(s) {
+        const sec = body.querySelector(`[data-set="${esc(s.key)}"]`);
+        const btn = sec.querySelector('[data-check-run]');
+        btn.disabled = true;
+        try {
+            const res = await fetch(cfg.urls.check.replace('__SET__', s.key), { headers: { Accept: 'application/json' } });
+            if (!res.ok) throw new Error('check');
+            state.checks[s.key] = (await res.json()).findings;
+            renderCheck(s);
+        } catch {
+            toast.fire({ icon: 'error', title: 'ตรวจทานไม่สำเร็จ ลองใหม่อีกครั้ง' });
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    // The draft counts: a drug already taken out (or put in) of the draft is not shown as still needing it.
+    function renderCheck(s) {
+        const sec = body.querySelector(`[data-set="${esc(s.key)}"]`);
+        const box = sec?.querySelector('[data-check-result]');
+        if (!box || !state.checks[s.key]) return;
+
+        const inDraft = new Set(s.draft.map((i) => i.code));
+        const open = state.checks[s.key].filter((f) => (f.kind === 'missing' ? !inDraft.has(f.code) : inDraft.has(f.code)));
+        box.classList.remove('hidden');
+
+        if (open.length === 0) {
+            box.innerHTML = '<p class="text-sm text-emerald-700">ไม่พบรายการที่น่าสงสัยแล้ว</p>';
+            return;
+        }
+
+        box.innerHTML = CHECK_GROUPS.map(([kind, title, act, actLabel]) => {
+            const rows = open.filter((f) => f.kind === kind);
+            if (!rows.length) return '';
+
+            return `<div class="mb-3 last:mb-0">
+                <div class="text-xs font-semibold text-slate-700 mb-1">${esc(title)} <span class="tabular-nums text-slate-500">(${rows.length})</span></div>
+                <ul class="divide-y divide-indigo-100 rounded-lg border border-indigo-100 bg-white">${rows.map((f) => `
+                    <li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-sm text-slate-800 break-words">${esc(f.name)}${f.active ? '' : ' <span class="text-xs text-slate-500">(ยกเลิกแล้ว)</span>'}</div>
+                            <div class="text-xs text-slate-500">รหัส ${esc(f.code)}</div>
+                        </div>
+                        <button type="button" data-check-act="${act}" data-code="${esc(f.code)}" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-indigo-300 text-indigo-700 hover:bg-indigo-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">${actLabel}</button>
+                        <button type="button" data-check-act="keep" data-code="${esc(f.code)}" class="px-2.5 py-1 rounded-lg text-xs border border-slate-300 text-slate-600 hover:bg-slate-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">คงไว้</button>
+                    </li>`).join('')}
+                </ul>
+            </div>`;
+        }).join('');
+    }
+
+    async function keepFinding(s, code, btn) {
+        btn.disabled = true;
+        try {
+            const res = await fetch(cfg.urls.checkKeep.replace('__SET__', s.key), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': token },
+                body: JSON.stringify({ code }),
+            });
+            if (!res.ok) throw new Error('keep');
+            state.checks[s.key] = state.checks[s.key].filter((f) => f.code !== code);
+            renderCheck(s);
+        } catch {
+            btn.disabled = false;
+            toast.fire({ icon: 'error', title: 'บันทึกว่าคงไว้ไม่สำเร็จ ลองใหม่อีกครั้ง' });
+        }
+    }
+
     // ---------- rendering of one set ----------
     function refreshSet(s) {
         renderLeft(s);
         renderRight(s);
         refreshHeader(s);
         renderTabs();
+        renderCheck(s);
     }
 
     function refreshHeader(s) {

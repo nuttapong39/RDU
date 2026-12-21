@@ -205,6 +205,20 @@ class FacilityProfileTest extends TestCase
         Storage::disk('local')->assertExists($second);
     }
 
+    public function test_a_logo_that_cannot_be_written_is_reported_and_nothing_else_is_saved(): void
+    {
+        // The private disk does not throw on a failed write (throw=false), it returns false: that used to go unnoticed.
+        $disk = \Mockery::mock(\Illuminate\Contracts\Filesystem\Filesystem::class);
+        $disk->shouldReceive('put')->andReturn(false);
+        Storage::set('local', $disk);
+
+        $this->actingAs($this->admin())->post(route('admin.facility.update'), $this->valid() + ['logo' => $this->png()])
+            ->assertSessionHasErrors('logo');
+
+        $this->assertSame('', $this->facility()->profile()['name']);
+        $this->assertNull(\App\Models\Setting::getValue('facility.logo'));
+    }
+
     // ---- what the pages show ----
 
     public function test_without_a_facility_the_pages_name_no_hospital(): void

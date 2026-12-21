@@ -1,4 +1,5 @@
 @use('App\Support\OverviewChart')
+@use('App\Support\KpiLink')
 {{-- Every KPI as one row. A row is a single link (data-kpi-card) to the KPI page; the filters and tabs hide rows in the browser. --}}
 <section class="ov-card mb-4" aria-labelledby="ov-table-title">
     <div class="ov-card-h">
@@ -31,7 +32,7 @@
             @endphp
 
             @if($status === 'not_configured')
-                <a href="{{ route('dashboard.kpi', $ind->code) }}" data-kpi-card="{{ $ind->code }}" data-not-configured class="ov-row" {!! $attrs !!}>
+                <a href="{{ KpiLink::to($ind->code) }}" data-kpi-card="{{ $ind->code }}" data-not-configured class="ov-row" {!! $attrs !!}>
                     <span><span class="code">{{ $ind->code }}</span></span>
                     <span class="min-w-0"><span class="ov-clamp2 font-semibold text-sm" title="{{ $ind->name }}">{{ $ind->shortName() }}</span></span>
                     <span class="text-sm text-slate-500">ยังไม่ได้ตั้งค่ารหัสยาของตัวชี้วัดนี้</span>
@@ -44,7 +45,7 @@
                 @continue
             @endif
 
-            <a href="{{ route('dashboard.kpi', $ind->code) }}" data-kpi-card="{{ $ind->code }}" class="ov-row" {!! $attrs !!}>
+            <a href="{{ KpiLink::to($ind->code) }}" data-kpi-card="{{ $ind->code }}" class="ov-row" {!! $attrs !!}>
                 <span><span class="code">{{ $ind->code }}</span></span>
                 <span class="min-w-0">
                     <span class="ov-clamp2 font-semibold text-sm" title="{{ $ind->name }}">{{ $ind->shortName() }}</span>

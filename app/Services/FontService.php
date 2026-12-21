@@ -90,12 +90,6 @@ class FontService
         Cache::forget('rdu.fonts.settings');
     }
 
-    /** The stylesheet the layouts used before fonts became configurable (kept byte-identical). */
-    public function defaultStylesheetUrl(): string
-    {
-        return 'https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap';
-    }
-
     /** Google Fonts CSS2 URL for the given families, or null when none are known. */
     public function stylesheetUrl(array $families): ?string
     {

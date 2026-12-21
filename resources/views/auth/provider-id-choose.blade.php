@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>เลือกบัญชี | RDU Dashboard{{ $facility['configured'] ? ' - '.$facility['name'] : '' }}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+@vite('resources/css/fonts.css')
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#1f2937;line-height:1.6;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;

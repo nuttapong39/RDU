@@ -56,6 +56,8 @@ class FacilityController extends Controller
             $this->facility->save($data, $request->file('logo'));
         } catch (\InvalidArgumentException) {
             return back()->withInput()->withErrors(['logo' => 'ไฟล์นี้ไม่ใช่รูปภาพ PNG, JPG หรือ WebP']);
+        } catch (\RuntimeException) {
+            return back()->withInput()->withErrors(['logo' => 'บันทึกโลโก้ไม่สำเร็จ เซิร์ฟเวอร์เขียนไฟล์ลงโฟลเดอร์ storage/app/private/facility ไม่ได้ กรุณาแจ้งผู้ดูแลเครื่องให้ตรวจสิทธิ์โฟลเดอร์']);
         }
 
         if (array_key_exists('registry_enabled', $data)) {

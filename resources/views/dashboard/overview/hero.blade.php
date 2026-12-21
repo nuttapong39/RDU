@@ -42,15 +42,23 @@
                 <option value="{{ $y }}" @selected($y === $year)>ปีงบ {{ $y }}</option>
             @endforeach
         </select>
+        {{-- A quarter and a month exclude each other: choosing one clears the other. --}}
+        <label for="filter-quarter" class="sr-only">ไตรมาส</label>
+        <select id="filter-quarter" name="quarter" class="ov-sel" onchange="this.form.month.value = 0">
+            <option value="" @selected(! $quarter)>ไม่เลือกไตรมาส</option>
+            @foreach([1, 2, 3, 4] as $q)
+                <option value="{{ $q }}" @selected($quarter === $q)>ไตรมาส {{ $q }}</option>
+            @endforeach
+        </select>
         <div class="row">
             <label for="filter-month" class="sr-only">เดือน</label>
-            <select id="filter-month" name="month" class="ov-sel" style="flex:1">
-                <option value="0" @selected($month === 0)>ทั้งปี</option>
+            <select id="filter-month" name="month" class="ov-sel" style="flex:1" onchange="this.form.quarter.value = ''">
+                <option value="0" @selected(! $quarter && $month === 0)>ทั้งปี</option>
                 @foreach($monthOptions as $num => $name)
-                    <option value="{{ $num }}" @selected($num === $month)>{{ $name }}</option>
+                    <option value="{{ $num }}" @selected(! $quarter && $num === $month)>{{ $name }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="ov-btn"><span class="msi" aria-hidden="true">refresh</span>รีเฟรช</button>
+            <button type="submit" class="ov-btn"><span class="msi" aria-hidden="true">check</span>แสดงผล</button>
         </div>
     </form>
 </section>

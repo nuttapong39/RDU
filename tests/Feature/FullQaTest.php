@@ -122,7 +122,7 @@ class FullQaTest extends TestCase
             ->assertOk()
             ->assertSee('name="year"', false)
             ->assertSee('name="month"', false)
-            ->assertSee('รีเฟรช', false);
+            ->assertSee('name="quarter"', false);
     }
 
     public function test_dashboard_filter_reflects_chosen_year(): void

@@ -491,8 +491,17 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{{-- Served by the app itself (copied to public/vendor by the build), so the page works with no internet --}}
+<script src="{{ asset('vendor/sweetalert2.all.min.js') }}"></script>
+<script src="{{ asset('vendor/chart.umd.js') }}"></script>
+<script>
+// The top of a % axis: just above the highest value or the target, rounded to 10 — a KPI that stays near 20%
+// was drawn on a 0–100 axis and looked flat. Never above 100.
+window.rduPctMax = function (values, target) {
+    const top = Math.max(Number(target) || 0, ...values.filter(v => v !== null && v !== undefined && !isNaN(v)).map(Number));
+    return Math.min(100, Math.max(10, Math.ceil(top * 1.18 / 10) * 10));
+};
+</script>
 @if($ind->code === 'KPI03')
 <script>
 (function () {
@@ -644,7 +653,7 @@
             scales: {
                 x: { ticks: { font: { family: (window.RDU_FONT_SANS || 'Sarabun, sans-serif'), size: Math.round(11 * (window.RDU_FONT_SCALE || 1)) } }, grid: { color: 'rgba(0,0,0,0.04)' } },
                 y: {
-                    type: 'linear', position: 'left', min: 0, max: 100,
+                    type: 'linear', position: 'left', min: 0, max: rduPctMax(values, target),
                     ticks: { callback: v => v + '%', font: { family: (window.RDU_FONT_SANS || 'Sarabun, sans-serif'), size: Math.round(11 * (window.RDU_FONT_SCALE || 1)) } },
                     grid: { color: 'rgba(0,0,0,0.05)' },
                 },
@@ -721,7 +730,7 @@
             },
             scales: {
                 x: { ticks: { font: { family: (window.RDU_FONT_SANS || 'Sarabun, sans-serif'), size: Math.round(11 * (window.RDU_FONT_SCALE || 1)) } }, grid: { color: 'rgba(0,0,0,0.04)' } },
-                y: { min: 0, max: 100, ticks: { callback: v => v + '%', font: { family: (window.RDU_FONT_SANS || 'Sarabun, sans-serif'), size: Math.round(11 * (window.RDU_FONT_SCALE || 1)) } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                y: { min: 0, max: rduPctMax(cumPct, target), ticks: { callback: v => v + '%', font: { family: (window.RDU_FONT_SANS || 'Sarabun, sans-serif'), size: Math.round(11 * (window.RDU_FONT_SCALE || 1)) } }, grid: { color: 'rgba(0,0,0,0.05)' } },
             },
         },
     });
@@ -1075,7 +1084,7 @@
                         },
                         grid: { display: false },
                     },
-                    y: { min: 0, max: 100, ticks: { callback: v => v + '%', font: { family: fontSans, size: fontPx(11) } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    y: { min: 0, max: rduPctMax(bars.map(b => b.pct), target), ticks: { callback: v => v + '%', font: { family: fontSans, size: fontPx(11) } }, grid: { color: 'rgba(0,0,0,0.05)' } },
                 },
             },
         });

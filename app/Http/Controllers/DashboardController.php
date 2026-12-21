@@ -30,13 +30,17 @@ class DashboardController extends Controller
     public function index(Request $request): View
     {
         $year  = $this->sanitizeYear((int) $request->input('year',  $this->calcService->currentFiscalYear()));
-        $month = $this->sanitizeMonth((int) $request->input('month', 0));
+        // A quarter excludes a month, as on the KPI page.
+        $quarter = $this->sanitizeQuarter($request->input('quarter'));
+        $month   = $quarter ? 0 : $this->sanitizeMonth((int) $request->input('month', 0));
 
         $indicators = RduIndicator::active()->ordered()->get();
-        $kpiData    = $this->calcService->getOrCalculateMany($indicators, $year, $month);
+        $kpiData    = $quarter
+            ? $this->calcService->getOrCalculateManyForQuarter($indicators, $year, $quarter)
+            : $this->calcService->getOrCalculateMany($indicators, $year, $month);
 
         // The login page shows the current fiscal year's whole-year statuses (CONTEXT.md: ภาพสถานะล่าสุด).
-        if ($year === $this->calcService->currentFiscalYear() && $month === 0) {
+        if ($year === $this->calcService->currentFiscalYear() && $month === 0 && ! $quarter) {
             $this->statusSnapshot->record($year, $kpiData);
         }
 
@@ -72,6 +76,7 @@ class DashboardController extends Controller
             'fiscalMonths'   => $this->fiscalMonthLabels($year),
             'year'           => $year,
             'month'          => $month,
+            'quarter'        => $quarter,
             'yearOptions'    => $this->calcService->fiscalYearOptions(4),
             'monthOptions'   => RduCalculationService::thaiMonths(),
         ]);

@@ -19,5 +19,12 @@
     },
     "allowScripts": {
         "esbuild@0.28.2": true
+    },
+    "dependencies": {
+        "@fontsource/fira-code": "^5.3.1",
+        "@fontsource/ibm-plex-sans-thai": "^5.3.1",
+        "@fontsource/sarabun": "^5.3.1",
+        "chart.js": "^4.4.0",
+        "material-symbols": "^0.51.0"
     }
 }

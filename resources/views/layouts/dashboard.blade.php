@@ -6,7 +6,6 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — RDU Dashboard</title>
     @include('partials.fonts')
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- Sidebar state — set before render to avoid FOUC --}}
     <script>
@@ -24,6 +23,9 @@
     $userName   = auth()->user()?->name ?? 'Guest';
     $userInitial = strtoupper(mb_substr($userName, 0, 1));
     $userEmail   = auth()->user()?->email ?? '';
+    // What the person can do here, not a job title: an admin, someone an admin allowed to edit drug code sets, or anyone else.
+    $userRole    = Gate::allows('manage-settings') ? 'ผู้ดูแลระบบ'
+        : (\App\Services\DrugCodeSetService::userCanEdit(auth()->user()) ? 'ผู้ตั้งค่ารหัสยา' : 'ผู้ใช้งาน');
 @endphp
 
 {{-- ============ SIDEBAR OVERLAY (shown when open on mobile) ============ --}}
@@ -107,7 +109,7 @@
                                         default   => ['bg-slate-300', 'ไม่มีข้อมูล'],
                                     };
                                 @endphp
-                                <a href="{{ route('dashboard.kpi', $item['indicator']->code) }}"
+                                <a href="{{ \App\Support\KpiLink::to($item['indicator']->code) }}"
                                    title="{{ $item['indicator']->code }} — {{ $item['indicator']->name }}"
                                    class="flex items-start gap-2.5 px-3 py-2 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500
                                           {{ $isActive ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
@@ -225,20 +227,15 @@
                     <div id="tbDate" class="text-xs font-semibold text-blue-600">—</div>
                     <div id="tbTime" class="text-[.68rem] text-slate-500 tabular-nums">—</div>
                 </div>
-                <button type="button"
-                        class="w-9 h-9 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-blue-600 flex items-center justify-center cursor-pointer transition-colors relative"
-                        aria-label="การแจ้งเตือน" title="การแจ้งเตือน">
-                    <span class="msi">notifications</span>
-                </button>
                 <div class="hidden sm:flex items-center gap-2 px-2 py-1 rounded-lg border border-transparent">
                     <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center text-white text-xs font-bold flex-shrink-0 select-none">
                         {{ $userInitial }}
                     </div>
                     <div class="hidden md:block leading-tight">
                         <div class="text-xs font-semibold text-slate-800">{{ $userName }}</div>
-                        <div class="text-[.68rem] text-slate-500 flex items-center gap-1">
+                        <div class="text-[.68rem] text-slate-500 flex items-center gap-1" data-user-role="{{ $userRole }}">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-                            เจ้าหน้าที่ระบบ
+                            {{ $userRole }}
                         </div>
                     </div>
                 </div>

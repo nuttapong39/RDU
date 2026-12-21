@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* The icon font, from the app itself (not Google Fonts), so icons show with no internet. */
+@import 'material-symbols/outlined.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -50,7 +52,7 @@
 
 /* ==========================================================================
    MATERIAL SYMBOLS OUTLINED — icon system
-   Load via: <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:..."/>
+   The font comes from the `material-symbols` package, imported at the top of this file.
    ========================================================================== */
 .msi {
     font-family: 'Material Symbols Outlined';

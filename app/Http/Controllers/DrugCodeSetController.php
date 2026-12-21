@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\DrugCodeSetConflictException;
 use App\Models\AuditLog;
+use App\Models\DrugCodeSetCheck;
 use App\Models\RduIndicator;
+use App\Services\DrugCodeSetChecker;
 use App\Services\DrugCodeSetService;
 use App\Services\RduQueryService;
 use App\Support\DrugCodeSetRegistry;
@@ -19,7 +21,7 @@ class DrugCodeSetController extends Controller
     /** A drug code or lab item code: plain characters only, because codes end up inside SQL lists. */
     private const CODE_PATTERN = '/^[A-Za-z0-9._-]{1,30}$/';
 
-    public function __construct(private DrugCodeSetService $sets, private RduQueryService $query) {}
+    public function __construct(private DrugCodeSetService $sets, private RduQueryService $query, private DrugCodeSetChecker $checker) {}
 
     public function index(): View
     {
@@ -51,6 +53,48 @@ class DrugCodeSetController extends Controller
     public function catalog(): JsonResponse
     {
         return response()->json(['drugs' => $this->query->drugCatalog()]);
+    }
+
+    /**
+     * Drugs in or missing from a set that look wrong (DrugCodeSetChecker), minus the ones a pharmacist chose to keep.
+     * It looks at the saved set; the page hides what the unsaved draft has already fixed.
+     */
+    public function check(string $set): JsonResponse
+    {
+        abort_unless($this->checker->checks($set), 404);
+
+        return response()->json(['findings' => $this->checker->findings(
+            $set,
+            $this->query->drugCatalog(),
+            $this->sets->codes($set),
+            DrugCodeSetCheck::where('set_key', $set)->pluck('code')->all(),
+        )]);
+    }
+
+    /** "คงไว้": the pharmacist looked at this drug and leaves it as it is, so the checker stops raising it. */
+    public function keep(Request $request, string $set): JsonResponse
+    {
+        abort_unless($this->checker->checks($set), 404);
+
+        $data = $request->validate(['code' => ['required', 'string', 'regex:'.self::CODE_PATTERN]]);
+
+        if ($this->unknownCodes(DrugCodeSetRegistry::KIND_DRUG, [$data['code']]) !== []) {
+            return response()->json(['message' => 'ไม่พบรหัสนี้ในฐานข้อมูลโรงพยาบาล'], 422);
+        }
+
+        // insertOrIgnore, not firstOrCreate: a double click sends two requests and the second must not hit the unique index.
+        $created = DrugCodeSetCheck::query()->insertOrIgnore([
+            'set_key' => $set, 'code' => $data['code'], 'user_id' => $request->user()->id, 'created_at' => now(), 'updated_at' => now(),
+        ]) > 0;
+
+        if ($created) {
+            AuditLog::record('drug_code_set.check_keep', [
+                'subject'   => "drug_code_set:{$set}",
+                'new_value' => ['code' => $data['code']],
+            ]);
+        }
+
+        return response()->json(['message' => 'บันทึกว่าคงไว้แล้ว']);
     }
 
     /** Lab items matching a search, for choosing the eGFR lab item. */
@@ -214,6 +258,8 @@ class DrugCodeSetController extends Controller
                 'labItems' => route('drug-code-sets.lab-items'),
                 'update'   => route('drug-code-sets.update', ['set' => '__SET__']),
                 'kpiActive' => route('drug-code-sets.kpi-active', ['code' => '__KPI__']),
+                'check'     => route('drug-code-sets.check', ['set' => '__SET__']),
+                'checkKeep' => route('drug-code-sets.check-keep', ['set' => '__SET__']),
             ],
             'kpis' => $kpis->map(fn (array $row) => [
                 'code'       => $row['indicator']->code,
@@ -233,6 +279,7 @@ class DrugCodeSetController extends Controller
                     'max'       => $def['max'],
                     'kpis'      => $def['kpis'],
                     'version'   => $this->sets->version($key),
+                    'checkable' => $this->checker->checks($key),
                     'items'     => collect($this->sets->items($key))
                         ->map(fn ($attr, $code) => ['code' => (string) $code, 'attribute' => $attr])->values()->all(),
                 ]];

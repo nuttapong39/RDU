@@ -97,6 +97,7 @@ class FacilityProfileService
      *
      * @param  array{name: string, short_name: string, province_code: string, hospcode: ?string, contact_unit?: ?string, contact_phone?: ?string}  $data
      * @throws \InvalidArgumentException when the logo is not a PNG/JPEG/WebP image
+     * @throws \RuntimeException when the logo cannot be written to the storage folder (nothing is saved then)
      */
     public function save(array $data, ?UploadedFile $logo = null): void
     {
@@ -197,7 +198,12 @@ class FacilityProfileService
         }
 
         $path = self::LOGO_DIR.'/'.Str::random(40).'.'.$ext;
-        Storage::disk('local')->put($path, $bytes);
+        // The private disk is set not to throw, so a folder the web server cannot write to shows up only as `false`.
+        if (! Storage::disk('local')->put($path, $bytes)) {
+            Log::warning('Facility logo could not be written', ['path' => $path]);
+
+            throw new \RuntimeException('Logo could not be written to storage.');
+        }
 
         if ($persist) {
             Setting::putValue('facility.logo', $path);
