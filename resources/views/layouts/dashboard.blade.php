@@ -35,7 +35,7 @@
         {{-- Brand Header --}}
         <div class="px-4 py-4 border-b border-slate-200 flex-shrink-0">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ring-1 ring-slate-200 bg-white p-0.5">
+                <div class="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0 ring-1 ring-slate-200 bg-white p-0.5">
                     <x-facility-logo :facility="$facility" class="w-full h-full object-contain rounded-full" />
                 </div>
                 <div class="min-w-0">

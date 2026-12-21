@@ -23,10 +23,10 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 
 /* Which system, of which hospital */
 .identity{background:linear-gradient(165deg,#e6defd,#d3c4fb);border-right:1px solid var(--panel-line);padding:44px 40px;
   display:flex;flex-direction:column;align-items:center;text-align:center}
-.logo{width:104px;height:104px;flex:none;border-radius:50%;background:#fff;border:1px solid #ddd6fe;padding:6px;display:grid;place-items:center;overflow:hidden}
+.logo{width:160px;height:160px;flex:none;border-radius:50%;background:#fff;border:1px solid #ddd6fe;padding:8px;display:grid;place-items:center;overflow:hidden}
 .logo img,.logo svg{width:100%;height:100%;object-fit:contain;border-radius:50%}
 .hospital{font-size:20px;font-weight:600;margin-top:16px;color:var(--brand-dark)}
-.rule{width:48px;height:3px;background:var(--brand);border-radius:2px;margin:20px 0}
+.rule{width:80px;height:3px;background:var(--brand);border-radius:2px;margin:20px 0}
 .identity h1{font-size:25px;font-weight:700;line-height:1.4;color:var(--brand-dark)}
 .en{font-size:12.5px;letter-spacing:1.2px;text-transform:uppercase;color:#5b21b6;margin-top:6px}
 .lead{font-size:14px;color:#374151;margin-top:16px;max-width:380px}
@@ -79,7 +79,7 @@ footer{border-top:1px solid var(--line);background:#fff;padding:10px 20px;displa
   main{padding:0;align-items:stretch}
   .panel{grid-template-columns:1fr;border:0;border-radius:0;box-shadow:none;align-content:start}
   .identity{padding:24px 20px;border-right:0;border-bottom:1px solid var(--panel-line)}
-  .logo{width:72px;height:72px}
+  .logo{width:104px;height:104px;padding:6px}
   .hospital{font-size:17px;margin-top:10px}
   .rule{margin:12px 0}
   .identity h1{font-size:19px}

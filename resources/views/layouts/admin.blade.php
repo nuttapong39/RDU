@@ -15,7 +15,7 @@
 <div class="w-full max-w-6xl grid md:grid-cols-[320px_minmax(0,1fr)] bg-white md:rounded-2xl md:border border-slate-200 md:shadow-xl overflow-hidden md:min-h-[600px]">
 
     <aside class="bg-gradient-to-br from-violet-100 to-violet-300 px-5 py-7">
-        <div class="w-[72px] h-[72px] mx-auto mb-3 rounded-full bg-white border border-violet-200 p-1.5 grid place-items-center overflow-hidden">
+        <div class="w-[104px] h-[104px] mx-auto mb-3 rounded-full bg-white border border-violet-200 p-1.5 grid place-items-center overflow-hidden">
             <x-facility-logo :facility="$facility" class="w-full h-full object-contain rounded-full" />
         </div>
         <div class="text-center text-lg font-bold text-violet-900">ตัวช่วยติดตั้ง</div>
