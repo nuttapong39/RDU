@@ -144,5 +144,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Admins always may; other users only when an admin granted it (admin/drug-code-editors).
         Gate::define('edit-drug-code-sets', fn ($user) => DrugCodeSetService::userCanEdit($user));
+
+        // Recording a case review or an improvement plan: only people an admin granted, admins included (docs/adr/0009).
+        Gate::define('review-cases', fn ($user) => \App\Models\CaseReviewer::allows($user));
     }
 }

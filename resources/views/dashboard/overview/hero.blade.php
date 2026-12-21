@@ -12,6 +12,7 @@
             <span><span class="msi" aria-hidden="true">database</span> ข้อมูลจาก HOSxP · อัปเดตทุก 1 ชั่วโมง</span>
         </div>
         <div class="ov-chips">
+            <a class="ov-chip" href="{{ route('cases.index', \App\Support\KpiLink::period(request()->query())) }}"><span class="msi" aria-hidden="true">fact_check</span>เคสที่ต้องทบทวน</a>
             <a class="ov-chip" href="{{ route('dashboard.counting-methods') }}"><span class="msi" aria-hidden="true">menu_book</span>วิธีนับ</a>
             <a class="ov-chip" href="{{ route('drug-code-sets.index') }}"><span class="msi" aria-hidden="true">medication</span>ตั้งค่ารหัสยา</a>
         </div>

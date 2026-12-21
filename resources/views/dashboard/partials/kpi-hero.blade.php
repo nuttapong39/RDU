@@ -56,6 +56,10 @@
                 <span class="msi text-[1.2rem]" aria-hidden="true">menu_book</span>
                 <span>วิธีนับ</span>
             </button>
+            <a href="{{ \App\Support\KpiLink::cases($item['indicator']->code) }}" class="kpi-btn" data-cases-link>
+                <span class="msi text-[1.2rem]" aria-hidden="true">fact_check</span>
+                <span>เคสที่ต้องทบทวน</span>
+            </a>
             <button type="button" id="hdcCompareBtn" class="kpi-btn kpi-btn-hdc" title="เทียบข้อมูลกับ HDC" aria-haspopup="dialog" aria-controls="hdcModal">
                 <img src="{{ asset('images/hdc-logo.png') }}" alt="" width="69" height="28">
                 <span>เทียบ HDC</span>

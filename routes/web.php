@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CaseReviewerController;
 use App\Http\Controllers\Admin\DatabaseConfigController;
 use App\Http\Controllers\Admin\DrugCodeEditorController;
 use App\Http\Controllers\Admin\FacilityController;
@@ -8,11 +9,13 @@ use App\Http\Controllers\Admin\FontConfigController;
 use App\Http\Controllers\Admin\ProviderIdController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ProviderIdLoginController;
+use App\Http\Controllers\CaseController;
 use App\Http\Controllers\CountingMethodController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DrugCodeSetController;
 use App\Http\Controllers\FacilityLogoController;
 use App\Http\Controllers\HdcComparisonController;
+use App\Http\Controllers\PlanController;
 use App\Http\Controllers\SetupController;
 use Illuminate\Support\Facades\Route;
 
@@ -64,6 +67,16 @@ Route::middleware('auth')->group(function () {
         Route::put('/dashboard/drug-code-sets/{set}', [DrugCodeSetController::class, 'update'])->name('drug-code-sets.update');
     });
     Route::get('/dashboard/counting-methods', [CountingMethodController::class, 'index'])->name('dashboard.counting-methods');
+
+    // Cases to review and improvement plans (docs/adr/0009): everyone signed in may look; recording needs the grant.
+    Route::get('/dashboard/cases', [CaseController::class, 'index'])->name('cases.index');
+    Route::get('/dashboard/cases/{code}', [CaseController::class, 'show'])->name('cases.show');
+    Route::get('/dashboard/plans', [PlanController::class, 'index'])->name('plans.index');
+    Route::middleware('can:review-cases')->group(function () {
+        Route::post('/dashboard/cases/{code}/reviews', [CaseController::class, 'review'])->name('cases.review');
+        Route::post('/dashboard/plans', [PlanController::class, 'store'])->name('plans.store');
+        Route::put('/dashboard/plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
+    });
 });
 
 // ---- Admin (auth required) ----
@@ -85,6 +98,9 @@ Route::middleware(['auth', 'can:manage-settings'])->prefix('admin')->name('admin
         Route::get('/installations', [InstallationController::class, 'index'])->name('installations.index');
         Route::post('/installations/visibility', [InstallationController::class, 'visibility'])->name('installations.visibility');
     });
+    Route::get('/case-reviewers', [CaseReviewerController::class, 'index'])->name('case-reviewers.index');
+    Route::post('/case-reviewers', [CaseReviewerController::class, 'store'])->name('case-reviewers.store');
+    Route::delete('/case-reviewers/{reviewer}', [CaseReviewerController::class, 'destroy'])->name('case-reviewers.destroy');
     Route::get('/drug-code-editors', [DrugCodeEditorController::class, 'index'])->name('drug-code-editors.index');
     Route::post('/drug-code-editors', [DrugCodeEditorController::class, 'store'])->name('drug-code-editors.store');
     Route::delete('/drug-code-editors/{editor}', [DrugCodeEditorController::class, 'destroy'])->name('drug-code-editors.destroy');

@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Concerns\SanitizesDateParams;
+use App\Models\AuditLog;
+use App\Models\CaseReview;
+use App\Models\RduIndicator;
+use App\Services\CaseReviewService;
+use App\Services\DrugCodeSetService;
+use App\Services\RduCalculationService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\View\View;
+
+/**
+ * The cases of a KPI a pharmacist should look at, and the verdict on each (CONTEXT.md: เคสที่ต้องทบทวน, ผลการทบทวนเคส).
+ * Anyone signed in may look (docs/adr/0009); only people an admin granted may record. A verdict never moves a KPI figure.
+ */
+class CaseController extends Controller
+{
+    use SanitizesDateParams;
+
+    private const PER_PAGE = 50;
+
+    public function __construct(
+        private CaseReviewService $cases,
+        private RduCalculationService $calc,
+        private DrugCodeSetService $drugSets,
+    ) {}
+
+    /** Choose a KPI: those short of their target first. */
+    public function index(Request $request): View
+    {
+        [$year, $month, $quarter] = $this->period($request);
+        $indicators = RduIndicator::active()->ordered()->get();
+        $items = $quarter
+            ? $this->calc->getOrCalculateManyForQuarter($indicators, $year, $quarter)
+            : $this->calc->getOrCalculateMany($indicators, $year, $month);
+
+        $rank = ['fail' => 0, 'warning' => 1, 'pass' => 2, 'na' => 3, 'not_configured' => 4];
+
+        return view('dashboard.cases.index', [
+            'items'   => $items->sortBy(fn ($i) => $rank[$i['status']] ?? 5)->values(),
+            'year'    => $year, 'month' => $month, 'quarter' => $quarter,
+        ]);
+    }
+
+    public function show(Request $request, string $code): View
+    {
+        $indicator = RduIndicator::active()->where('code', strtoupper($code))->firstOrFail();
+        [$year, $month, $quarter] = $this->period($request);
+
+        // A KPI with no drug code set, or one still read from HDC, has no case rows to list.
+        $available = $this->drugSets->isKpiConfigured($indicator->code) && $indicator->hasHosxpQuery();
+        $cases     = $available ? $this->cases->cases($indicator, $year, $month, $quarter) : collect();
+
+        $page      = max(1, (int) $request->input('page', 1));
+        $paginator = new LengthAwarePaginator(
+            $cases->forPage($page, self::PER_PAGE)->values(), $cases->count(), self::PER_PAGE, $page,
+            ['path' => $request->url(), 'query' => $request->except('page')]
+        );
+        $reviews = CaseReview::where('kpi_code', $indicator->code)->whereIn('case_key', $paginator->pluck('key'))->get()->keyBy('case_key');
+
+        // Who opened which list, never which patients (the page itself carries the HN, the log does not).
+        if ($page === 1) {
+            AuditLog::record('case_list.view', [
+                'subject'   => $indicator->code,
+                'new_value' => ['year' => $year, 'month' => $month, 'quarter' => $quarter, 'cases' => $cases->count()],
+            ]);
+        }
+
+        return view('dashboard.cases.show', [
+            'indicator' => $indicator, 'available' => $available, 'cases' => $paginator, 'total' => $cases->count(),
+            'reviews'   => $reviews, 'year' => $year, 'month' => $month, 'quarter' => $quarter,
+            'wantsDrug' => ! $indicator->receivingDrugIsGood(),
+            'tally'     => CaseReview::where('kpi_code', $indicator->code)->whereIn('case_key', $cases->pluck('key'))->selectRaw('result, count(*) as n')->groupBy('result')->pluck('n', 'result'),
+        ]);
+    }
+
+    public function review(Request $request, string $code): JsonResponse
+    {
+        $indicator = RduIndicator::active()->where('code', strtoupper($code))->firstOrFail();
+
+        $data = $request->validate([
+            'case_key' => ['required', 'string', 'max:30', 'regex:/^[A-Za-z0-9-]+$/'],
+            'result'   => ['required', 'in:'.implode(',', array_keys(CaseReview::RESULTS))],
+            'note'     => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        // Only a case that is on the KPI's list for the period being looked at (a HN or a made-up number is not).
+        [$year, $month, $quarter] = $this->period($request);
+        if (! $this->cases->cases($indicator, $year, $month, $quarter)->contains('key', $data['case_key'])) {
+            return response()->json(['message' => 'เคสนี้ไม่อยู่ในรายการของตัวชี้วัดนี้'], 422);
+        }
+
+        $review = CaseReview::updateOrCreate(
+            ['kpi_code' => $indicator->code, 'case_key' => $data['case_key']],
+            ['result' => $data['result'], 'note' => $data['note'] ?? null, 'user_id' => $request->user()->id],
+        );
+
+        return response()->json(['result' => $review->result, 'label' => CaseReview::RESULTS[$review->result], 'note' => $review->note]);
+    }
+
+    /** @return array{0: int, 1: int, 2: ?int} */
+    private function period(Request $request): array
+    {
+        $year    = $this->sanitizeYear((int) $request->input('year', $this->calc->currentFiscalYear()));
+        $quarter = $this->sanitizeQuarter($request->input('quarter'));
+        $month   = $quarter ? 0 : $this->sanitizeMonth((int) $request->input('month', 0));
+
+        return [$year, $month, $quarter];
+    }
+}

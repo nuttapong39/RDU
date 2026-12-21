@@ -16,6 +16,12 @@ final class KpiLink
         return route('dashboard.kpi', ['code' => $code] + self::period($query ?? request()->query()));
     }
 
+    /** The list of cases to review for a KPI, on the same period. */
+    public static function cases(string $code, ?array $query = null): string
+    {
+        return route('cases.show', ['code' => $code] + self::period($query ?? request()->query()));
+    }
+
     /**
      * Only the period parts of a query string, as whole numbers: year, then a quarter or a month (a quarter
      * excludes a month, and a month of 0 means the whole year, so neither is written). Anything else is dropped.
