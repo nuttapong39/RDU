@@ -26,6 +26,11 @@ export default defineConfig({
         tailwindcss(),
         vendorScripts(),
     ],
+    experimental: {
+        // Fonts and images named inside a CSS file are written relative to that file, not as "/build/assets/…": the app
+        // may live in a sub-folder (the dev and UAT copy is /RDU/public/), where a root-relative URL is a 404.
+        renderBuiltUrl: (filename, { hostType }) => (hostType === 'css' ? { relative: true } : undefined),
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],
