@@ -94,6 +94,19 @@ function Start-CheckIn {
 }
 $nextCheckIn = (Get-Date).AddMinutes(1)
 
+# MOPH ALERT: the app decides whether this month's message is due (day, time, already sent); this only wakes it every 5 minutes.
+# It runs beside the loop and its failure changes nothing.
+function Start-Alert {
+    try {
+        $alertArgs = @('-c', (Q (Join-Path $InstallDir 'php\php.ini')),
+                       '-d', (Q "extension_dir=$(Join-Path $InstallDir 'php\ext')"),
+                       (Q (Join-Path $InstallDir 'app\artisan')), 'rdu:send-alert')
+        Start-Process -FilePath (Join-Path $InstallDir 'php\php.exe') -ArgumentList $alertArgs -WindowStyle Hidden | Out-Null
+    }
+    catch { Write-Log "send-alert could not start: $($_.Exception.Message)" }
+}
+$nextAlert = (Get-Date).AddMinutes(2)
+
 $procs = @{}; $fails = @{}; $startedAt = @{}; $nextTry = @{}
 function Start-One([string] $key) {
     $procs[$key] = if ($key -eq 'caddy') { Start-Caddy } else { Start-Worker ($FirstWorkerPort + [int]$key.Substring(1)) }
@@ -107,6 +120,7 @@ try {
     while ($true) {
         Start-Sleep -Seconds 1
         if ((Get-Date) -ge $nextCheckIn) { Start-CheckIn; $nextCheckIn = (Get-Date).AddHours(2) }
+        if ((Get-Date) -ge $nextAlert) { Start-Alert; $nextAlert = (Get-Date).AddMinutes(5) }
         foreach ($key in @($procs.Keys)) {
             if (-not $procs[$key].HasExited) {
                 if (((Get-Date) - $startedAt[$key]).TotalSeconds -gt 30) { $fails[$key] = 0 }   # it has been healthy for a while

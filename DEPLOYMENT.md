@@ -131,6 +131,23 @@ php artisan db:seed --class=RduIndicatorSeeder
 
 ---
 
+### MOPH ALERT (ข้อความสรุปรายเดือน)
+
+หน้า "MOPH ALERT" (ผู้ดูแลระบบ) ตั้งกุญแจ วัน และเวลาที่ส่ง ตัวส่งคือคำสั่ง `php artisan rdu:send-alert` ที่ต้องมีตัวเรียกทุก 5 นาที
+คำสั่งตัดสินเองว่าถึงเวลาหรือยังและส่งไปแล้วหรือยัง เรียกถี่ไม่ทำให้ส่งซ้ำ
+
+- **AlmaLinux (production):** ต้องรันเป็น `nginx` เพราะไฟล์ตั้งค่า HOSxP อ่านได้เฉพาะ `nginx` สร้างครั้งเดียวด้วย sudo:
+
+  ```bash
+  echo '*/5 * * * * nginx cd /var/www/rdu && /usr/bin/php artisan rdu:send-alert >/dev/null 2>&1' | sudo tee /etc/cron.d/rdu-alert
+  sudo chmod 644 /etc/cron.d/rdu-alert
+  ```
+
+  ตรวจว่ารันได้: `sudo -u nginx php /var/www/rdu/artisan rdu:send-alert` (ถ้ายังไม่ถึงเวลาจะไม่พิมพ์อะไรและไม่ส่ง)
+- **แพ็กเกจ Windows:** `rdu-supervisor.ps1` เรียกให้เองทุก 5 นาที ไม่ต้องตั้งอะไรเพิ่ม
+- เครื่องต้องออกอินเทอร์เน็ตไปยัง `morpromt2f.moph.go.th` ได้ ถ้าไม่ได้ ระบบจะลองใหม่ทุก 5 นาทีจนครบ 24 ชั่วโมงหลังเวลาที่ตั้ง แล้วข้ามเดือนนั้น
+- ผลการส่งอัตโนมัติอยู่ในประวัติการใช้งาน (`moph_alert.sent` / `moph_alert.failed`) ไม่มีกุญแจหรือข้อมูลผู้ป่วยในนั้น
+
 ## 5. ปัญหาที่เคยเจอ
 
 | อาการ | สาเหตุ | แก้ |

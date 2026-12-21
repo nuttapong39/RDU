@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DrugCodeEditorController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\InstallationController;
 use App\Http\Controllers\Admin\FontConfigController;
+use App\Http\Controllers\Admin\MophAlertController;
 use App\Http\Controllers\Admin\ProviderIdController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ProviderIdLoginController;
@@ -94,6 +95,9 @@ Route::middleware(['auth', 'can:manage-settings'])->prefix('admin')->name('admin
     Route::get('/provider-id', [ProviderIdController::class, 'show'])->name('provider-id.show');
     Route::post('/provider-id', [ProviderIdController::class, 'update'])->name('provider-id.update');
     Route::post('/provider-id/test', [ProviderIdController::class, 'test'])->name('provider-id.test');
+    Route::get('/moph-alert', [MophAlertController::class, 'show'])->name('moph-alert.show');
+    Route::post('/moph-alert', [MophAlertController::class, 'update'])->name('moph-alert.update');
+    Route::post('/moph-alert/test', [MophAlertController::class, 'test'])->middleware('throttle:6,1')->name('moph-alert.test');
     Route::middleware('can:view-installations')->group(function () {
         Route::get('/installations', [InstallationController::class, 'index'])->name('installations.index');
         Route::post('/installations/visibility', [InstallationController::class, 'visibility'])->name('installations.visibility');
