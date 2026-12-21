@@ -73,7 +73,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/cases/{code}', [CaseController::class, 'show'])->name('cases.show');
     Route::get('/dashboard/plans', [PlanController::class, 'index'])->name('plans.index');
     Route::middleware('can:review-cases')->group(function () {
-        Route::post('/dashboard/cases/{code}/reviews', [CaseController::class, 'review'])->name('cases.review');
+        Route::post('/dashboard/cases/{code}/reviews', [CaseController::class, 'review'])->middleware('throttle:120,1')->name('cases.review');
         Route::post('/dashboard/plans', [PlanController::class, 'store'])->name('plans.store');
         Route::put('/dashboard/plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
     });

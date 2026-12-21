@@ -7,6 +7,7 @@ use App\Models\CaseReview;
 use App\Models\ImprovementPlan;
 use App\Models\RduIndicator;
 use App\Services\RduCalculationService;
+use App\Support\OverviewChart;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -22,9 +23,11 @@ class PlanController extends Controller
         $indicators = RduIndicator::active()->ordered()->get();
         $year       = $this->calc->currentFiscalYear();
         $current    = $this->calc->getOrCalculateMany($indicators, $year, 0)->keyBy(fn ($i) => $i['indicator']->code);
+        $trends     = $this->calc->getOverviewTrends($indicators, $year);
+        $changes    = $indicators->mapWithKeys(fn (RduIndicator $i) => [$i->code => OverviewChart::monthChange($trends[$i->code] ?? null, $i->target_direction)]);
 
         // Open plans past their date first, then the other open ones by date; finished and cancelled last.
-        $plans = ImprovementPlan::with('user')->get()->sortBy(fn (ImprovementPlan $p) => [
+        $plans = ImprovementPlan::get()->sortBy(fn (ImprovementPlan $p) => [
             $p->status === 'doing' ? ($p->isOverdue() ? 0 : 1) : 2,
             $p->due_date?->toDateString() ?? '9999-12-31',
         ])->values();
@@ -33,6 +36,7 @@ class PlanController extends Controller
             'plans'      => $plans,
             'indicators' => $indicators,
             'current'    => $current,
+            'changes'    => $changes,
             'verdicts'   => CaseReview::selectRaw('kpi_code, result, count(*) as n')->groupBy('kpi_code', 'result')->get()->groupBy('kpi_code'),
             'year'       => $year,
         ]);

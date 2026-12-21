@@ -133,4 +133,11 @@ class CaseReviewServiceTest extends TestCase
 
         $this->assertSame(['q1'], array_column($this->cases('KPI04', 0, 2), 'key'));
     }
+
+    public function test_a_row_with_an_empty_vn_is_keyed_by_its_an_not_dropped(): void
+    {
+        $this->details([$this->row(['VN' => '', 'AN' => '690900001'])]);
+
+        $this->assertSame(['690900001'], array_column($this->cases('KPI04'), 'key'));
+    }
 }

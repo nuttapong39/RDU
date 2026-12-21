@@ -52,7 +52,7 @@ class CaseReviewService
         $hasDoctor  = $doctorCode !== null && $doctorCode !== '';
 
         return [
-            'key'         => (string) ($row['VN'] ?? $row['AN'] ?? ''),
+            'key'         => (string) (($row['VN'] ?? null) ?: ($row['AN'] ?? '')),
             'hn'          => (string) ($row['HN'] ?? ''),
             'date'        => ($row['vstdate'] ?? $row['dchdate'] ?? null) ? substr((string) ($row['vstdate'] ?? $row['dchdate']), 0, 10) : null,
             'dx'          => $this->split($row['dx'] ?? '', ','),

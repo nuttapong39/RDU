@@ -295,4 +295,75 @@ class CaseReviewPagesTest extends TestCase
         $this->assertStringNotContainsString(route('admin.case-reviewers.index'), $this->actingAs($this->user())->get(route('dashboard'))->getContent());
         $this->assertStringContainsString(route('admin.case-reviewers.index'), $this->actingAs($this->user('nuttapong'))->get(route('dashboard'))->getContent());
     }
+
+    // ---- after the code review ----
+
+    public function test_a_plan_without_a_due_date_shows_a_dash_not_a_number(): void
+    {
+        ImprovementPlan::create($this->plan(['due_date' => null]));
+
+        $html = $this->actingAs($this->user())->get(route('plans.index'))->assertOk()->getContent();
+
+        $this->assertDoesNotMatchRegularExpression('~กำหนดเสร็จ</dt><dd>\s*543~u', $html);
+        $this->assertMatchesRegularExpression('~กำหนดเสร็จ</dt><dd>—</dd>~u', $html);
+    }
+
+    public function test_a_plan_shows_how_its_kpi_moved_since_last_month(): void
+    {
+        ImprovementPlan::create($this->plan());
+        $real = app(\App\Services\RduCalculationService::class);
+        $this->instance(\App\Services\RduCalculationService::class, \Mockery::mock($real)->shouldReceive('getOverviewTrends')
+            ->andReturn(['KPI04' => [['label' => 'พ.ย.', 'pct' => 30.0], ['label' => 'ธ.ค.', 'pct' => 24.0]]])->getMock());
+
+        $html = $this->actingAs($this->user())->get(route('plans.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('6 จุด ดีขึ้นจากเดือนก่อน', $html, 'KPI04 is lower-is-better, so 30 -> 24 is better');
+    }
+
+    public function test_saving_a_verdict_is_logged_with_what_it_replaced(): void
+    {
+        $first  = $this->reviewer();
+        $second = $this->user('second');
+        CaseReviewer::firstOrCreate(['user_id' => $second->id]);
+        $send = fn (User $u, string $result) => $this->actingAs($u)->postJson(route('cases.review', 'KPI04'), ['case_key' => '690101-0001', 'result' => $result])->assertOk();
+
+        $send($first, 'reasonable');
+        $send($second, 'unreasonable');
+
+        $log = AuditLog::where('action', 'case_review.save')->orderBy('id')->get();
+        $this->assertCount(2, $log);
+        $this->assertNull($log[0]->old_value);
+        $this->assertSame(['result' => 'reasonable'], $log[1]->old_value);
+        $this->assertSame($second->id, $log[1]->user_id);
+        $this->assertStringNotContainsString('000111', json_encode($log->map->only('old_value', 'new_value', 'subject')), 'the log holds no HN');
+    }
+
+    public function test_a_long_list_is_tallied_without_binding_every_case_into_one_query(): void
+    {
+        $rows = [];
+        foreach (range(1, 1500) as $n) {
+            $rows[] = ['HN' => sprintf('H%05d', $n), 'VN' => sprintf('V%05d', $n), 'vstdate' => '2025-11-03', 'dx' => 'J069', 'drugitems_name' => 'Amoxicillin', 'doctor_code' => '1001'];
+        }
+        $this->partialMock(RduQueryService::class, function ($mock) use ($rows) {
+            $mock->shouldReceive('getDetails')->andReturn(collect($rows));
+            $mock->shouldReceive('getNumerator')->andReturn(1500);
+            $mock->shouldReceive('getDenominator')->andReturn(3000);
+        });
+        CaseReview::create(['kpi_code' => 'KPI04', 'case_key' => 'V01499', 'result' => 'miscoded']);
+
+        $html = $this->show($this->user())->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('~ลงรหัสผิด\s*1~u', $html);
+        $this->assertStringContainsString('ยังไม่ทบทวน 1499', $html);
+    }
+
+    public function test_the_cases_page_lets_you_choose_the_period_and_names_the_month(): void
+    {
+        $html = $this->actingAs($this->user())->get(route('cases.index', ['year' => 2569, 'month' => 3]))->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-case-period', $html);
+        $this->assertStringContainsString('มีนาคม', $html);
+        $this->assertStringNotContainsString('เดือน 3', $html);
+        $this->assertStringContainsString(e(route('cases.show', ['code' => 'KPI04', 'year' => 2569, 'month' => 3])), $html);
+    }
 }

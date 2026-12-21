@@ -7,6 +7,7 @@
         <div class="ov-card-h">
             <span class="ov-tile fail"><span class="msi" aria-hidden="true">priority_high</span></span>
             <h2 id="ov-attn-title">ต้องดูก่อน</h2><span class="ov-badge">{{ $attention->count() }}</span>
+            <a href="{{ route('cases.index', KpiLink::period(request()->query())) }}" class="ml-auto text-xs font-semibold text-violet-700 hover:underline" data-attention-cases>ดูรายชื่อเคส →</a>
         </div>
         @foreach($attention as $a)
             @php

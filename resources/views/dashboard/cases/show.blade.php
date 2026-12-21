@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $period = $quarter ? 'ไตรมาส '.$quarter : ($month === 0 ? 'ทั้งปี' : 'เดือน '.$month);
+    $period = $quarter ? 'ไตรมาส '.$quarter : ($month === 0 ? 'ทั้งปี' : \App\Services\RduCalculationService::thaiMonths()[$month]);
     $drug   = $indicator->drugGroup();
     $unit   = $indicator->countUnit();
     $canReview = Gate::allows('review-cases');
@@ -20,7 +20,7 @@
         ปีงบ {{ $year }} ({{ $period }}) ·
         @if($available)
             {{ $wantsDrug ? $drug['received'] : $drug['not_received'] }}: <b>{{ number_format($total) }}</b> {{ $unit['name'] }}
-            · <a href="{{ route('dashboard.kpi', ['code' => $indicator->code] + request()->only('year', 'month', 'quarter')) }}" class="underline">ดูตัวเลขของตัวชี้วัด</a>
+            · <a href="{{ \App\Support\KpiLink::to($indicator->code) }}" class="underline">ดูตัวเลขของตัวชี้วัด</a>
         @endif
     </p>
     <p class="text-xs text-slate-500 mt-1">เห็นเฉพาะ HN และวันที่ ไม่แสดงชื่อผู้ป่วย · ชื่อแพทย์แสดงเป็นรหัส กดที่รหัสเพื่อดูชื่อจริง · การเปิดรายการนี้ถูกบันทึกว่าใครเปิด ผลการทบทวนไม่เปลี่ยนตัวเลขของตัวชี้วัด</p>
@@ -67,7 +67,7 @@
                                         @unless($review)<option value="" selected disabled>เลือกผล…</option>@endunless
                                         @foreach($results as $key => $text)<option value="{{ $key }}" @selected($review?->result === $key)>{{ $text }}</option>@endforeach
                                     </select>
-                                    <input type="text" maxlength="1000" class="ov-sel" style="background-image:none;padding-right:14px" placeholder="หมายเหตุ (ถ้ามี)" value="{{ $review?->note }}" data-review-note aria-label="หมายเหตุ">
+                                    <input type="text" maxlength="1000" class="ov-sel" style="background-image:none;padding-right:14px" placeholder="หมายเหตุ (ห้ามใส่ชื่อผู้ป่วย)" value="{{ $review?->note }}" data-review-note aria-label="หมายเหตุ">
                                     <span class="text-xs text-slate-500" data-review-state aria-live="polite"></span>
                                 </div>
                             @elseif($review)

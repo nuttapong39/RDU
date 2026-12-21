@@ -44,6 +44,7 @@ class CaseController extends Controller
         return view('dashboard.cases.index', [
             'items'   => $items->sortBy(fn ($i) => $rank[$i['status']] ?? 5)->values(),
             'year'    => $year, 'month' => $month, 'quarter' => $quarter,
+            'yearOptions' => $this->calc->fiscalYearOptions(4), 'monthOptions' => RduCalculationService::thaiMonths(),
         ]);
     }
 
@@ -61,7 +62,9 @@ class CaseController extends Controller
             $cases->forPage($page, self::PER_PAGE)->values(), $cases->count(), self::PER_PAGE, $page,
             ['path' => $request->url(), 'query' => $request->except('page')]
         );
-        $reviews = CaseReview::where('kpi_code', $indicator->code)->whereIn('case_key', $paginator->pluck('key'))->get()->keyBy('case_key');
+        // Every verdict of the KPI, read once: a year's list can be thousands of cases, too many to bind into one IN (...) on SQLite.
+        $verdicts = CaseReview::where('kpi_code', $indicator->code)->get()->toBase()->keyBy('case_key');   // base: Eloquent's only() filters by id
+        $reviews  = $verdicts->only($paginator->pluck('key')->all());
 
         // Who opened which list, never which patients (the page itself carries the HN, the log does not).
         if ($page === 1) {
@@ -75,7 +78,7 @@ class CaseController extends Controller
             'indicator' => $indicator, 'available' => $available, 'cases' => $paginator, 'total' => $cases->count(),
             'reviews'   => $reviews, 'year' => $year, 'month' => $month, 'quarter' => $quarter,
             'wantsDrug' => ! $indicator->receivingDrugIsGood(),
-            'tally'     => CaseReview::where('kpi_code', $indicator->code)->whereIn('case_key', $cases->pluck('key'))->selectRaw('result, count(*) as n')->groupBy('result')->pluck('n', 'result'),
+            'tally'     => $verdicts->only($cases->pluck('key')->all())->countBy('result'),
         ]);
     }
 
@@ -95,10 +98,14 @@ class CaseController extends Controller
             return response()->json(['message' => 'เคสนี้ไม่อยู่ในรายการของตัวชี้วัดนี้'], 422);
         }
 
+        // A second reviewer replaces the first verdict, so the log keeps what it was before.
+        $before = CaseReview::where(['kpi_code' => $indicator->code, 'case_key' => $data['case_key']])->value('result');
         $review = CaseReview::updateOrCreate(
             ['kpi_code' => $indicator->code, 'case_key' => $data['case_key']],
             ['result' => $data['result'], 'note' => $data['note'] ?? null, 'user_id' => $request->user()->id],
         );
+        AuditLog::record('case_review.save', ['subject' => $indicator->code, 'old_value' => $before === null ? null : ['result' => $before],
+            'new_value' => ['case_key' => $data['case_key'], 'result' => $data['result']]]);
 
         return response()->json(['result' => $review->result, 'label' => CaseReview::RESULTS[$review->result], 'note' => $review->note]);
     }

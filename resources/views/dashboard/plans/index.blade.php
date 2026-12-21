@@ -45,13 +45,15 @@
                 <span class="text-sm font-semibold text-slate-800">{{ $ind?->shortName() }}</span>
                 <span class="ov-pill {{ $plan->status === 'done' ? 'pass' : ($plan->status === 'cancelled' ? 'na' : 'warning') }}">{{ $statuses[$plan->status] }}</span>
                 @if($plan->isOverdue())<span class="ov-pill fail">เลยกำหนด</span>@endif
-                @if($now)<span class="ml-auto text-xs text-slate-500">ตอนนี้ {{ $now['percentage'] !== null ? $now['percentage'].'%' : '—' }} · {{ $label[$now['status']] ?? '' }}</span>@endif
+                @php $change = $changes->get($plan->kpi_code); @endphp
+                @if($now)<span class="ml-auto text-xs text-slate-500">ตอนนี้ {{ $now['percentage'] !== null ? $now['percentage'].'%' : '—' }} · {{ $label[$now['status']] ?? '' }}
+                    @if($change)· <span class="font-semibold {{ $change['good'] ? 'text-emerald-700' : 'text-red-700' }}" data-plan-change>{{ $change['points'] == 0 ? 'เท่าเดือนก่อน' : $change['points'].' จุด '.($change['good'] ? 'ดีขึ้น' : 'แย่ลง').'จากเดือนก่อน' }}</span>@endif</span>@endif
             </div>
             <dl class="grid gap-x-6 gap-y-1 text-sm md:grid-cols-2">
                 <div><dt class="text-xs text-slate-500">ปัญหาที่พบ</dt><dd>{{ $plan->problem }}</dd></div>
                 <div><dt class="text-xs text-slate-500">แนวทางแก้</dt><dd>{{ $plan->action }}</dd></div>
                 <div><dt class="text-xs text-slate-500">ผู้รับผิดชอบ</dt><dd>{{ $plan->owner }}</dd></div>
-                <div><dt class="text-xs text-slate-500">กำหนดเสร็จ</dt><dd>{{ $plan->due_date?->format('d/m/').($plan->due_date?->year + 543) ?? '—' }}</dd></div>
+                <div><dt class="text-xs text-slate-500">กำหนดเสร็จ</dt><dd>@if($plan->due_date){{ $plan->due_date->format('d/m/').($plan->due_date->year + 543) }}@else—@endif</dd></div>
             </dl>
             @if($v)
                 <p class="text-xs text-slate-500 mt-2">ผลการทบทวนเคสของตัวชี้วัดนี้:

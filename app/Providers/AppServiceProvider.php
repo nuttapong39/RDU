@@ -7,6 +7,7 @@ use App\DataSources\MockRduDataSource;
 use App\DataSources\RduDataSourceInterface;
 use App\DataSources\UnconfiguredRduDataSource;
 use App\Database\ReadonlyConnection;
+use App\Models\CaseReviewer;
 use App\Models\RduIndicator;
 use App\Queries\Kpi\Antibiotic\AccidentWoundAntibioticQuery;
 use App\Queries\Kpi\Antibiotic\AcuteDiarrheaAntibioticQuery;
@@ -146,6 +147,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('edit-drug-code-sets', fn ($user) => DrugCodeSetService::userCanEdit($user));
 
         // Recording a case review or an improvement plan: only people an admin granted, admins included (docs/adr/0009).
-        Gate::define('review-cases', fn ($user) => \App\Models\CaseReviewer::allows($user));
+        Gate::define('review-cases', fn ($user) => CaseReviewer::allows($user));
     }
 }
