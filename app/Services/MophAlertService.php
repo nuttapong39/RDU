@@ -21,6 +21,9 @@ class MophAlertService
     /** The pill in the card's header: the phone's own emoji, so it looks like a real capsule on every device. */
     public const CAPSULE = '💊';
 
+    /** After a failed send the next try waits this long, so a wrong key is not sent every 5 minutes for a day. */
+    public const RETRY_AFTER_MINUTES = 60;
+
     /** How many of the failing indicators the card names. */
     public const ATTENTION_SHOWN = 3;
 
@@ -51,8 +54,15 @@ class MophAlertService
             $at = $this->settings->scheduledFor($month);
             if ($now >= $at && $now < $at->addHours(self::GRACE_HOURS)) {
                 $key = $at->format('Y-m');
+                $armed = $this->settings->armedAt();
+                $failed = $this->settings->failedAt();
+                if ($this->settings->lastSentFor() === $key
+                    || ($armed !== null && $at < $armed)                                          // saved after its time: not sent late
+                    || ($failed !== null && $now < $failed->addMinutes(self::RETRY_AFTER_MINUTES))) { // still waiting to retry
+                    return null;
+                }
 
-                return $this->settings->lastSentFor() === $key ? null : $key;
+                return $key;
             }
         }
 
@@ -67,9 +77,7 @@ class MophAlertService
             return ['ok' => false, 'detail' => 'ยังไม่ถึงเวลาหรือส่งไปแล้ว'];
         }
         $result = $this->send();
-        if ($result['ok']) {
-            $this->settings->markSent($month);
-        }
+        $result['ok'] ? $this->settings->markSent($month) : $this->settings->markFailed($now);
 
         return $result;
     }
@@ -82,10 +90,17 @@ class MophAlertService
             return ['ok' => false, 'detail' => 'ยังกรอก client-key และ secret-key ไม่ครบ'];
         }
         try {
+            $messages = $this->messages($test);
+        } catch (\Throwable $e) {
+            report($e);   // HOSxP unreachable: nothing was sent, and the cause goes to the log, not the page
+
+            return ['ok' => false, 'detail' => 'คำนวณตัวชี้วัดไม่ได้ จึงยังไม่ส่ง (ตรวจการเชื่อมต่อฐานข้อมูล HOSxP)'];
+        }
+        try {
             $response = Http::timeout(15)->acceptJson()->asJson()->withHeaders([
                 'client-key' => $keys['client_key'],
                 'secret-key' => $keys['secret_key'],
-            ])->post(self::ENDPOINT, ['messages' => $this->messages($test)]);
+            ])->post(self::ENDPOINT, ['messages' => $messages]);
         } catch (ConnectionException) {
             return ['ok' => false, 'detail' => 'ติดต่อ MOPH ALERT ไม่ได้ (ตรวจอินเทอร์เน็ตของเครื่อง)'];
         }
@@ -133,7 +148,7 @@ class MophAlertService
             'attention' => array_slice($summary['failing'], 0, self::ATTENTION_SHOWN),
             'attention_more' => max(0, count($summary['failing']) - self::ATTENTION_SHOWN),
             'footer'  => 'รวม '.$all.' ตัวชี้วัด',
-            'updated' => 'RDU Dashboard · ปรับปรุง '.$today->day.' '.$months[$today->month].' '.($today->year + 543),
+            'updated' => 'RDU Dashboard · ส่งเมื่อ '.$today->day.' '.$months[$today->month].' '.($today->year + 543),
             'logo'    => $this->settings->logoUrl(),
         ];
     }

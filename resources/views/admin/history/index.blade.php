@@ -32,6 +32,7 @@
         <label class="block text-xs font-medium text-slate-600" for="h-user">ผู้ใช้
             <select id="h-user" name="user" class="{{ $input }} mt-1">
                 <option value="">ทุกคน</option>
+                <option value="system" @selected($filters['user'] === 'system')>ระบบ (ไม่มีผู้ใช้)</option>
                 @foreach($users as $user)
                     <option value="{{ $user->id }}" @selected((string) $filters['user'] === (string) $user->id)>{{ $user->name }}</option>
                 @endforeach

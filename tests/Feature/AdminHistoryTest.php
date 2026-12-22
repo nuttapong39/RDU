@@ -131,4 +131,17 @@ class AdminHistoryTest extends TestCase
             $this->assertNotSame(strstr($action, '.', true), AuditTrail::topicLabel($action), "{$action} needs a topic in AuditTrail::TOPICS");
         }
     }
+
+    public function test_the_system_filter_finds_what_was_recorded_without_a_user_and_a_bad_range_or_user_is_refused(): void
+    {
+        $admin = $this->admin();
+        $this->log('moph_alert.sent');                 // the monthly command: nobody signed in
+        $this->log('moph_alert.test', $admin);
+
+        $rows = fn (array $q) => substr_count($this->actingAs($admin)->get(route('admin.history.index', $q))->getContent(), 'data-history-row');
+
+        $this->assertSame(1, $rows(['user' => 'system']));
+        $this->actingAs($admin)->get(route('admin.history.index', ['user' => '99999']))->assertSessionHasErrors('user');
+        $this->actingAs($admin)->get(route('admin.history.index', ['from' => '2026-12-10', 'to' => '2026-12-01']))->assertSessionHasErrors('to');
+    }
 }

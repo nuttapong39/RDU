@@ -20,9 +20,13 @@ class HistoryController extends Controller
     {
         $filters = $request->validate([
             'topic' => ['nullable', Rule::in(array_keys(AuditTrail::TOPICS))],
-            'user'  => ['nullable', 'integer'],
+            'user'  => ['nullable', 'regex:/^(system|\d+)$/', function (string $attribute, mixed $value, \Closure $fail) {
+                if ($value !== 'system' && ! User::whereKey($value)->exists()) {
+                    $fail('ไม่พบผู้ใช้นี้');
+                }
+            }],
             'from'  => ['nullable', 'date_format:Y-m-d'],
-            'to'    => ['nullable', 'date_format:Y-m-d'],
+            'to'    => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
         $logs = AuditLog::query()->with('user')->latest('created_at')->latest('id');
@@ -37,7 +41,8 @@ class HistoryController extends Controller
             });
         }
         if (! empty($filters['user'])) {
-            $logs->where('user_id', $filters['user']);
+            // "system": what the app recorded with nobody signed in, such as the monthly MOPH ALERT.
+            $filters['user'] === 'system' ? $logs->whereNull('user_id') : $logs->where('user_id', $filters['user']);
         }
         // Whole days in Thai time, while the log keeps UTC.
         if (! empty($filters['from'])) {

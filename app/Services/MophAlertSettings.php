@@ -28,6 +28,8 @@ class MophAlertSettings
     private const KEYS_SETTING = 'moph_alert.keys';
     private const LAST_SENT = 'moph_alert.last_sent';
     private const LOGO_URL = 'moph_alert.logo_url';
+    private const FAILED_AT = 'moph_alert.failed_at';
+    private const ARMED_AT = 'moph_alert.armed_at';
 
     public function switchedOn(): bool
     {
@@ -105,6 +107,36 @@ class MophAlertSettings
     public function markSent(string $month): void
     {
         Setting::putValue(self::LAST_SENT, $month, 'MOPH ALERT: เดือนที่ส่งข้อความล่าสุด');
+        Setting::putValue(self::FAILED_AT, '', 'MOPH ALERT: เวลาที่ส่งไม่สำเร็จล่าสุด');
+    }
+
+    /** A refused or unreachable send is not tried again at once: see MophAlertService::RETRY_AFTER_MINUTES. */
+    public function markFailed(CarbonImmutable $at): void
+    {
+        Setting::putValue(self::FAILED_AT, $at->utc()->toIso8601String(), 'MOPH ALERT: เวลาที่ส่งไม่สำเร็จล่าสุด');
+    }
+
+    public function failedAt(): ?CarbonImmutable
+    {
+        $value = Setting::getValue(self::FAILED_AT, '');
+
+        return $value === '' || $value === null ? null : CarbonImmutable::parse($value);
+    }
+
+    /**
+     * Saving the settings page starts the schedule from that moment: a time that had already passed when it was saved is
+     * not sent late, because saving is not a request to send.
+     */
+    public function arm(CarbonImmutable $at): void
+    {
+        Setting::putValue(self::ARMED_AT, $at->utc()->toIso8601String(), 'MOPH ALERT: เวลาที่บันทึกตั้งค่าล่าสุด');
+    }
+
+    public function armedAt(): ?CarbonImmutable
+    {
+        $value = Setting::getValue(self::ARMED_AT, '');
+
+        return $value === '' || $value === null ? null : CarbonImmutable::parse($value);
     }
 
     /** An empty key keeps the one saved. */

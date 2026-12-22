@@ -34,6 +34,8 @@ class MophAlertTest extends TestCase
     /** What the stubbed calculation returns for the year's indicators. */
     private \Illuminate\Support\Collection $rows;
 
+    private bool $calcFails = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -43,7 +45,7 @@ class MophAlertTest extends TestCase
         $statuses = array_merge(array_fill(0, 6, 'pass'), array_fill(0, 2, 'warning'), array_fill(0, 3, 'fail'), ['na']);
         $this->rows = collect(array_map(fn ($s) => ['status' => $s], $statuses));
         $this->instance(RduCalculationService::class, \Mockery::mock(app(RduCalculationService::class))
-            ->shouldReceive('getOrCalculateMany')->andReturnUsing(fn () => $this->rows)->getMock());
+            ->shouldReceive('getOrCalculateMany')->andReturnUsing(fn () => $this->calcFails ? throw new \RuntimeException('hosxp down') : $this->rows)->getMock());
     }
 
     private function admin(): User
@@ -220,9 +222,63 @@ class MophAlertTest extends TestCase
         $this->assertNull(app(MophAlertSettings::class)->lastSentFor());
         $this->assertSame(1, AuditLog::where('action', 'moph_alert.failed')->count());
 
+        // Not again at once: a wrong key would be sent every five minutes for a day. It waits an hour.
         $this->at('2026-12-05 09:05');
         $this->assertSame(0, Artisan::call('rdu:send-alert'));
+        Http::assertSentCount(1);
+        $this->assertSame(1, AuditLog::where('action', 'moph_alert.failed')->count());
+
+        $this->at('2026-12-05 10:01');
+        $this->assertSame(0, Artisan::call('rdu:send-alert'));
         $this->assertSame('2026-12', app(MophAlertSettings::class)->lastSentFor());
+        Http::assertSentCount(2);
+    }
+
+    public function test_a_wrong_key_is_tried_once_an_hour_not_every_five_minutes(): void
+    {
+        $this->configure(true, '5', '08:30');
+        Http::fake(['*' => Http::response('bad key', 401)]);
+
+        foreach (range(0, 11) as $i) {   // a cron run every five minutes for an hour
+            $this->at(Carbon::parse('2026-12-05 09:00', 'Asia/Bangkok')->addMinutes(5 * $i)->toDateTimeString());
+            Artisan::call('rdu:send-alert');
+        }
+
+        Http::assertSentCount(1);
+        $this->assertSame(1, AuditLog::where('action', 'moph_alert.failed')->count());
+    }
+
+    public function test_hosxp_being_down_is_a_failed_send_not_a_crash_and_nothing_is_sent(): void
+    {
+        $this->configure(true, '5', '08:30');
+        Http::fake();
+        $this->calcFails = true;
+        $this->at('2026-12-05 09:00');
+
+        $this->assertSame(1, Artisan::call('rdu:send-alert'));
+        $this->assertNull(app(MophAlertSettings::class)->lastSentFor());
+        $this->assertSame(1, AuditLog::where('action', 'moph_alert.failed')->count());
+
+        $this->actingAs($this->admin())->post(route('admin.moph-alert.test'))->assertRedirect(route('admin.moph-alert.show'))
+            ->assertSessionHas('moph_alert_test.ok', false);
+        Http::assertNothingSent();
+    }
+
+    public function test_saving_the_settings_does_not_send_a_time_that_had_already_passed(): void
+    {
+        $this->configure(false, '5', '08:30');
+        Http::fake(['*' => Http::response(['status' => 'ok'], 200)]);
+        $this->at('2026-12-05 09:00');   // inside the 24 hours after 08:30
+
+        $this->actingAs($this->admin())->post(route('admin.moph-alert.update'), ['enabled' => '1', 'day' => '5', 'time' => '08:30']);
+        Artisan::call('rdu:send-alert');
+        Http::assertNothingSent();
+
+        // The next month still goes out as scheduled.
+        $this->at('2027-01-05 08:35');
+        Artisan::call('rdu:send-alert');
+        Http::assertSentCount(1);
+        $this->assertSame('2027-01', app(MophAlertSettings::class)->lastSentFor());
     }
 
     public function test_an_unreachable_server_is_reported_not_thrown(): void

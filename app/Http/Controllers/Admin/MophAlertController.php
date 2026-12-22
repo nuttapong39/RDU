@@ -56,6 +56,7 @@ class MophAlertController extends Controller
         $complete = $this->settings->hasKeys();
         $this->settings->save($data['enabled'] && $complete, $data['day'], $data['time'], []);
         $this->settings->saveLogoUrl((string) ($data['logo_url'] ?? ''));
+        $this->settings->arm(CarbonImmutable::now());
 
         AuditLog::record('moph_alert.update', ['subject' => 'MOPH ALERT', 'old_value' => $old,
             'new_value' => $this->audited() + ['keys_replaced' => array_values(array_filter(MophAlertSettings::KEYS, fn ($k) => trim((string) ($data[$k] ?? '')) !== ''))]]);
