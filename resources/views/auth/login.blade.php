@@ -86,7 +86,7 @@ footer{border-top:1px solid var(--line);background:#fff;padding:10px 20px;displa
 }
 </style>
 @if(app(\App\Services\FontService::class)->isCustomized())
-@include('partials.fonts')
+@include('partials.fonts', ['withWeight' => false])   {{-- the login page keeps its own weights --}}
 <style>body{font-family:var(--font-sans)}</style>
 @endif
 </head>

@@ -19,15 +19,17 @@ class FontConfigController extends Controller
             'font_sans'  => ['required', 'string', fn ($a, $v, $fail) => $this->fonts->exists($v) ?: $fail('ไม่พบฟอนต์หลักที่เลือกใน Google Fonts')],
             'font_mono'  => ['required', 'string', fn ($a, $v, $fail) => $this->fonts->exists($v) ?: $fail('ไม่พบฟอนต์ monospace ที่เลือกใน Google Fonts')],
             'font_scale' => ['required', Rule::in(array_map('strval', array_keys(FontService::SCALES)))],
+            'font_weight' => ['sometimes', Rule::in(array_keys(FontService::WEIGHT_LEVELS))],
         ]);
 
         $old = $this->snapshot();
-        $this->fonts->save($data['font_sans'], $data['font_mono'], (string) $data['font_scale']);
+        $weight = $data['font_weight'] ?? $this->fonts->weight();   // a form that does not send it keeps the current one
+        $this->fonts->save($data['font_sans'], $data['font_mono'], (string) $data['font_scale'], $weight);
 
         AuditLog::record('font_config.update', [
             'subject'   => 'System Fonts',
             'old_value' => $old,
-            'new_value' => ['sans' => $data['font_sans'], 'mono' => $data['font_mono'], 'scale' => (string) $data['font_scale']],
+            'new_value' => ['sans' => $data['font_sans'], 'mono' => $data['font_mono'], 'scale' => (string) $data['font_scale'], 'weight' => $weight],
         ]);
 
         return redirect()->to(route('admin.database.show') . '#fonts')
@@ -42,7 +44,7 @@ class FontConfigController extends Controller
         AuditLog::record('font_config.update', [
             'subject'   => 'System Fonts (reset to default)',
             'old_value' => $old,
-            'new_value' => ['sans' => FontService::DEFAULT_SANS, 'mono' => FontService::DEFAULT_MONO, 'scale' => FontService::DEFAULT_SCALE],
+            'new_value' => ['sans' => FontService::DEFAULT_SANS, 'mono' => FontService::DEFAULT_MONO, 'scale' => FontService::DEFAULT_SCALE, 'weight' => FontService::DEFAULT_WEIGHT],
         ]);
 
         return redirect()->to(route('admin.database.show') . '#fonts')
@@ -51,6 +53,6 @@ class FontConfigController extends Controller
 
     private function snapshot(): array
     {
-        return $this->fonts->current() + ['scale' => $this->fonts->scale()];
+        return $this->fonts->current() + ['scale' => $this->fonts->scale(), 'weight' => $this->fonts->weight()];
     }
 }

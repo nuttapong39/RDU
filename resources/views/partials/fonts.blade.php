@@ -13,5 +13,6 @@
     <link href="{{ $fontUrl }}" rel="stylesheet">
 @endif
 @php $fontScale = $fontSvc->scale(); @endphp
-<style>:root{--font-sans:{!! $fontSansStack !!};--font-mono:{!! $fontMonoStack !!};}@if($fontScale !== \App\Services\FontService::DEFAULT_SCALE) html{font-size:{{ $fontScale }}%;}@endif</style>
+{{-- the weight level is built from integers by FontService, never from input --}}
+<style>:root{--font-sans:{!! $fontSansStack !!};--font-mono:{!! $fontMonoStack !!};}@if($fontScale !== \App\Services\FontService::DEFAULT_SCALE) html{font-size:{{ $fontScale }}%;}@endif @if($withWeight ?? true){!! $fontSvc->weightCss() !!}@endif</style>
 <script>window.RDU_FONT_SANS = @json($fontSansStack); window.RDU_FONT_MONO = @json($fontMonoStack); window.RDU_FONT_SCALE = {{ (float) $fontScale / 100 }};</script>

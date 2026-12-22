@@ -31,6 +31,7 @@ class DatabaseConfigController extends Controller
             'fontCatalog' => $this->fonts->catalog(),
             'fontCurrent' => $this->fonts->current(),
             'fontScale'   => $this->fonts->scale(),
+            'fontWeight'  => $this->fonts->weight(),
             'inSetup'     => ! $this->setup->isComplete(),
         ]);
     }

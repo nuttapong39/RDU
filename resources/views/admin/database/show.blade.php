@@ -255,6 +255,23 @@
             <p class="text-xs text-slate-500 mt-1">ปรับขนาดข้อความและระยะห่างทั้งระบบพร้อมกัน (หน้า Login คงขนาดเดิม)</p>
         </fieldset>
 
+        <fieldset>
+            <legend class="block text-sm font-semibold text-slate-700 mb-1.5">ความหนาตัวอักษร</legend>
+            <div class="grid grid-cols-3 gap-2">
+                @foreach (\App\Services\FontService::WEIGHT_LEVELS as $value => $label)
+                    @php $checked = old('font_weight', $fontWeight) === $value; @endphp
+                    <label class="flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm cursor-pointer transition-colors duration-150
+                                  has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-800
+                                  border-slate-300 text-slate-700 hover:bg-slate-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500">
+                        <input type="radio" name="font_weight" value="{{ $value }}" class="sr-only" @checked($checked)>
+                        {{ $label }}
+                    </label>
+                @endforeach
+            </div>
+            @error('font_weight') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+            <p class="text-xs text-slate-500 mt-1">เลือก "หนา" เมื่อฟอนต์ที่ใช้บางเกินไป ทุกระดับน้ำหนักในระบบจะขยับขึ้นหนึ่งขั้น (หน้า Login คงเดิม)</p>
+        </fieldset>
+
         <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
             <div class="text-xs font-semibold text-slate-500 mb-2">ตัวอย่าง</div>
             <div id="preview-sans" class="text-base text-slate-900">การใช้ยาอย่างสมเหตุผล — Rational Drug Use 0123456789 (ร้อยละ 20.5)</div>
@@ -326,6 +343,19 @@
     }
     document.querySelectorAll('input[name=font_scale]').forEach(r => r.addEventListener('change', applyPreviewScale));
     applyPreviewScale();
+
+    // Weight: the preview shows body text (400) and a heading (700) moved by the chosen level, within the loaded 300–800
+    const weightShift = { light: -100, normal: 0, bold: 100 };
+    function applyPreviewWeight() {
+        const checked = document.querySelector('input[name=font_weight]:checked');
+        const shift   = checked ? weightShift[checked.value] : 0;
+        const w = base => Math.max(300, Math.min(800, base + shift));
+        document.getElementById('preview-sans').style.fontWeight = w(400);
+        document.getElementById('preview-sans-bold').style.fontWeight = w(700);
+        document.getElementById('preview-mono').style.fontWeight = w(400);
+    }
+    document.querySelectorAll('input[name=font_weight]').forEach(r => r.addEventListener('change', applyPreviewWeight));
+    applyPreviewWeight();
 
     document.querySelectorAll('.font-picker').forEach(function (picker) {
         const role   = picker.dataset.role;
