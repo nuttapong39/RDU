@@ -654,3 +654,105 @@ html.meeting-mode #rduMain > main { zoom: 1.2; }
     .ov-row .ov-mc, .ov-row .hide-s { display: none; }
     .ov-row .wide { grid-column: 1 / -1; }
 }
+
+/* ==========================================================================
+   CASE WINDOW (/dashboard/cases/{KPI}) — the <dialog> that opens when a case row is pressed.
+   Same violet vocabulary as the overview: lavender wash, hairline violet edges, white cards, icon tiles (.kpi-ico).
+   Colour carries meaning only for: allergy (red), the drug that made the case (deep violet) and the verdict pills.
+   ========================================================================== */
+.cd-dialog { background: linear-gradient(180deg, #f7f2ff 0, #fff 15rem); color: #1e1b3a; }
+.cd-dialog::backdrop { background: radial-gradient(circle at 30% 15%, rgba(124, 77, 219, .28), rgba(30, 27, 58, .55)); backdrop-filter: blur(3px); }
+.cd-dialog[open] { animation: cd-pop .24s var(--brand-ease) both; }
+.cd-dialog[open]::backdrop { animation: cd-fade .24s ease-out both; }
+@keyframes cd-pop { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+@keyframes cd-fade { from { opacity: 0; } }
+.cd-fade-in { animation: cd-fade .28s ease-out both; }
+
+/* top bar: stays put while the case scrolls */
+.cd-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #e4dcfa; background: linear-gradient(90deg, #f1e9ff, #fbf9ff 70%); }
+.cd-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.cd-btn { display: inline-flex; align-items: center; gap: 2px; padding: 7px 14px; border-radius: 12px; border: 1px solid #b9a2f5; font-size: .9rem; font-weight: 700; line-height: 1.2; cursor: pointer; transition: background-color .15s, filter .15s, transform .18s var(--brand-ease), box-shadow .15s; }
+.cd-btn .msi { font-size: 22px; margin: 0 -4px; }
+.cd-btn:not(:disabled):hover { transform: translateY(-1px); }
+.cd-btn:focus-visible, .cd-x:focus-visible, .cd-more:focus-visible { outline: 2px solid #6d3fd0; outline-offset: 2px; }
+.cd-btn-ghost { background: #fff; color: #4c2a9c; }
+.cd-btn-ghost:not(:disabled):hover { background: #f3edff; }
+.cd-btn-primary { background: linear-gradient(135deg, #7c4ddb, #5b2fb8); border-color: #5b2fb8; color: #fff; box-shadow: 0 3px 8px rgba(91, 47, 184, .32); }
+.cd-btn-primary:not(:disabled):hover { filter: brightness(1.1); }
+.cd-btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.cd-pos { background: #ede9fe; color: #4c2a9c; border-radius: 999px; padding: 4px 12px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.cd-pos b { font-weight: 800; }
+.cd-x { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 12px; border: 1px solid transparent; background: transparent; color: #6b6785; cursor: pointer; }
+.cd-x:hover { background: #ede9fe; color: #4c2a9c; }
+.cd-x .msi { font-size: 22px; }
+
+.cd-body { flex: 1 1 auto; overflow-y: auto; padding: 14px 16px 18px; }
+.cd-foot { border-top: 1px solid #e4dcfa; background: linear-gradient(0deg, #f1e9ff, #faf7ff); padding: 10px 16px; }
+.cd-foot:empty { display: none; }
+
+/* the patient */
+.cd-hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; border: 1px solid #e4dcfa;
+    background: linear-gradient(115deg, #fff 0%, #f4edff 55%, #ebe0ff 100%); }
+.cd-avatar { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 16px; background: linear-gradient(135deg, #8b5cf6, #5b2fb8); color: #fff; font-size: 30px; box-shadow: 0 3px 8px rgba(91, 47, 184, .3); }
+.cd-name { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.25; color: #1e1b3a; }
+.cd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cd-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 10px; border: 1px solid #e4dcfa; background: rgba(255, 255, 255, .85); color: #4b4766; font-size: .8125rem; }
+.cd-chip .msi { font-size: 16px; color: #6d3fd0; }
+.cd-why { display: flex; align-items: center; gap: 6px; margin: 9px 0 0; color: #4b4766; font-size: .8125rem; }
+.cd-why .msi { font-size: 16px; color: #6d3fd0; }
+.cd-art { display: none; flex: none; width: 9rem; height: 7.5rem; margin: -6px -4px -14px 0; }
+@media (min-width: 40rem) { .cd-art { display: block; } }
+
+/* allergy */
+.cd-allergy { display: flex; gap: 10px; margin-top: 12px; padding: 10px 14px; border-radius: 14px; border: 1px solid #fca5a5; background: linear-gradient(90deg, #fee2e2, #fff1f1); color: #991b1b; }
+.cd-allergy .msi { font-size: 26px; color: #dc2626; }
+.cd-ok { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; padding: 4px 12px; border-radius: 999px; background: #d1fae5; color: #047857; font-size: .8125rem; font-weight: 600; }
+.cd-ok .msi { font-size: 17px; }
+
+/* cards */
+.cd-card { margin-top: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid #ece8f7; background: #fff; box-shadow: 0 1px 2px rgba(76, 29, 149, .05); min-width: 0; }
+.cd-pair { display: grid; gap: 12px; margin-top: 12px; }
+.cd-pair .cd-card { margin-top: 0; }
+@media (min-width: 48rem) { .cd-pair { grid-template-columns: 1fr 1fr; } }
+.cd-h { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: .95rem; font-weight: 700; color: #1e1b3a; }
+.cd-k { margin-bottom: 1px; color: #8b87a3; font-size: .75rem; font-weight: 600; }
+.cd-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.cd-clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.cd-more { display: block; margin-top: 2px; padding: 0; border: 0; background: none; color: #6d3fd0; font-size: .8125rem; font-weight: 700; cursor: pointer; }
+.cd-more:hover { text-decoration: underline; }
+
+/* diagnoses */
+.cd-dx { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; background: #faf8ff; }
+.cd-code { flex: none; min-width: 3.6rem; padding: 2px 8px; border-radius: 8px; background: #ede9fe; color: #4c2a9c; font-family: 'Fira Code', ui-monospace, monospace; font-size: .8125rem; font-weight: 700; text-align: center; }
+.cd-tag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 9px; border-radius: 999px; background: #ede9fe; color: #5b2fb8; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.cd-tag .msi { font-size: 14px; }
+.cd-tag-strong { margin-left: 8px; background: #6d3fd0; color: #fff; }
+
+/* drugs */
+.cd-drugs { width: 100%; border-collapse: separate; border-spacing: 0; }
+.cd-drugs th { padding: 4px 12px 6px; text-align: left; color: #8b87a3; font-size: .75rem; font-weight: 600; border-bottom: 1px solid #ece8f7; }
+.cd-drugs td { padding: 7px 12px; vertical-align: top; border-bottom: 1px solid #f3f0fa; }
+.cd-drugs tbody tr:nth-child(even) td { background: #fcfbff; }
+.cd-drugs tbody tr:last-child td { border-bottom: 0; }
+.cd-drugs tr.cd-case-drug td { background: #ede5ff; color: #3b1d7a; font-weight: 700; }
+.cd-drugs tr.cd-case-drug td:first-child { box-shadow: inset 4px 0 0 #6d3fd0; }
+
+/* the PE: the reason a case is reviewed, so it gets the loudest card */
+.cd-pe { border: 2px solid #b9a2f5; background: linear-gradient(135deg, #f6f1ff 0%, #fff 70%); box-shadow: 0 4px 14px rgba(109, 63, 208, .14), inset 6px 0 0 #6d3fd0; padding-left: 20px; }
+.cd-pe-text { margin: 0 0 12px; font-size: 1.0625rem; line-height: 1.7; color: #1e1b3a; white-space: pre-line; overflow-wrap: anywhere; }
+.cd-pe .cd-h { font-size: 1.05rem; flex-wrap: wrap; }
+.cd-pe .cd-tag-strong { margin-left: 0; }
+
+/* vital signs */
+.cd-vitals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+@media (min-width: 30rem) { .cd-vitals { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cd-vital { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: 12px; background: #f6f2ff; min-width: 0; }
+.cd-vital .msi { font-size: 18px; color: #6d3fd0; }
+.cd-vital-k { color: #8b87a3; font-size: .7rem; font-weight: 600; }
+.cd-vital b { font-size: .8125rem; line-height: 1.25; color: #1e1b3a; }
+
+@media (prefers-reduced-motion: reduce) {
+    .cd-dialog[open], .cd-dialog[open]::backdrop, .cd-fade-in { animation: none !important; }
+    .cd-btn { transition: none !important; }
+    .cd-btn:hover { transform: none !important; }
+}

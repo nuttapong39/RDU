@@ -5,6 +5,7 @@ namespace App\DataSources;
 use App\Queries\Kpi\CountingMethod;
 use App\Queries\Kpi\DescribesCountingMethod;
 use App\Queries\Kpi\KpiQueryInterface;
+use App\Queries\VisitDetailQuery;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -110,6 +111,11 @@ class HosxpRduDataSource implements RduDataSourceInterface
     public function labItemExists(string $code): bool
     {
         return DB::connection('rdu')->selectOne('SELECT 1 AS ok FROM lab_items WHERE CAST(lab_items_code AS TEXT) = ? LIMIT 1', [$code]) !== null;
+    }
+
+    public function getVisitDetail(string $vn): array
+    {
+        return (new VisitDetailQuery)->get($vn);
     }
 
     /** Lab items by code or name (`lab_items` only) — a search, never the whole table. */

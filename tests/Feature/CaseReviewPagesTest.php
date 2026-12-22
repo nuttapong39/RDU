@@ -127,7 +127,7 @@ class CaseReviewPagesTest extends TestCase
     {
         $user = $this->user();
 
-        $this->assertStringNotContainsString('data-review-form', $this->show($user)->getContent());
+        $this->assertDoesNotMatchRegularExpression('~<div data-review-form~', $this->show($user)->getContent());   // the script names the attribute; the markup is what a reader gets
         $this->actingAs($user)->postJson(route('cases.review', 'KPI04'), ['case_key' => '690101-0001', 'result' => 'reasonable'])->assertForbidden();
         $this->assertDatabaseCount('case_reviews', 0);
     }

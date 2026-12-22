@@ -138,6 +138,15 @@ class RduQueryService
         return $this->dataSource->labItemExists($code);
     }
 
+    /**
+     * One visit for the case detail window, read from HOSxP each time a case is opened. Deliberately NOT cached:
+     * it carries the patient's name, allergies and notes, and those are never stored in rdu_dashboard (docs/adr/0009).
+     */
+    public function getVisitDetail(string $vn): array
+    {
+        return $this->dataSource->getVisitDetail($vn);
+    }
+
     /** Lab items matching a search (for the eGFR lab item), at most 30. */
     public function searchLabItems(string $term): array
     {

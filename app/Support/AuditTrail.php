@@ -11,7 +11,7 @@ class AuditTrail
 {
     /** Topic => [label, action prefixes before the dot]. */
     public const TOPICS = [
-        'cases'    => ['เคสที่ต้องทบทวน', ['case_list', 'case_review', 'case_reviewer']],
+        'cases'    => ['เคสที่ต้องทบทวน', ['case_list', 'case', 'case_review', 'case_reviewer']],
         'plans'    => ['แผนแก้ไข', ['improvement_plan']],
         'drugs'    => ['ชุดรหัสยาและตัวชี้วัด', ['drug_code_set', 'drug_code_editor', 'kpi']],
         'moph'     => ['MOPH ALERT', ['moph_alert']],
@@ -23,6 +23,7 @@ class AuditTrail
 
     public const ACTIONS = [
         'case_list.view'          => 'เปิดรายชื่อเคส',
+        'case.view'               => 'เปิดรายละเอียดเคส',
         'case_review.save'        => 'บันทึกผลทบทวนเคส',
         'case_reviewer.grant'     => 'ให้สิทธิ์ผู้ทบทวนเคส',
         'case_reviewer.revoke'    => 'ถอนสิทธิ์ผู้ทบทวนเคส',

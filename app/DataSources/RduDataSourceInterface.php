@@ -45,4 +45,10 @@ interface RduDataSourceInterface
 
     /** Whether this exact lab item code exists in HOSxP lab_items (a search is capped, so it cannot answer this). */
     public function labItemExists(string $code): bool;
+
+    /**
+     * Everything about one visit for the case detail window (patient, allergies, history, exam, diagnoses, drugs).
+     * A part that cannot be read is null; a visit HOSxP does not know is []. See App\Queries\VisitDetailQuery.
+     */
+    public function getVisitDetail(string $vn): array;
 }

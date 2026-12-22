@@ -22,7 +22,7 @@ class CaseReviewService
     ) {}
 
     /**
-     * @return Collection<int, array{key: string, hn: string, date: ?string, dx: list<string>, drugs: list<string>, doctor: ?string, doctor_real: ?string}>
+     * @return Collection<int, array{key: string, hn: string, date: ?string, dx: list<string>, drugs: list<string>, doctor: ?string, doctor_real: ?string, inpatient: bool, egfr: ?array{value: float, date: ?string}}>
      */
     public function cases(RduIndicator $indicator, int $year, int $month, ?int $quarter = null): Collection
     {
@@ -44,7 +44,7 @@ class CaseReviewService
         return trim((string) ($row['drugitems_name'] ?? '')) !== '';
     }
 
-    /** @return array{key: string, hn: string, date: ?string, dx: list<string>, drugs: list<string>, doctor: ?string, doctor_real: ?string} */
+    /** @return array{key: string, hn: string, date: ?string, dx: list<string>, drugs: list<string>, doctor: ?string, doctor_real: ?string, inpatient: bool, egfr: ?array{value: float, date: ?string}} */
     private function shape(array $row): array
     {
         $doctorCode = $row['attending_doctor_code'] ?? $row['doctor_code'] ?? null;
@@ -59,6 +59,10 @@ class CaseReviewService
             'drugs'       => $this->split($row['drugitems_name'] ?? '', ';'),
             'doctor'      => $hasDoctor ? $this->aliases->aliasFor((string) $doctorCode) : null,
             'doctor_real' => $hasDoctor ? ($doctorName !== null && $doctorName !== '' ? (string) $doctorName : null) : null,
+            // An admission (AN, KPI03) has no OPD screening record; its window is not offered.
+            'inpatient'   => empty($row['VN']) && ! empty($row['AN']),
+            // Only the KPI that decides on a kidney result (KPI10) carries one on its rows.
+            'egfr'        => isset($row['egfr']) && $row['egfr'] !== '' ? ['value' => (float) $row['egfr'], 'date' => ($row['egfr_date'] ?? null) ? substr((string) $row['egfr_date'], 0, 10) : null] : null,
         ];
     }
 

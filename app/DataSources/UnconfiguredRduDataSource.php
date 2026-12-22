@@ -32,4 +32,6 @@ class UnconfiguredRduDataSource implements RduDataSourceInterface
     public function searchLabItems(string $term, int $limit = 30): array { return []; }
 
     public function labItemExists(string $code): bool { return false; }
+
+    public function getVisitDetail(string $vn): array { return []; }
 }

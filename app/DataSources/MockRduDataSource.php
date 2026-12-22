@@ -75,4 +75,9 @@ class MockRduDataSource implements RduDataSourceInterface
     {
         return false;
     }
+
+    public function getVisitDetail(string $vn): array
+    {
+        return [];
+    }
 }

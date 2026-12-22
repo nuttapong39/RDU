@@ -73,6 +73,7 @@ Route::middleware('auth')->group(function () {
     // Cases to review and improvement plans (docs/adr/0009): everyone signed in may look; recording needs the grant.
     Route::get('/dashboard/cases', [CaseController::class, 'index'])->name('cases.index');
     Route::get('/dashboard/cases/{code}', [CaseController::class, 'show'])->name('cases.show');
+    Route::get('/dashboard/cases/{code}/visit/{key}', [CaseController::class, 'detail'])->where('key', '[A-Za-z0-9-]+')->middleware('throttle:120,1')->name('cases.detail');
     Route::get('/dashboard/plans', [PlanController::class, 'index'])->name('plans.index');
     Route::middleware('can:review-cases')->group(function () {
         Route::post('/dashboard/cases/{code}/reviews', [CaseController::class, 'review'])->middleware('throttle:120,1')->name('cases.review');

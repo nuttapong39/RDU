@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CaseReview extends Model
 {
@@ -14,4 +15,9 @@ class CaseReview extends Model
     ];
 
     protected $fillable = ['kpi_code', 'case_key', 'result', 'note', 'user_id'];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

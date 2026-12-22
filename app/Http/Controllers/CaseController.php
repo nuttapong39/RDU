@@ -6,12 +6,14 @@ use App\Http\Controllers\Concerns\SanitizesDateParams;
 use App\Models\AuditLog;
 use App\Models\CaseReview;
 use App\Models\RduIndicator;
+use App\Services\CaseDetailService;
 use App\Services\CaseReviewService;
 use App\Services\DrugCodeSetService;
 use App\Services\RduCalculationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
@@ -26,6 +28,7 @@ class CaseController extends Controller
 
     public function __construct(
         private CaseReviewService $cases,
+        private CaseDetailService $details,
         private RduCalculationService $calc,
         private DrugCodeSetService $drugSets,
     ) {}
@@ -82,6 +85,32 @@ class CaseController extends Controller
         ]);
     }
 
+    /**
+     * The window of one case: the whole visit, read from HOSxP now. Only a visit on this KPI's list for this period can be
+     * opened — a visit number typed into the address is not a way to read any patient's record. Each opening is logged
+     * with who and which visit, never the HN or the name (docs/adr/0009).
+     */
+    public function detail(Request $request, string $code, string $key): View
+    {
+        $indicator = RduIndicator::active()->where('code', strtoupper($code))->firstOrFail();
+        [$year, $month, $quarter] = $this->period($request);
+
+        $case = $this->cases->cases($indicator, $year, $month, $quarter)->firstWhere('key', $key);
+        abort_if($case === null || $case['inpatient'], 404);
+
+        AuditLog::record('case.view', [
+            'subject'   => $indicator->code,
+            'new_value' => ['case_key' => $case['key'], 'year' => $year, 'month' => $month, 'quarter' => $quarter],
+        ]);
+
+        return view('dashboard.cases.detail', [
+            'indicator' => $indicator, 'case' => $case, 'visit' => $this->details->forVisit($indicator, $case['key']),
+            'review'    => CaseReview::with('user')->where(['kpi_code' => $indicator->code, 'case_key' => $case['key']])->first(),
+            'wantsDrug' => ! $indicator->receivingDrugIsGood(),
+            'canReview' => Gate::allows('review-cases'),
+        ]);
+    }
+
     public function review(Request $request, string $code): JsonResponse
     {
         $indicator = RduIndicator::active()->where('code', strtoupper($code))->firstOrFail();
@@ -107,7 +136,13 @@ class CaseController extends Controller
         AuditLog::record('case_review.save', ['subject' => $indicator->code, 'old_value' => $before === null ? null : ['result' => $before],
             'new_value' => ['case_key' => $data['case_key'], 'result' => $data['result']]]);
 
-        return response()->json(['result' => $review->result, 'label' => CaseReview::RESULTS[$review->result], 'note' => $review->note]);
+        return response()->json([
+            'result' => $review->result,
+            'label'  => CaseReview::RESULTS[$review->result],
+            'note'   => $review->note,
+            'by'     => $request->user()->name,
+            'at'     => $review->updated_at?->timezone('Asia/Bangkok')->format('Y-m-d H:i'),
+        ]);
     }
 
     /** @return array{0: int, 1: int, 2: ?int} */
