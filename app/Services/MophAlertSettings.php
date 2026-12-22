@@ -27,6 +27,7 @@ class MophAlertSettings
     private const TIME = 'moph_alert.time';
     private const KEYS_SETTING = 'moph_alert.keys';
     private const LAST_SENT = 'moph_alert.last_sent';
+    private const LOGO_URL = 'moph_alert.logo_url';
 
     public function switchedOn(): bool
     {
@@ -77,6 +78,22 @@ class MophAlertSettings
         $time = Setting::getValue(self::TIME, '08:00');
 
         return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time) ? $time : '08:00';
+    }
+
+    /**
+     * A picture for the card's header, optional. LINE fetches it itself, so it must be a public https address of a PNG or
+     * JPEG: the hospital's own web site, not this server. '' when none is set or what is stored is not https.
+     */
+    public function logoUrl(): string
+    {
+        $url = trim((string) Setting::getValue(self::LOGO_URL, ''));
+
+        return preg_match('~^https://\S{1,1990}$~', $url) ? $url : '';
+    }
+
+    public function saveLogoUrl(string $url): void
+    {
+        Setting::putValue(self::LOGO_URL, trim($url), 'MOPH ALERT: ที่อยู่รูปโลโก้ในการ์ด (https)');
     }
 
     /** The month ("2026-12") the last message was sent for, or null. */

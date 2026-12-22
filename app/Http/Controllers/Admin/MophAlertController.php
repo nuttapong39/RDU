@@ -30,6 +30,7 @@ class MophAlertController extends Controller
             'missing'    => $this->settings->missing(),
             'day'        => $this->settings->day(),
             'time'       => $this->settings->time(),
+            'logoUrl'    => $this->settings->logoUrl(),
             'lastSent'   => $this->settings->lastSentFor(),
             'next'       => $next,
             // The page must open when HOSxP cannot be read: the preview is only a convenience.
@@ -46,12 +47,15 @@ class MophAlertController extends Controller
             'time'       => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'client_key' => ['nullable', 'string', 'max:300', 'regex:/^\S+$/'],
             'secret_key' => ['nullable', 'string', 'max:300', 'regex:/^\S+$/'],
-        ], ['client_key.regex' => 'client-key ต้องไม่มีช่องว่าง', 'secret_key.regex' => 'secret-key ต้องไม่มีช่องว่าง']);
+            'logo_url'   => ['nullable', 'string', 'max:1990', 'regex:~^https://\S+$~'],
+        ], ['client_key.regex' => 'client-key ต้องไม่มีช่องว่าง', 'secret_key.regex' => 'secret-key ต้องไม่มีช่องว่าง',
+            'logo_url.regex' => 'ที่อยู่รูปต้องขึ้นต้นด้วย https:// และไม่มีช่องว่าง']);
 
         $old = $this->audited();
         $this->settings->save(false, $data['day'], $data['time'], $data);   // keys first, so completeness can be judged
         $complete = $this->settings->hasKeys();
         $this->settings->save($data['enabled'] && $complete, $data['day'], $data['time'], []);
+        $this->settings->saveLogoUrl((string) ($data['logo_url'] ?? ''));
 
         AuditLog::record('moph_alert.update', ['subject' => 'MOPH ALERT', 'old_value' => $old,
             'new_value' => $this->audited() + ['keys_replaced' => array_values(array_filter(MophAlertSettings::KEYS, fn ($k) => trim((string) ($data[$k] ?? '')) !== ''))]]);
@@ -77,6 +81,6 @@ class MophAlertController extends Controller
     private function audited(): array
     {
         return ['enabled' => $this->settings->switchedOn(), 'day' => $this->settings->day(), 'time' => $this->settings->time(),
-            'keys_saved' => $this->settings->saved()];
+            'keys_saved' => $this->settings->saved(), 'logo_url' => $this->settings->logoUrl()];
     }
 }

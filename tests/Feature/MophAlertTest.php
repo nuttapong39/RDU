@@ -31,6 +31,9 @@ class MophAlertTest extends TestCase
     private const CLIENT = 'client-key-AAAA1111';
     private const SECRET = 'secret-key-BBBB2222';
 
+    /** What the stubbed calculation returns for the year's indicators. */
+    private \Illuminate\Support\Collection $rows;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -38,8 +41,9 @@ class MophAlertTest extends TestCase
 
         // 12 indicators: 6 pass, 2 near, 3 fail, 1 without data.
         $statuses = array_merge(array_fill(0, 6, 'pass'), array_fill(0, 2, 'warning'), array_fill(0, 3, 'fail'), ['na']);
+        $this->rows = collect(array_map(fn ($s) => ['status' => $s], $statuses));
         $this->instance(RduCalculationService::class, \Mockery::mock(app(RduCalculationService::class))
-            ->shouldReceive('getOrCalculateMany')->andReturn(collect(array_map(fn ($s) => ['status' => $s], $statuses)))->getMock());
+            ->shouldReceive('getOrCalculateMany')->andReturnUsing(fn () => $this->rows)->getMock());
     }
 
     private function admin(): User
@@ -76,9 +80,10 @@ class MophAlertTest extends TestCase
     {
         $html = $this->actingAs($this->admin())->get(route('admin.moph-alert.show'))->getContent();
 
-        $this->assertMatchesRegularExpression('~ผ่านเกณฑ์</span><b>6</b>~u', $html);
-        $this->assertMatchesRegularExpression('~ไม่ผ่านเกณฑ์</span><b>3</b>~u', $html);
+        $this->assertMatchesRegularExpression('~data-moph-row="pass".*?<b[^>]*>6</b>~su', $html);
+        $this->assertMatchesRegularExpression('~data-moph-row="fail".*?<b[^>]*>3</b>~su', $html);
         $this->assertStringContainsString('รวม 12 ตัวชี้วัด', $html);
+        $this->assertStringContainsString('<svg', $html, 'the status symbols are drawn as SVG on the page');
     }
 
     public function test_the_keys_are_stored_encrypted_and_never_shown_again(): void
@@ -281,5 +286,99 @@ class MophAlertTest extends TestCase
             $this->assertStringNotContainsString(self::SECRET, $where);
             $this->assertStringNotContainsString(self::CLIENT, $where);
         }
+    }
+
+    // ---- the card ----
+
+    /** The one Flex message the command sends. */
+    private function card(bool $test = false): array
+    {
+        Http::fake(['*' => Http::response(['status' => 'ok'], 200)]);
+        app(MophAlertService::class)->send($test);
+        $sent = null;
+        Http::assertSent(function (Request $request) use (&$sent) {
+            $sent = $request->data();
+
+            return true;
+        });
+
+        return $sent['messages'];
+    }
+
+    public function test_only_one_flex_card_is_sent_with_the_systems_colours(): void
+    {
+        $this->configure(false);
+
+        $messages = $this->card();
+        $json = json_encode($messages, JSON_UNESCAPED_UNICODE);
+
+        $this->assertCount(1, $messages, 'no plain text message in front of the card');
+        $this->assertSame('flex', $messages[0]['type']);
+        $this->assertSame('ผ่านเกณฑ์ 6 จาก 12 ตัวชี้วัด', substr($messages[0]['altText'], -strlen('ผ่านเกณฑ์ 6 จาก 12 ตัวชี้วัด')));
+        $this->assertSame('linearGradient', $messages[0]['contents']['header']['background']['type']);
+        foreach (['#5b2fc0', '#059669', '#d97706', '#dc2626', '#94a3b8'] as $colour) {
+            $this->assertStringContainsString($colour, $json);
+        }
+        $this->assertStringNotContainsString('"type":"image"', $json, 'no picture unless a logo address is saved');
+
+        $rows = $messages[0]['contents']['header']['contents'];
+        $this->assertCount(1, $rows[0]['contents'], 'top row: the hospital name only, no logo');
+        $this->assertCount(2, $rows[1]['contents'], 'bottom row: the heading, then the capsule in the corner');
+        $this->assertSame(0, $rows[1]['contents'][1]['flex']);
+        $this->assertSame(MophAlertService::CAPSULE, $rows[1]['contents'][1]['contents'][0]['text']);
+        $this->assertStringContainsString(MophAlertService::CAPSULE, json_encode($messages, JSON_UNESCAPED_UNICODE));
+    }
+
+    public function test_the_card_names_the_failing_indicators_but_no_figures_or_codes(): void
+    {
+        $this->configure(false);
+        $indicators = \App\Models\RduIndicator::active()->ordered()->get();
+        $this->rows = $indicators->map(fn ($ind, $i) => ['status' => $i < 4 ? 'fail' : 'pass', 'indicator' => $ind, 'percentage' => 12.3]);
+
+        $json = json_encode($this->card(), JSON_UNESCAPED_UNICODE);
+
+        foreach ($indicators->take(3) as $ind) {
+            $this->assertStringContainsString($ind->shortName(), $json);
+        }
+        $this->assertStringNotContainsString($indicators[3]->shortName(), $json, 'only the first three are named');
+        $this->assertStringContainsString('และอีก 1 ตัวชี้วัด', $json);
+        $this->assertStringNotContainsString('12.3', $json);
+        $this->assertStringNotContainsString('KPI0', $json);
+    }
+
+    public function test_the_card_has_no_failing_list_when_nothing_fails(): void
+    {
+        $this->configure(false);
+        $this->rows = collect([['status' => 'pass'], ['status' => 'na']]);
+
+        $this->assertStringNotContainsString('ต้องดูก่อน', json_encode($this->card(), JSON_UNESCAPED_UNICODE));
+    }
+
+    public function test_a_saved_https_logo_is_the_picture_in_the_header_and_http_is_refused(): void
+    {
+        $this->configure(false);
+        $admin = $this->admin();
+        $post = ['enabled' => '0', 'day' => '5', 'time' => '08:30'];
+
+        $this->actingAs($admin)->post(route('admin.moph-alert.update'), $post + ['logo_url' => 'http://example.test/logo.png'])->assertSessionHasErrors('logo_url');
+        $this->assertSame('', app(MophAlertSettings::class)->logoUrl());
+
+        $this->actingAs($admin)->post(route('admin.moph-alert.update'), $post + ['logo_url' => 'https://example.test/logo.png'])->assertSessionHasNoErrors();
+        $header = $this->card()[0]['contents']['header'];
+        $this->assertSame('https://example.test/logo.png', $header['contents'][0]['contents'][0]['url']);
+        $this->assertCount(2, $header['contents'][0]['contents'], 'top row: logo, then the name');
+
+        $this->actingAs($admin)->post(route('admin.moph-alert.update'), $post + ['logo_url' => ''])->assertSessionHasNoErrors();
+        $this->assertSame('', app(MophAlertSettings::class)->logoUrl());
+    }
+
+    public function test_a_test_card_is_marked_in_the_header_and_the_chat_list(): void
+    {
+        $this->configure(false);
+
+        $card = $this->card(test: true)[0];
+
+        $this->assertStringContainsString('[ทดสอบ]', $card['altText']);
+        $this->assertStringContainsString('[ทดสอบ]', json_encode($card['contents']['header'], JSON_UNESCAPED_UNICODE));
     }
 }
