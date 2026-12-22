@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DrugCodeEditorController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\InstallationController;
 use App\Http\Controllers\Admin\FontConfigController;
+use App\Http\Controllers\Admin\HistoryController;
 use App\Http\Controllers\Admin\MophAlertController;
 use App\Http\Controllers\Admin\ProviderIdController;
 use App\Http\Controllers\Auth\LoginController;
@@ -102,6 +103,7 @@ Route::middleware(['auth', 'can:manage-settings'])->prefix('admin')->name('admin
         Route::get('/installations', [InstallationController::class, 'index'])->name('installations.index');
         Route::post('/installations/visibility', [InstallationController::class, 'visibility'])->name('installations.visibility');
     });
+    Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
     Route::get('/case-reviewers', [CaseReviewerController::class, 'index'])->name('case-reviewers.index');
     Route::post('/case-reviewers', [CaseReviewerController::class, 'store'])->name('case-reviewers.store');
     Route::delete('/case-reviewers/{reviewer}', [CaseReviewerController::class, 'destroy'])->name('case-reviewers.destroy');

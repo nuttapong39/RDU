@@ -168,6 +168,18 @@ class CountingMethodTest extends TestCase
         $response->assertDontSee('ยังรอนิยามจากเภสัชกร', false);   // every active KPI has its definition
     }
 
+    public function test_each_kpi_is_a_fold_that_is_open_without_javascript_and_the_jump_list_still_points_at_it(): void
+    {
+        $html = $this->actingAs($this->user())->get(route('dashboard.counting-methods'))->getContent();
+        $codes = RduIndicator::active()->pluck('code');
+
+        $this->assertSame($codes->count(), substr_count($html, '<details id="method-'));
+        $this->assertSame($codes->count(), preg_match_all('~<details id="method-[^"]+"[^>]*\sopen\s~', $html), 'open unless the script folds it on a phone');
+        foreach ($codes as $code) {
+            $this->assertStringContainsString('href="#method-'.$code.'"', $html);
+        }
+    }
+
     public function test_the_counting_methods_page_requires_login(): void
     {
         $this->get(route('dashboard.counting-methods'))->assertRedirect();

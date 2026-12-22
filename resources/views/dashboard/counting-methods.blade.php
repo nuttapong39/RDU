@@ -29,22 +29,57 @@
     @endforeach
 </nav>
 
-<div class="space-y-6">
+<div class="space-y-4 sm:space-y-6" data-method-list>
     @foreach($entries as $entry)
         @php $ind = $entry['indicator']; @endphp
-        <article id="method-{{ $ind->code }}" class="scroll-mt-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-6"
-                 aria-labelledby="method-title-{{ $ind->code }}">
-            <div class="flex flex-wrap items-center gap-3 mb-4">
+        {{-- Open without JavaScript; on a narrow screen the script folds each one, so the page is not 38 screens long. --}}
+        <details id="method-{{ $ind->code }}" class="scroll-mt-4 group bg-white rounded-2xl border border-slate-200 shadow-sm" open data-method>
+            <summary class="flex flex-wrap items-center gap-3 p-4 sm:p-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                 <span class="cat-badge text-sm px-2.5 py-0.5">{{ $ind->code }}</span>
-                <h2 id="method-title-{{ $ind->code }}" class="font-bold text-slate-800 flex-1 min-w-0">{{ $ind->name }}</h2>
-                <a href="{{ route('dashboard.kpi', $ind->code) }}"
-                   class="text-xs text-indigo-600 hover:text-indigo-800 underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded">
-                    เปิดหน้าตัวชี้วัด
-                </a>
+                <h2 class="font-bold text-slate-800 flex-1 min-w-0 text-sm sm:text-base">{{ $ind->name }}</h2>
+                <span class="msi text-[1.3rem] text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-4 pb-4 sm:px-6 sm:pb-6">
+                <p class="mb-4">
+                    <a href="{{ route('dashboard.kpi', $ind->code) }}"
+                       class="text-xs text-indigo-600 hover:text-indigo-800 underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded">
+                        เปิดหน้าตัวชี้วัด
+                    </a>
+                </p>
+                @include('dashboard.partials.counting-method', ['ind' => $ind, 'cm' => $entry['cm']])
             </div>
-            @include('dashboard.partials.counting-method', ['ind' => $ind, 'cm' => $entry['cm']])
-        </article>
+        </details>
     @endforeach
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var items = document.querySelectorAll('[data-method]');
+    var narrow = window.matchMedia('(max-width: 767px)');
+
+    // Phones: every indicator starts folded, except the one a link points at.
+    if (narrow.matches) {
+        items.forEach(function (d) { d.open = false; });
+    }
+    function openTarget() {
+        var target = location.hash ? document.querySelector(location.hash.replace(/[^#\w-]/g, '')) : null;
+        if (target && target.matches('[data-method]')) {
+            target.open = true;
+            target.scrollIntoView();
+        }
+    }
+    openTarget();
+    window.addEventListener('hashchange', openTarget);
+    // The jump list links to a folded card: open it, then the browser scrolls to it.
+    document.querySelectorAll('nav[aria-label="ตัวชี้วัด"] a').forEach(function (a) {
+        a.addEventListener('click', function () {
+            var d = document.querySelector(a.getAttribute('href'));
+            if (d) { d.open = true; }
+        });
+    });
+});
+</script>
+@endpush
 
 @endsection

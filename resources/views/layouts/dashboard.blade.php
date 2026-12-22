@@ -206,6 +206,14 @@
                 <span>MOPH ALERT</span>
             </a>
 
+            <a href="{{ route('admin.history.index') }}"
+               class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                      {{ request()->routeIs('admin.history.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+               aria-current="{{ request()->routeIs('admin.history.*') ? 'page' : 'false' }}">
+                <span class="msi text-[1.1rem]" aria-hidden="true">history</span>
+                <span>ประวัติการแก้ไข</span>
+            </a>
+
             @can('view-installations')
             <a href="{{ route('admin.installations.index') }}"
                class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
