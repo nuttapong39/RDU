@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\InstallationController;
 use App\Http\Controllers\Admin\FontConfigController;
 use App\Http\Controllers\Admin\HistoryController;
+use App\Http\Controllers\Admin\VersionController;
 use App\Http\Controllers\Admin\MophAlertController;
 use App\Http\Controllers\Admin\ProviderIdController;
 use App\Http\Controllers\Auth\LoginController;
@@ -105,6 +106,8 @@ Route::middleware(['auth', 'can:manage-settings'])->prefix('admin')->name('admin
         Route::post('/installations/visibility', [InstallationController::class, 'visibility'])->name('installations.visibility');
     });
     Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
+    Route::get('/version', [VersionController::class, 'show'])->name('version.show');
+    Route::post('/version/recheck', [VersionController::class, 'recheck'])->middleware('throttle:6,1')->name('version.recheck');
     Route::get('/case-reviewers', [CaseReviewerController::class, 'index'])->name('case-reviewers.index');
     Route::post('/case-reviewers', [CaseReviewerController::class, 'store'])->name('case-reviewers.store');
     Route::delete('/case-reviewers/{reviewer}', [CaseReviewerController::class, 'destroy'])->name('case-reviewers.destroy');

@@ -214,6 +214,21 @@
                 <span>ประวัติการแก้ไข</span>
             </a>
 
+            @php
+                $versionAttention = (app(\App\Services\HosxpAccessStatus::class)->currentProblems() !== [] ? 1 : 0)
+                    + (app(\App\Services\UpdateCheckService::class)->available() ? 1 : 0);
+            @endphp
+            <a href="{{ route('admin.version.show') }}"
+               class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                      {{ request()->routeIs('admin.version.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+               aria-current="{{ request()->routeIs('admin.version.*') ? 'page' : 'false' }}">
+                <span class="msi text-[1.1rem]" aria-hidden="true">system_update_alt</span>
+                <span>รุ่นของระบบ</span>
+                @if($versionAttention > 0)
+                    <span data-version-badge class="ml-auto min-w-[1.25rem] rounded-full bg-amber-500 px-1.5 text-center text-xs font-semibold leading-5 text-white" aria-label="มี {{ $versionAttention }} เรื่องที่ต้องดู">{{ $versionAttention }}</span>
+                @endif
+            </a>
+
             @can('view-installations')
             <a href="{{ route('admin.installations.index') }}"
                class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
@@ -348,6 +363,7 @@
             @endif
             @include('partials.setup-banner')
             @include('partials.update-notice')
+            @include('partials.access-notice')
             @yield('content')
         </main>
     </div>

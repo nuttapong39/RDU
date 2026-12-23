@@ -52,9 +52,11 @@ Type: filesandordirs; Name: "{app}"
 [Code]
 var
   PortPage: TInputQueryWizardPage;
+  UpdatePage: TOutputMsgWizardPage;
   InstalledOk: Boolean;
   FreshInstall: Boolean;   { decided before any file is written: is there a .env yet? }
   UsedPort: Integer;
+  PrevVersion: String;     { the version found installed before any file is replaced; empty on a first install }
 
 function DataDir: String;
 begin
@@ -64,6 +66,92 @@ end;
 function IsFirstInstall: Boolean;
 begin
   Result := FreshInstall;
+end;
+
+{ ---- Versions (docs/plans/update-flow.md section 2) ---- }
+
+{ Where the previous install lives: Inno records it under the AppId when it installs. }
+function InstalledAppDir: String;
+begin
+  if not RegQueryStringValue(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{F4CD0A7A-D2E1-43A6-B46A-9D32FDB0CF1C}_is1', 'InstallLocation', Result) then
+    Result := '';
+end;
+
+{ The version of the installed copy, from its VERSION file; empty when nothing is installed or it is unreadable. }
+function InstalledVersion: String;
+var
+  Text: AnsiString;
+  Dir: String;
+begin
+  Result := '';
+  Dir := InstalledAppDir;
+  if Dir = '' then Exit;
+  if LoadStringFromFile(AddBackslash(Dir) + 'VERSION', Text) then Result := Trim(String(Text));
+end;
+
+{ Takes the first number off a dotted version ("0.10.2" gives 0 and leaves "10.2"). Anything unreadable counts as 0. }
+function TakeNumber(var Rest: String): Integer;
+var
+  P: Integer;
+begin
+  P := Pos('.', Rest);
+  if P = 0 then
+  begin
+    Result := StrToIntDef(Trim(Rest), 0);
+    Rest := '';
+  end else
+  begin
+    Result := StrToIntDef(Trim(Copy(Rest, 1, P - 1)), 0);
+    Rest := Copy(Rest, P + 1, Length(Rest));
+  end;
+end;
+
+{ Negative when A is older than B, 0 when equal, positive when A is newer. Compared as numbers, so 0.10.0 > 0.9.0. }
+function CompareVersions(A, B: String): Integer;
+var
+  I, X, Y: Integer;
+begin
+  Result := 0;
+  for I := 1 to 4 do
+  begin
+    X := TakeNumber(A);
+    Y := TakeNumber(B);
+    if X <> Y then
+    begin
+      if X < Y then Result := -1 else Result := 1;
+      Exit;
+    end;
+  end;
+end;
+
+function IsDowngrade: Boolean;
+begin
+  Result := (PrevVersion <> '') and (CompareVersions('{#AppVersion}', PrevVersion) < 0);
+end;
+
+{ The time stamp part of a backup name: rdu-<version>-<yyyymmdd>-<hhmmss>.sqlite gives yyyymmdd-hhmmss. The version comes
+  first in the name, so names themselves do not sort by time (0.9.0 would sort after 0.10.0). }
+function BackupStamp(Name: String): String;
+begin
+  Result := Copy(Name, Length(Name) - 21, 15);
+end;
+
+{ The newest backup the installer made. }
+function LatestBackupName: String;
+var
+  Find: TFindRec;
+begin
+  Result := '';
+  if FindFirst(DataDir + '\backups\rdu-*.sqlite', Find) then
+  begin
+    try
+      repeat
+        if (Result = '') or (CompareStr(BackupStamp(Find.Name), BackupStamp(Result)) > 0) then Result := Find.Name;
+      until not FindNext(Find);
+    finally
+      FindClose(Find);
+    end;
+  end;
 end;
 
 { Reads "port": N from install.json (written by post-install.ps1); Fallback if missing or unreadable. }
@@ -141,6 +229,7 @@ var
   Default: Integer;
 begin
   FreshInstall := not FileExists(DataDir + '\.env');
+  PrevVersion := InstalledVersion;
   { Upgrade: keep the port chosen last time. }
   Default := SavedPort(80);
   if FreshInstall and (OtherWebServers <> '') then Default := 8080;
@@ -152,6 +241,18 @@ begin
       'ผู้ใช้จะเข้าด้วย http://ชื่อเครื่อง:พอร์ต';
   PortPage.Add('Port:', False);
   PortPage.Values[0] := IntToStr(Default);
+
+  { An update says what is about to happen, before anything is changed. Not shown for a first install. }
+  if PrevVersion <> '' then
+  begin
+    UpdatePage := CreateOutputMsgPage(wpWelcome, 'อัปเดต RDU Dashboard', 'พบระบบที่ติดตั้งไว้แล้วในเครื่องนี้',
+      'รุ่นที่ติดตั้งอยู่: ' + PrevVersion + #13#10 + 'รุ่นที่จะลง: {#AppVersion}' + #13#10 + #13#10 +
+      'ตัวติดตั้งจะ' + #13#10 +
+      '  - สำรองฐานข้อมูลและไฟล์ตั้งค่าไว้ที่ ' + DataDir + '\backups' + #13#10 +
+      '  - หยุดบริการ วางไฟล์รุ่นใหม่ แล้วเริ่มบริการใหม่' + #13#10 + #13#10 +
+      'ข้อมูล การตั้งค่า และการเชื่อม HOSxP เดิมไม่ถูกแตะ ระบบจะหยุดให้บริการประมาณ 1-2 นาที' + #13#10 + #13#10 +
+      'สิ่งที่เปลี่ยนในรุ่นนี้และสิ่งที่ต้องทำหลังอัปเดต อ่านได้ที่หน้า "รุ่นของระบบ" ในระบบ หลังอัปเดตเสร็จ');
+  end;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -175,18 +276,34 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ResultCode: Integer;
 begin
+  Result := '';
+  { Installing an older version over a newer one is allowed, because it is the way back when an update failed, but the
+    person must say yes: a database already moved to the newer version may not open with the older program. A run with
+    /SUPPRESSMSGBOXES (what a script uses) gets the default answer, No, so it never downgrades by accident. }
+  if IsDowngrade then
+  begin
+    if SuppressibleMsgBox('รุ่นนี้ ({#AppVersion}) เก่ากว่ารุ่นที่ติดตั้งอยู่ (' + PrevVersion + ')' + #13#10 + #13#10 +
+        'ฐานข้อมูลที่ถูกปรับเป็นรุ่นใหม่แล้วอาจเปิดด้วยรุ่นเก่าไม่ได้ ใช้วิธีนี้เฉพาะเมื่อการอัปเดตเมื่อครู่ล้มเหลว ' +
+        'และให้กู้ฐานจากไฟล์สำรองในโฟลเดอร์ ' + DataDir + '\backups' + #13#10 +
+        '(ไฟล์ล่าสุด: ' + LatestBackupName + ') ก่อน แล้วจึงทำต่อ' + #13#10 + #13#10 +
+        'ต้องการทำต่อหรือไม่', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) <> IDYES then
+    begin
+      Result := 'ยกเลิกการติดตั้ง: รุ่นที่เลือกเก่ากว่ารุ่นที่ติดตั้งอยู่';
+      Exit;
+    end;
+  end;
   { Upgrade: stop the running service so its files can be replaced. Nothing to do on a first install. }
   if FileExists(ExpandConstant('{app}\runtime\pre-uninstall.ps1')) then
     Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
       '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\runtime\pre-uninstall.ps1') + '" -InstallDir "' + ExpandConstant('{app}') + '"',
       '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  Result := '';
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
   Reason: AnsiString;
+  Restored: AnsiString;
 begin
   if CurStep = ssPostInstall then
   begin
@@ -194,7 +311,8 @@ begin
     WizardForm.StatusLabel.Caption := 'Setting up the database and the service ...';
     if Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
         '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\runtime\post-install.ps1') + '"' +
-        ' -InstallDir "' + ExpandConstant('{app}') + '" -DataDir "' + DataDir + '" -Port ' + IntToStr(UsedPort),
+        ' -InstallDir "' + ExpandConstant('{app}') + '" -DataDir "' + DataDir + '" -Port ' + IntToStr(UsedPort) +
+        ' -PreviousVersion "' + PrevVersion + '"',
         '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0) then
     begin
       InstalledOk := True;
@@ -207,10 +325,22 @@ begin
     begin
       Reason := 'unknown (see the log)';
       if LoadStringFromFile(DataDir + '\logs\last-error.txt', Reason) then Reason := Trim(String(Reason));
-      MsgBox('The files were installed but RDU Dashboard could not be started.' + #13#10 + #13#10 +
-        'Reason: ' + String(Reason) + #13#10 + #13#10 +
-        'Log: ' + DataDir + '\logs\install.log' + #13#10 +
-        'Fix the cause (for example a port that is in use) and run this installer again; nothing is lost.', mbError, MB_OK);
+      Restored := '';
+      if LoadStringFromFile(DataDir + '\logs\last-restore.txt', Restored) then Restored := Trim(String(Restored));
+      if Restored <> '' then
+        { The database step failed and the backup was put back (post-install.ps1). The program files are already the new
+          version, so the way back is the previous installer. }
+        MsgBox('อัปเดตไม่สำเร็จ: เตรียมฐานข้อมูลของรุ่นใหม่ไม่ได้' + #13#10 + #13#10 +
+          'ข้อมูลของคุณปลอดภัย ระบบกู้ฐานเดิมกลับแล้วจากไฟล์สำรอง' + #13#10 + String(Restored) + #13#10 + #13#10 +
+          'ทำต่อดังนี้' + #13#10 +
+          '1. รันตัวติดตั้งรุ่นก่อนหน้า (' + PrevVersion + ') ทับ เพื่อให้ไฟล์โปรแกรมกลับเป็นรุ่นเดิม' + #13#10 +
+          '2. แจ้งผู้พัฒนาพร้อมไฟล์ ' + DataDir + '\logs\install.log' + #13#10 + #13#10 +
+          'สาเหตุ: ' + String(Reason), mbError, MB_OK)
+      else
+        MsgBox('ติดตั้งไฟล์แล้ว แต่เริ่ม RDU Dashboard ไม่ได้' + #13#10 + #13#10 +
+          'สาเหตุ: ' + String(Reason) + #13#10 + #13#10 +
+          'บันทึกการติดตั้ง: ' + DataDir + '\logs\install.log' + #13#10 +
+          'แก้สาเหตุ (เช่น พอร์ตที่มีโปรแกรมอื่นใช้อยู่) แล้วรันตัวติดตั้งนี้อีกครั้ง ข้อมูลไม่หาย', mbError, MB_OK);
     end;
   end;
 end;
@@ -220,9 +350,11 @@ function NextStepsText(LocalUrl, OtherPcUrl: String; FirstInstall: Boolean): Str
 begin
   if not FirstInstall then
   begin
-    Result := 'อัปเดต RDU Dashboard เรียบร้อย ข้อมูลและการตั้งค่าเดิมยังอยู่ครบ' + #13#10 + #13#10 +
+    Result := 'อัปเดต RDU Dashboard เป็นรุ่น {#AppVersion} เรียบร้อย ข้อมูลและการตั้งค่าเดิมยังอยู่ครบ' + #13#10 + #13#10 +
       'เปิดใช้งานที่: ' + LocalUrl + #13#10 + 'จากเครื่องอื่นในโรงพยาบาล: ' + OtherPcUrl + #13#10 + #13#10 +
-      'กด OK เพื่อเปิดในเบราว์เซอร์';
+      'สิ่งที่ต้องทำต่อ' + #13#10 +
+      'ผู้ดูแลระบบเปิดหน้า "รุ่นของระบบ" ในระบบ เพื่อดูสิ่งที่ต้องตั้งหลังอัปเดต (เช่น สิทธิ์อ่านตาราง HOSxP เพิ่ม)' + #13#10 + #13#10 +
+      'กด OK เพื่อเปิดหน้ารุ่นของระบบ';
     Exit;
   end;
   Result := 'ติดตั้ง RDU Dashboard สำเร็จ' + #13#10 + #13#10 +
@@ -267,9 +399,12 @@ begin
       if UsedPort <> 80 then
         Note := #13#10 + #13#10 + 'ใช้พอร์ต ' + IntToStr(UsedPort) + ' — ต้องพิมพ์ :' + IntToStr(UsedPort) + ' ต่อท้ายชื่อเครื่องทุกครั้ง ควรบุ๊กมาร์กไว้';
       MsgBox(NextStepsText(SiteUrl(''), OtherPcUrl, IsFirstInstall) + Note, mbInformation, MB_OK);
-      { Straight on to the wizard (a finished one sends the browser to sign-in). As the signed-in user, not the
-        installer's administrator. }
-      ShellExecAsOriginalUser('open', SiteUrl('') + '/setup', '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
+      { A first install goes straight to the wizard; an update goes to the version page, which says what is left to do
+        (both send an unsigned browser to sign-in first). As the signed-in user, not the installer's administrator. }
+      if IsFirstInstall then
+        ShellExecAsOriginalUser('open', SiteUrl('') + '/setup', '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode)
+      else
+        ShellExecAsOriginalUser('open', SiteUrl('') + '/admin/version', '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
     end;
   end;
 end;

@@ -5,6 +5,10 @@ return [
     // RDU_VERSION. Empty on a dev machine or a git-based deploy, which turns the new-version notice off.
     'version' => trim((string) (env('RDU_VERSION') ?: (is_file(base_path('VERSION')) ? file_get_contents(base_path('VERSION')) : ''))),
 
+    // The Thai release notes shipped with each version (ReleaseNotesService). Inside resources/ so the packaged build
+    // carries them; docs/ is not part of the package.
+    'releases_path' => resource_path('releases'),
+
     // Looks for a newer GitHub Release now and then and tells admins (ADR 0005: no in-app update button). The request
     // is a bare GET with a generic User-Agent; it carries nothing about the hospital.
     'update_check' => [

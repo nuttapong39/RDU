@@ -19,6 +19,11 @@ $stage = Join-Path $dist 'stage\RDU'
 
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 1.2.3 (got '$Version')." }
 
+# A release without its Thai notes would show hospitals an empty "หมายเหตุรุ่น" and no list of what to do after updating.
+if (-not (Test-Path (Join-Path $repo "resources\releases\$Version.md"))) {
+    throw "resources\releases\$Version.md is missing. Write the release notes (what is new, what to do after updating) before building $Version."
+}
+
 # Pinned runtimes. To upgrade one: change the URL and the hash together, then re-test on a clean Windows machine.
 $runtimes = @(
     @{ Name = 'php';    File = 'php-8.3.37-nts-Win32-vs16-x64.zip';  Sha256 = '38808a798485e1c0938dfcce7e942131415fc6c7834f83a5a85a4c4edb5539d6'

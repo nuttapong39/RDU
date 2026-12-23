@@ -17,9 +17,22 @@ class UpdateCheckService
     /** @return array{version: string, url: string}|null */
     public function available(): ?array
     {
+        $status = $this->status();
+
+        return $status['state'] === 'new' ? $status['latest'] : null;
+    }
+
+    /**
+     * Where this install stands against the newest release:
+     * `disabled` (no known version, or the check is off), `latest`, `new` (with `latest`) or `unknown` (offline).
+     *
+     * @return array{state: 'disabled'|'latest'|'new'|'unknown', latest: array{version: string, url: string}|null}
+     */
+    public function status(): array
+    {
         $current = $this->normalize((string) config('rdu.version'));
         if ($current === null || ! config('rdu.update_check.enabled')) {
-            return null;
+            return ['state' => 'disabled', 'latest' => null];
         }
 
         $latest = Cache::get(self::CACHE_KEY);
@@ -28,11 +41,13 @@ class UpdateCheckService
             Cache::put(self::CACHE_KEY, $latest, $latest === false ? config('rdu.update_check.retry_ttl') : config('rdu.update_check.ttl'));
         }
 
-        if ($latest === false || version_compare($latest['version'], $current, '<=')) {
-            return null;
+        if ($latest === false) {
+            return ['state' => 'unknown', 'latest' => null];
         }
 
-        return $latest;
+        return version_compare($latest['version'], $current, '>')
+            ? ['state' => 'new', 'latest' => $latest]
+            : ['state' => 'latest', 'latest' => $latest];
     }
 
     /** @return array{version: string, url: string}|null */

@@ -13,14 +13,21 @@ class HosxpSetupProbe
 {
     private const OFFICER_LIMIT = 20;
 
+    /** Set by probe(): the last failure was "cannot reach the server", not a refused table. */
+    private bool $unreachable = false;
+
     /**
      * @return list<array{table: string, scope: string, status: 'ok'|'denied'|'missing'|'error'}>
      */
     public function tableAccess(): array
     {
         $result = [];
+        $down   = false;
         foreach (config('rdu.hosxp_tables') as $table => $scope) {
-            $result[] = ['table' => $table, 'scope' => $scope, 'status' => $this->probe($table)];
+            // Once the server itself cannot be reached, asking 21 more tables would only wait for 21 more time-outs.
+            $status = $down ? 'error' : $this->probe($table);
+            $down   = $down || $this->unreachable;
+            $result[] = ['table' => $table, 'scope' => $scope, 'status' => $status];
         }
 
         return $result;
@@ -109,13 +116,19 @@ class HosxpSetupProbe
 
     private function probe(string $table): string
     {
+        $this->unreachable = false;
         try {
             // $table comes from config/rdu.php, never from a request.
             DB::connection('rdu')->select("SELECT 1 FROM {$table} LIMIT 0");
 
             return 'ok';
         } catch (\Throwable $e) {
-            return self::classify($e);
+            $status = self::classify($e);
+            $state  = $e instanceof QueryException ? (string) ($e->errorInfo[0] ?? '') : '';
+            $this->unreachable = $status === 'error'
+                && (str_starts_with($state, '08') || preg_match('/could not (connect|translate)|connection (refused|timed out)|timeout expired|no route to host|server closed/i', $e->getMessage()) === 1);
+
+            return $status;
         }
     }
 }

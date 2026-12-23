@@ -119,4 +119,37 @@ class UpdateCheckTest extends TestCase
         $this->actingAs($admin)->get(route('dashboard'))->assertSee('มีรุ่นใหม่ 1.2.0');
         $this->actingAs($other)->get(route('dashboard'))->assertDontSee('มีรุ่นใหม่');
     }
+
+    public function test_the_status_is_latest_when_the_newest_release_is_the_one_running(): void
+    {
+        $this->release('v1.0.0');
+
+        $this->assertSame('latest', app(UpdateCheckService::class)->status()['state']);
+    }
+
+    public function test_the_status_is_new_with_the_release_when_a_newer_one_exists(): void
+    {
+        $this->release('v1.1.0');
+
+        $status = app(UpdateCheckService::class)->status();
+
+        $this->assertSame('new', $status['state']);
+        $this->assertSame('1.1.0', $status['latest']['version']);
+    }
+
+    public function test_the_status_is_unknown_when_github_cannot_be_asked(): void
+    {
+        Http::fake([self::API => Http::response('', 500)]);
+
+        $this->assertSame('unknown', app(UpdateCheckService::class)->status()['state']);
+    }
+
+    public function test_the_status_is_disabled_without_a_version_or_when_the_check_is_off(): void
+    {
+        config(['rdu.version' => '']);
+        $this->assertSame('disabled', app(UpdateCheckService::class)->status()['state']);
+
+        config(['rdu.version' => '1.0.0', 'rdu.update_check.enabled' => false]);
+        $this->assertSame('disabled', app(UpdateCheckService::class)->status()['state']);
+    }
 }
