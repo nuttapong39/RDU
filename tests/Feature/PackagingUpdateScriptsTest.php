@@ -45,6 +45,17 @@ class PackagingUpdateScriptsTest extends TestCase
         $this->assertStringContainsString("'rdu-*.sqlite', 'env-*.bak'", $post);
     }
 
+    public function test_compiled_pages_of_the_old_version_are_cleared_after_migrating(): void
+    {
+        $post = $this->script('packaging/runtime/post-install.ps1');
+
+        $seed  = strpos($post, "'db:seed'");
+        $clear = strpos($post, "'view:clear'");
+
+        $this->assertNotFalse($clear, 'an update keeps storage\\framework\\views, and stale compiled pages caused a 500');
+        $this->assertGreaterThan($seed, $clear);
+    }
+
     public function test_a_backup_is_complete_and_stamped_with_the_time_it_was_made(): void
     {
         $post = $this->script('packaging/runtime/post-install.ps1');

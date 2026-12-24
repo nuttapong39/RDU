@@ -121,6 +121,10 @@ try {
         [void](Restore-AppData $backupCopy)
         Fail 'Could not load the indicator list.'
     }
+    # Compiled pages live in the data folder, which an update keeps. Laravel only recompiles a page when its source file is
+    # newer, and the installer gives files the time they were built, so pages compiled by the old version would be reused
+    # and call code that no longer exists (a 500 after the first update). A failure here changes nothing worth stopping for.
+    if ((Artisan @('view:clear')) -ne 0) { Say 'Could not clear the compiled pages; remove storage\framework\views\*.php by hand if a page shows an error.' }
 
     # 5. Windows Service (WinSW) that runs the supervisor, starts at boot and restarts itself.
     $svcDir = Join-Path $InstallDir 'service'
