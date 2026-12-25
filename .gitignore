@@ -36,3 +36,6 @@ resources/views/**/*.bak
 # Windows package build output (packaging/build-package.ps1)
 /dist
 /packaging/cache
+
+# Local issue tracker (docs/agents/issue-tracker.md): the repo is public, tickets are not
+/.scratch/

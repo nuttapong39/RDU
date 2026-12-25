@@ -251,3 +251,19 @@ Read-Only Tests ที่ต้องผ่านก่อน Production:
 | ชุดรหัสยา + ข้อมูลสถานบริการ (แผน/ADR) | `docs/plans/drug-code-sets-and-facility-profile.md`, `docs/adr/0004-*.md` |
 | Dev → Production deploy, ปัญหาที่เคยเจอ | `DEPLOYMENT.md` |
 | ติดตั้ง production server (AlmaLinux) | `docs/SERVER-SETUP-ALMALINUX.md` |
+
+---
+
+## Agent skills
+
+### Issue tracker
+
+Issue และ spec เป็นไฟล์ markdown ใน `.scratch/` (ไม่ขึ้น git เพราะ repo เป็น public). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+ใช้ป้ายมาตรฐานห้าป้าย. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` + `docs/adr/` ที่ root. See `docs/agents/domain.md`.
