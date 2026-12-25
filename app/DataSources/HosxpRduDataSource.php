@@ -6,6 +6,7 @@ use App\Queries\Kpi\CountingMethod;
 use App\Queries\Kpi\DescribesCountingMethod;
 use App\Queries\Kpi\KpiQueryInterface;
 use App\Queries\VisitDetailQuery;
+use App\Queries\VisitNotesQuery;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -116,6 +117,11 @@ class HosxpRduDataSource implements RduDataSourceInterface
     public function getVisitDetail(string $vn): array
     {
         return (new VisitDetailQuery)->get($vn);
+    }
+
+    public function getVisitNotes(array $vns): array
+    {
+        return (new VisitNotesQuery)->get($vns);
     }
 
     /** Lab items by code or name (`lab_items` only) — a search, never the whole table. */

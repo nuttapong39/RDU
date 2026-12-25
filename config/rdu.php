@@ -55,19 +55,26 @@ return [
         'spclty'                => 'ตัวชี้วัดส่วนใหญ่ (รายละเอียดรายวิสิต)',
         'pttype'                => 'ตัวชี้วัดส่วนใหญ่ (รายละเอียดรายวิสิต)',
         'kskdepartment'         => 'ตัวชี้วัดส่วนใหญ่ (ห้องตรวจ)',
-        'ipt'                   => 'KPI03 (คลอดปกติ)',
+        'ipt'                   => 'KPI03 (คลอดปกติ) และเกณฑ์ของ KPI04 (ประวัตินอน รพ.)',
         'an_stat'               => 'KPI03 (คลอดปกติ)',
         'ward'                  => 'KPI03 (หอผู้ป่วย)',
         'lab_order'             => 'KPI10 (ผล eGFR)',
         'lab_head'              => 'KPI10 (ผล eGFR)',
         'lab_items'             => 'KPI10 (ตั้งค่ารหัสแล็บ eGFR)',
         'icd101'                => 'ชื่อโรคในหน้ารายละเอียด',
-        'opdscreen_cc_list'     => 'KPI01 (อาการสำคัญ)',
-        'patient_history_hpi'   => 'KPI01 (ประวัติการเจ็บป่วย)',
-        'opdscreen'             => 'รายละเอียดเคส (PE, สัญญาณชีพ, PMH)',
-        'opd_allergy'           => 'รายละเอียดเคส (ประวัติแพ้ยา)',
-        'drugusage'             => 'รายละเอียดเคส (วิธีใช้ยา)',
+        'opdscreen_cc_list'     => 'KPI01 (อาการสำคัญ) และเกณฑ์ของ KPI04',
+        'patient_history_hpi'   => 'KPI01 (ประวัติการเจ็บป่วย) และเกณฑ์ของ KPI04',
+        'opdscreen'             => 'รายละเอียดเคส (PE, สัญญาณชีพ, PMH) และเกณฑ์ของ KPI04',
+        'opd_allergy'           => 'รายละเอียดเคส (ประวัติแพ้ยา) และเกณฑ์ของ KPI04',
+        'drugusage'             => 'รายละเอียดเคส (วิธีใช้ยา) และเกณฑ์ของ KPI04 (จำนวนวัน)',
         'officer'               => 'การเข้าสู่ระบบด้วยบัญชี HOSxP และรายชื่อผู้ดูแลระบบ',
+    ],
+
+    // KPIs whose cases are judged against clinical criteria on the case pages (docs/plans/kpi04-criteria-assessment.md).
+    // The pages call the criteria a draft until `approved_on` holds the day this hospital's doctors or RDU committee
+    // approved them (YYYY-MM-DD, set in .env).
+    'criteria' => [
+        'KPI04' => ['approved_on' => env('RDU_KPI04_CRITERIA_APPROVED_ON')],
     ],
 
     // KPIs whose HOSxP query is implemented (not a stub). These always use HOSxP; every other KPI

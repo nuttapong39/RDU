@@ -147,6 +147,19 @@ class RduQueryService
         return $this->dataSource->getVisitDetail($vn);
     }
 
+    /**
+     * What was recorded at the visits of a list of cases, read from HOSxP in one go. NOT cached, for the same reason as
+     * getVisitDetail (docs/adr/0009, 0010).
+     *
+     * @param  list<string>  $vns
+     */
+    public function getVisitNotes(array $vns): array
+    {
+        $vns = array_values(array_unique($vns));
+
+        return $vns === [] ? [] : $this->dataSource->getVisitNotes($vns);
+    }
+
     /** Lab items matching a search (for the eGFR lab item), at most 30. */
     public function searchLabItems(string $term): array
     {

@@ -37,7 +37,7 @@ class CaseDetailService
     }
 
     /** @return list<string> the icodes of every drug code set the KPI reads (lab item sets are not drugs) */
-    private function kpiIcodes(string $kpiCode): array
+    public function kpiIcodes(string $kpiCode): array
     {
         $icodes = [];
         foreach (DrugCodeSetRegistry::forKpi($kpiCode) as $key) {

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup ผลประเมินตามเกณฑ์ KPI04</title>
+<meta name="claude:search" content="Three mock-ups of a case review screen that checks antibiotic use in upper respiratory infection against clinical criteria: a checklist card, a score scale, and a side-by-side view with the visit note highlighted. The reader switches between versions A, B and C and clicks sample cases. Violet hospital dashboard style, in Thai. All patients are made up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&family=Fira+Code:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1e1b3a;--mid:#4b4766;--soft:#6f6a8a;--v:#6d3fd0;--vd:#4c2a9c;--t1:#ede9fe;--t2:#f7f4ff;--edge:#e4dcfa;
+--yes:#047857;--yesb:#d1fae5;--no:#b91c1c;--nob:#fee2e2;--mb:#a14a06;--mbb:#fef3c7;--un:#475569;--unb:#dde4ec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f6f3fd;color:var(--ink);font:16px/1.6 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+svg{display:block;flex:none}.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1160px;margin:auto;padding:0 16px}
+.top{background:#fff;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-block:10px}
+.top b{font-size:15px}.tabs{display:flex;gap:4px;background:var(--t1);padding:4px;border-radius:14px;margin-left:auto}
+.tabs button{border:0;background:none;border-radius:11px;padding:8px 14px;min-height:44px;font-weight:700;color:var(--vd)}
+.tabs button[aria-pressed=true]{background:var(--v);color:#fff}
+.lead{padding-block:22px 14px}.lead h1{font-size:clamp(24px,4vw,34px);line-height:1.2;font-weight:800}.lead p{color:var(--mid);max-width:68ch;margin-top:6px}
+.fake{font-size:14px;color:var(--soft)!important}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 11px 3px 7px;font-size:14px;font-weight:700;white-space:nowrap}.pill .i{width:18px;height:18px}
+.yes{color:var(--yes)}.no{color:var(--no)}.mb{color:var(--mb)}.un{color:var(--un)}
+.pill.yes{background:var(--yesb)}.pill.no{background:var(--nob)}.pill.mb{background:var(--mbb)}.pill.un{background:var(--unb)}
+.code{font:600 14px 'Fira Code',monospace;background:var(--t1);color:var(--vd);border-radius:8px;padding:2px 8px}
+.card{background:#fff;border:1px solid var(--edge);border-radius:18px;box-shadow:0 1px 3px rgba(76,29,149,.06)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.filters button{border:2px solid transparent;min-height:44px;padding-inline:10px 14px}.filters button[aria-pressed=true]{border-color:currentColor}
+.sec{font-size:15px;font-weight:700;color:var(--mid);margin:24px 0 8px}
+/* A list */
+.rows{overflow:hidden}.row{display:grid;grid-template-columns:84px 92px 74px 1.3fr 1.5fr;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #f0ebfb;padding:10px 16px}
+.row:last-child{border:0}.row:hover{background:var(--t2)}.row[aria-current=true]{background:var(--t1);box-shadow:inset 5px 0 0 var(--v)}
+.row small,.sm{font-size:14px;color:var(--soft)}.res{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.win{scroll-margin-top:80px;background:linear-gradient(#f7f2ff,#fff 16rem);border-radius:22px;border:1px solid var(--edge);box-shadow:0 18px 50px rgba(76,42,156,.16);padding:16px;margin-bottom:40px}
+.pt{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:12px}.pt h2{font-size:21px;font-weight:800}
+.draft{border:1.5px dashed #a78bfa;color:var(--vd);border-radius:99px;padding:2px 11px;font-size:14px;font-weight:600}
+/* hero icon */
+.hero{border-radius:26px;background:linear-gradient(145deg,#efe7ff,#dccdfc);display:grid;place-items:center;flex:none}
+.a .crit{display:grid;grid-template-columns:200px 1fr;overflow:hidden}
+.a .side{background:linear-gradient(170deg,#f1eaff,#e3d6fd);padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.a .side .hero{background:#fff;width:140px;height:140px}.a .side svg.h{width:112px;height:112px}.big{font-size:32px;font-weight:800;line-height:1.4}
+.a .main{padding:14px 18px 18px}.main h3,.h3{font-size:18px;font-weight:800;line-height:1.35}
+.it{display:grid;grid-template-columns:24px 1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid #f0ebfb}.it .i{width:24px;height:24px}.it b{font-weight:700}
+.it q,.it .none{grid-column:2/-1;font-size:15px;color:var(--mid)}.it .none{color:var(--un);font-style:italic}.pts{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
+.v{quotes:none}.rule{margin-top:12px;background:var(--t2);border-radius:12px;padding:9px 13px;font-size:15px}
+.flags{display:flex;flex-direction:column;gap:7px;margin-top:12px}.flag{display:flex;gap:8px;border-radius:12px;padding:8px 12px;font-size:15px;background:var(--t2);color:var(--mid)}.flag.w{background:var(--mbb);color:#7c3a05}.flag .i{margin-top:2px}
+.verd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)}.verd b{margin-right:4px}
+.verd button{border:1.5px solid #b9a2f5;background:#fff;color:var(--vd);border-radius:12px;padding:8px 15px;min-height:44px;font-weight:700}.verd button[aria-pressed=true]{background:var(--v);color:#fff;border-color:var(--v)}
+/* B */
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+.lane{padding:12px}.lane header{display:flex;gap:12px;align-items:center;margin-bottom:8px}.lane .hero{width:68px;height:68px;border-radius:18px}.lane svg.h{width:54px;height:54px}.lane h3{font-size:16px;line-height:1.3}
+.lane button{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:center;justify-content:space-between;width:100%;text-align:left;border:1.5px solid transparent;background:var(--t2);border-radius:12px;padding:8px 11px;margin-top:6px;min-height:44px}.lane button[aria-current=true]{border-color:var(--v);background:var(--t1)}
+.bhead{display:flex;gap:20px;align-items:center;background:var(--v);color:#fff;border-radius:18px;padding:18px 22px}.bhead .hero{width:124px;height:124px;background:#fff}.bhead svg.h{width:102px;height:102px}
+.bhead .big{font-size:clamp(28px,5vw,42px)}.bhead p{max-width:72ch}
+.scale{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:18px 0 4px}.cell{border-radius:10px;height:58px;display:grid;place-items:center;font-size:21px;font-weight:800;opacity:.5}
+.cell.on{opacity:1;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--v)}.cell.yes{background:var(--yesb)}.cell.no{background:var(--nob)}.cell.mb{background:var(--mbb)}
+.zones{display:grid;grid-template-columns:3fr 1fr 3fr;gap:4px;text-align:center;font-size:14px;font-weight:700}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin-top:14px}.gate{border-radius:16px;border:1.5px solid var(--edge);padding:12px 14px;background:#fff}
+.gate .t{display:flex;gap:8px;align-items:flex-start;font-weight:700;line-height:1.4}.gate q,.gate .none{display:block;font-size:15px;color:var(--mid);margin-top:4px}.gate .pts{margin-left:auto}.gate.yes{border-color:#6ee7b7;background:#f1fdf8;color:var(--yes)}.gate.un{border:1.5px dashed #94a3b8;background:#f8fafc}.gate .t span{color:var(--ink)}
+/* C */
+.split{display:grid;grid-template-columns:236px minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;margin-bottom:40px}
+.queue{padding:8px}.queue button{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;border-radius:13px;padding:8px}.queue button[aria-current=true]{background:var(--t1)}
+.queue .hero{width:46px;height:46px;border-radius:13px}.queue svg.h{width:38px;height:38px}.queue .pill{font-size:13px;padding:1px 9px 1px 4px}.queue span.l{display:block;font-weight:700;font-size:15px}
+.pane{padding:16px}.ctop{display:flex;gap:14px;align-items:center;margin-bottom:10px}.ctop .hero{width:92px;height:92px}.ctop svg.h{width:76px;height:76px}
+.pick{display:grid;grid-template-columns:28px 24px 1fr auto;gap:9px;align-items:center;width:100%;text-align:left;border:1.5px solid transparent;border-radius:12px;background:var(--t2);padding:9px 11px;margin-top:6px;min-height:46px}
+.pick[aria-pressed=true]{border-color:var(--v);background:var(--t1)}.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--v);color:#fff;font-size:14px;font-weight:800}.pick.x .num{background:#94a3b8}.pick em{display:block;font-size:14px;color:var(--un)}
+.note dt{font-weight:700;font-size:14px;color:var(--soft);margin-top:12px}.note dd{margin:0;font-size:17px;line-height:1.9}
+mark{background:#eadfff;color:var(--ink);border-radius:6px;padding:2px 5px;border-bottom:2.5px solid var(--v);-webkit-box-decoration-break:clone;box-decoration-break:clone}mark sup{font-weight:800;color:var(--vd);font-size:13px;margin-right:3px;line-height:1}mark.on{background:var(--v);color:#fff}mark.on sup{color:#fff}
+@media(max-width:980px){.split{grid-template-columns:1fr}.queue{display:flex;overflow-x:auto}.queue button{flex:0 0 215px}}
+@media(max-width:700px){.win,#win{scroll-margin-top:120px}.tabs{margin:0;width:100%}.tabs button{flex:1;padding-inline:4px}.row{grid-template-columns:auto auto 1fr;gap:4px 12px}.row .d,.row .res{grid-column:1/-1}.a .crit{grid-template-columns:1fr}.a .side .hero{width:110px;height:110px}.a .side svg.h{width:90px;height:90px}.bhead{padding:14px;gap:14px}.bhead .hero{width:84px;height:84px}.bhead svg.h{width:70px;height:70px}.win{padding:10px}}
+</style></head><body>
+<div class="top"><div class="wrap"><b>KPI04 · ผลประเมินตามเกณฑ์</b><div class="tabs" id="tabs"></div></div></div>
+<main class="wrap"><div class="lead"><h1 id="ttl"></h1><p id="sub"></p><p class="fake">ผู้ป่วยและตัวเลขทั้งหมดเป็นข้อมูลสมมติ กดที่เคสเพื่อดูแต่ละกลุ่มโรค</p></div><div id="app"></div></main>
+<script>{
+// Small icons: Heroicons outline (MIT)
+const P={y:'M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',n:'m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',m:'M15 12H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+q:'M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z',
+w:'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z',
+s:'M12 9v3.75m0-10.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.25-8.25-3.286Zm0 13.036h.008v.008H12v-.008Z',
+c:'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'};
+const ic=(k,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+// Hero icons: one drawing per disease group
+const H={
+throat:`<path d="M20 52C20 26 38 14 60 14s40 12 40 38-16 54-40 54S20 78 20 52Z" fill="#c2415d"/><path d="M29 50c0-19 13-28 31-28s31 9 31 28c0 22-11 46-31 46S29 72 29 50Z" fill="#7f1d3a"/><path d="M32 40c5-12 15-17 28-17s23 5 28 17l-7 2-6-5-7 4-8-5-8 5-7-4-6 5Z" fill="#fff"/><path d="M56 40h8v14a4 4 0 0 1-8 0Z" fill="#f59fb2"/><ellipse cx="41" cy="60" rx="8" ry="12" fill="#f0718c"/><ellipse cx="79" cy="60" rx="8" ry="12" fill="#f0718c"/><g fill="#fff7d6"><circle cx="39" cy="55" r="2.6"/><circle cx="43" cy="62" r="2.2"/><circle cx="39" cy="67" r="1.8"/><circle cx="81" cy="56" r="2.4"/><circle cx="77" cy="63" r="2.4"/></g><path d="M36 82c4-12 13-15 24-15s20 3 24 15c-6 10-14 14-24 14s-18-4-24-14Z" fill="#fb8ea4"/><path d="M60 72v17" stroke="#d9546f" stroke-width="2.5" stroke-linecap="round"/>`,
+lung:`<path d="M60 12v38" stroke="#6d3fd0" stroke-width="10" stroke-linecap="round"/><path d="M55 20h10M55 29h10M55 38h10" stroke="#c4b5fd" stroke-width="3"/><path d="M48 38C32 34 14 62 14 88c0 14 10 17 20 13 11-4 17-8 17-20V46c0-4-1-7-3-8Z" fill="#f28ba0"/><path d="M72 38c16-4 34 24 34 50 0 14-10 17-20 13-11-4-17-8-17-20V46c0-4 1-7 3-8Z" fill="#f28ba0"/><path d="M60 50 42 64v18M60 50l18 14v18M42 66l-12 10M78 66l12 10M42 78l-8 10M78 78l8 10" fill="none" stroke="#6d3fd0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+ear:`<path d="M34 50c0-22 13-36 32-36s31 14 31 33c0 17-10 23-17 32-6 8-5 26-22 26-11 0-17-8-17-16" fill="#f7c4a1"/><path d="M34 50c0-22 13-36 32-36s31 14 31 33c0 17-10 23-17 32-6 8-5 26-22 26-11 0-17-8-17-16" fill="none" stroke="#c9774c" stroke-width="5" stroke-linecap="round"/><path d="M47 51c0-14 8-23 19-23s18 8 18 19c0 12-10 14-14 21" fill="none" stroke="#c9774c" stroke-width="5" stroke-linecap="round"/><circle cx="61" cy="58" r="11" fill="#e0526f"/><circle cx="58" cy="55" r="3.5" fill="#fff" opacity=".7"/><path d="M12 40c6 12 6 24 0 36M22 46c4 8 4 16 0 24" fill="none" stroke="#6d3fd0" stroke-width="4.5" stroke-linecap="round"/>`,
+sinus:`<path d="M24 56c0-28 15-42 36-42s36 14 36 42c0 30-16 50-36 50S24 86 24 56Z" fill="#fbd5b5"/><path d="M40 38c4-8 14-8 17 0-2 7-14 8-17 0ZM80 38c-4-8-14-8-17 0 2 7 14 8 17 0Z" fill="#e0526f"/><path d="M34 62c3-7 14-7 17 1 1 9-6 16-12 13-5-2-7-8-5-14ZM86 62c-3-7-14-7-17 1-1 9 6 16 12 13 5-2 7-8 5-14Z" fill="#e0526f"/><path d="M60 46v24c-6 0-9 4-6 8h12c3-4 0-8-6-8" fill="#f3b48a" stroke="#c9774c" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 91q10 4 20 0" stroke="#9a3b3b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+cold:`<circle cx="60" cy="58" r="44" fill="#fbd5b5"/><path d="M17 50C18 22 38 12 60 12s42 10 43 38c-15-16-71-16-86 0Z" fill="#3b1d7a"/><path d="M38 57q6 5 12 0M70 57q6 5 12 0" stroke="#4b2e83" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="70" rx="9" ry="7" fill="#ee6a7c"/><path d="M55 77c-4 8-3 12 0 12s4-5 2-11Z" fill="#7dd3fc"/><path d="M50 95q10-6 20 0" stroke="#9a3b3b" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M99 80h15v22a7 7 0 0 1-15 0Z" fill="#fff" stroke="#6d3fd0" stroke-width="3.5"/><path d="M103 74v-7M110 74v-9" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round"/>`};
+const hero=g=>`<div class="hero"><svg class="h" viewBox="0 0 120 120" aria-hidden="true">${H[g]}</svg></div>`;
+const R={no:['ไม่เข้าเกณฑ์','n'],mb:['ก้ำกึ่ง','m'],un:['ข้อมูลไม่พอ','q'],yes:['เข้าเกณฑ์','y']};
+const G={throat:'คออักเสบ ทอนซิลอักเสบ',lung:'หลอดลมอักเสบเฉียบพลัน',ear:'หูชั้นกลางอักเสบ / มีน้ำขัง',sinus:'ไซนัสอักเสบเฉียบพลัน',cold:'หวัด กล่องเสียงอักเสบ'};
+// items: [criterion, y|n|q|m, points, evidence ('' = not recorded)] ; note: {{n|text}} marks the words item n used
+const C=[
+{hn:'0041207',d:'12 ม.ค. 69',who:'หญิง 45 ปี',dx:'J209',g:'lung',drug:'Roxithromycin 150 มก. × 14 เม็ด',r:'no',sum:'ไม่พบข้อยกเว้น',why:'หลอดลมอักเสบตั้งต้นว่าไม่ต้องให้ยา และไม่พบข้อยกเว้นข้อใด',rule:'เข้าเกณฑ์เมื่อพบข้อยกเว้นอย่างน้อย 1 ข้อ',
+ it:[['อาการหนักทั้งระบบ','n','','ไข้ 37.2 · หายใจ 18 · SpO₂ 98% · Lung: clear'],['โรคร่วมกลุ่มเสี่ยง','n','','ปฏิเสธโรคประจำตัว'],['ผู้สูงอายุที่มีปัจจัยเสี่ยง','n','','อายุ 45 ปี'],['สงสัยไอกรน','n','','ไอมีเสมหะ 3 วัน']],
+ fl:[['w','ใช้ macrolide เป็นยาตัวแรก โดยไม่พบประวัติแพ้ penicillin'],['c','ได้ยา 7 วัน · เกณฑ์ไม่ได้กำหนดจำนวนวันของโรคนี้']],
+ note:[['อาการสำคัญ / ประวัติ','{{4|ไอมีเสมหะ 3 วัน}} เสมหะสีเหลือง ไม่เหนื่อย กินได้'],['โรคประจำตัว','{{2|ปฏิเสธโรคประจำตัว}}'],['สัญญาณชีพ','{{1|T 37.2 · RR 18 · SpO₂ 98%}}'],['ตรวจร่างกาย','{{1|Lung: clear, no crepitation}}'],['ผู้ป่วย','{{3|อายุ 45 ปี}}']]},
+{hn:'0058831',d:'9 ม.ค. 69',who:'ชาย 27 ปี',dx:'J00',g:'cold',drug:'Amoxicillin 500 มก. × 15 แคปซูล',r:'no',sum:'ไม่พบหลักฐานแบคทีเรีย',why:'หวัดโดยทั่วไปไม่ต้องให้ยา และไม่พบหลักฐานการติดเชื้อแบคทีเรีย',rule:'เข้าเกณฑ์เมื่อมีหลักฐานติดเชื้อแบคทีเรีย เช่น เข้าเกณฑ์คอ ไซนัส หรือหู',
+ it:[['เข้าเกณฑ์คออักเสบ','n','','not injected pharynx, no exudate'],['เข้าเกณฑ์ไซนัสอักเสบ','n','','น้ำมูกใส 3 วัน'],['เข้าเกณฑ์หูชั้นกลางอักเสบ','n','','TM intact both']],
+ fl:[['s','กลุ่มเสี่ยง: ไม่พบ'],['c','ได้ยา 5 วัน · เกณฑ์ไม่ได้กำหนดจำนวนวันของโรคนี้']],
+ note:[['อาการสำคัญ / ประวัติ','{{2|น้ำมูกใส 3 วัน}} ไอเล็กน้อย ไม่มีไข้'],['สัญญาณชีพ','T 36.9'],['ตรวจร่างกาย','{{1|not injected pharynx, no exudate}} · {{3|TM intact both}}']]},
+{hn:'0012764',d:'15 ม.ค. 69',who:'ชาย 58 ปี',dx:'H650',g:'ear',drug:'Amoxicillin 500 มก. × 21 แคปซูล',r:'mb',sum:'มาตามนัด · กลุ่มเสี่ยง',why:'ผลตรวจหูไม่เข้าเกณฑ์ แต่มาตามนัดและเป็นกลุ่มเสี่ยง จึงควรให้แพทย์ทบทวน',rule:'เข้าเกณฑ์เมื่อแก้วหูโป่งหรือมีหนองไหล',
+ it:[['แก้วหูโป่ง','n','','TM effusion Lt ear, no bulging'],['มีหนองไหลจากหู','n','','no discharge'],['กลุ่มเสี่ยง','y','','โรคไตเรื้อรังระดับ 3 (N183) เมื่อ ต.ค. 68']],
+ fl:[['c','มาตามนัด: อาจเป็นการให้ยาต่อเนื่องจากครั้งก่อน'],['s','กลุ่มเสี่ยง: โรคไตเรื้อรังระดับ 3']],
+ note:[['อาการสำคัญ / ประวัติ','มาตามนัด หูอื้อน้อยลงกว่าเดิม ไม่มีไข้'],['โรคประจำตัว','{{3|CKD stage 3}}'],['ตรวจร่างกาย','Otoscope: {{1|TM effusion Lt ear, no bulging}} , {{2|no discharge}}']]},
+{hn:'0033918',d:'5 ม.ค. 69',who:'หญิง 32 ปี',dx:'J029',g:'throat',drug:'Amoxicillin 500 มก. × 20 แคปซูล',r:'un',sum:'Centor 2–3',sc:[2,3],why:'ไม่ได้บันทึกเรื่องต่อมน้ำเหลือง คะแนนจึงเป็นได้ทั้ง 2 (ก้ำกึ่ง) และ 3 (เข้าเกณฑ์)',rule:'เข้าเกณฑ์เมื่อได้ 3 คะแนนขึ้นไป',
+ it:[['ไข้เกิน 38°C','y','+1','วัดได้ 38.4°C'],['ทอนซิลบวมหรือมีหนอง','y','+1','seen exudative tonsillitis'],['ต่อมน้ำเหลืองคอโตและกดเจ็บ','q','0–1',''],['ไม่ไอ','n','0','ไอมีเสมหะ 2 วัน'],['อายุ 15–44 ปี','m','0','32 ปี']],
+ fl:[['w','ได้ยา 6.7 วัน แต่เกณฑ์แนะนำ 10 วัน'],['s','กลุ่มเสี่ยง: ไม่พบ']],
+ note:[['อาการสำคัญ / ประวัติ','เจ็บคอ มีไข้ {{4|ไอมีเสมหะ 2 วัน}}'],['สัญญาณชีพ','{{1|T 38.4}} · P 96'],['ตรวจร่างกาย','HEENT: {{2|seen exudative tonsillitis}} · Lung: clear'],['ผู้ป่วย','{{5|อายุ 32 ปี}}']]},
+{hn:'0070452',d:'8 ม.ค. 69',who:'เด็กชาย 4 ปี',dx:'H669',g:'ear',drug:'Amoxicillin ชนิดน้ำ 250 มก./5 มล. × 3 ขวด',r:'yes',sum:'แก้วหูโป่ง · รุนแรง',why:'แก้วหูโป่งร่วมกับไข้ 39.1°C ถือว่าอาการรุนแรง ควรให้ยาทุกช่วงอายุ',rule:'เข้าเกณฑ์เมื่อแก้วหูโป่งหรือมีหนองไหล และเข้าเกณฑ์อายุหรือความรุนแรง',
+ it:[['แก้วหูโป่งหรือมีหนองไหล','y','','bulging TM Lt'],['อาการรุนแรง','y','','วัดได้ 39.1°C'],['อายุ','m','','4 ปี']],
+ fl:[['s','กลุ่มเสี่ยง: ไม่พบ'],['c','จำนวนวันของยาน้ำ: คำนวณไม่ได้ (เกณฑ์แนะนำ 10 วัน)']],
+ note:[['อาการสำคัญ / ประวัติ','ปวดหูข้างซ้ายตั้งแต่เมื่อวาน มีไข้ งอแง'],['สัญญาณชีพ','{{2|T 39.1}}'],['ตรวจร่างกาย','Otoscope: {{1|bulging TM Lt}} , Rt normal'],['ผู้ป่วย','{{3|อายุ 4 ปี}}']]},
+{hn:'0026590',d:'7 ม.ค. 69',who:'หญิง 40 ปี',dx:'J019',g:'sinus',drug:'Amoxicillin 500 มก. × 21 แคปซูล',r:'yes',sum:'นานเกิน 10 วัน',why:'อาการทางจมูกนาน 12 วันและไม่ดีขึ้น เข้าเกณฑ์ข้อที่ 1',rule:'เข้าเกณฑ์เมื่อเข้าข้อใดข้อหนึ่งใน 3 ข้อ',
+ it:[['นานเกิน 10 วันและไม่ดีขึ้น','y','','น้ำมูกข้น ปวดโหนกแก้ม 12 วัน ไม่ดีขึ้น'],['ดีขึ้นแล้วทรุด','q','',''],['รุนแรงตั้งแต่ต้น','n','','วัดได้ 37.4°C']],
+ fl:[['s','กลุ่มเสี่ยง: ไม่พบ'],['c','ได้ยา 7 วัน ตรงกับเกณฑ์ (5–7 วัน)']],
+ note:[['อาการสำคัญ / ประวัติ','{{1|น้ำมูกข้น ปวดโหนกแก้ม 12 วัน ไม่ดีขึ้น}}'],['สัญญาณชีพ','{{3|T 37.4}}'],['ตรวจร่างกาย','tender Lt maxillary sinus']]}];
+const T={a:['แบบ A: การ์ดรายข้อ','เพิ่มการ์ดเดียวในหน้าต่างเดิม อ่านทีละข้อจากบนลงล่าง เปลี่ยนจากของเดิมน้อยที่สุด'],b:['แบบ B: แถบคะแนน','เห็นผลก่อนอ่านรายละเอียด แถบคะแนนบอกว่าห่างจากเกณฑ์แค่ไหน และรายการแยกตามกลุ่มโรค'],c:['แบบ C: เทียบกับบันทึก','เกณฑ์อยู่ข้างบันทึกของแพทย์ กดแต่ละข้อแล้วเห็นคำที่ระบบใช้ตัดสินทันที']};
+let v=T[location.hash.slice(1)]?location.hash.slice(1):'a',s=3,f='',k=0;const ver={};
+const $=i=>document.getElementById(i),pill=r=>`<span class="pill ${r}">${ic(R[r][1])}${R[r][0]}</span>`,cls={y:'yes',n:'no',q:'un',m:'un'};
+const ev=x=>x[3]?`<q${/^(วัดได้|อายุ|\d|ไข้ 37|โรคไต)/.test(x[3])?' class="v"':''}>${x[3]}</q>`:`<span class="none">ไม่ได้บันทึก</span>`;
+const flags=c=>`<div class="flags">${c.fl.map(x=>`<div class="flag ${x[0]}">${ic(x[0])}<span>${x[1]}</span></div>`).join('')}</div>`;
+const verd=()=>`<div class="verd"><b>ผลการทบทวนของเภสัชกร</b>${['สมเหตุผล','ไม่สมเหตุผล','ลงรหัสผิด'].map(t=>`<button data-v="${t}" aria-pressed="${ver[s]===t}">${t}</button>`).join('')}</div>`;
+const pt=c=>`<div class="pt"><h2>${c.who}</h2><span class="sm">HN ${c.hn} · ${c.d}</span><span class="code">${c.dx}</span><span class="sm">${c.drug}</span></div>`;
+const filt=()=>`<div class="filters">${Object.keys(R).map(r=>`<button class="pill ${r}" data-f="${r}" aria-pressed="${f===r}">${ic(R[r][1])}${R[r][0]} ${C.filter(c=>c.r===r).length}</button>`).join('')}</div>`;
+const ok=c=>!f||c.r===f,cur=i=>`data-s="${i}" aria-current="${i===s}"`;
+const V={
+a:c=>`${filt()}<div class="card rows">${C.map((c,i)=>ok(c)?`<button class="row" ${cur(i)}><b>${c.hn}</b><small>${c.d}</small><span><span class="code">${c.dx}</span></span><span class="d">${c.drug}</span><span class="res">${pill(c.r)}<small>${c.sum}</small></span></button>`:'').join('')}</div>
+<p class="sec">หน้าต่างรายละเอียดเคส</p><div class="win a" id="win">${pt(c)}<div class="card crit"><div class="side">${hero(c.g)}<b>${G[c.g]}</b>${c.sc?`<span class="big">${c.sc.join('–')}</span><span class="sm">คะแนน Centor</span>`:''}${pill(c.r)}<span class="draft">เกณฑ์ฉบับร่าง</span></div>
+<div class="main"><h3>${c.why}</h3><ul>${c.it.map(x=>`<li class="it"><span class="${cls[x[1]]}">${ic(x[1])}</span><b>${x[0]}</b><span class="pts">${x[2]}</span>${ev(x)}</li>`).join('')}</ul><p class="rule">${c.rule}</p>${flags(c)}${verd()}</div></div></div>`,
+b:c=>`${filt()}<div class="lanes">${Object.keys(G).map(g=>{const l=C.map((c,i)=>c.g===g&&ok(c)?`<button ${cur(i)}><span><b>${c.hn}</b> <span class="sm">${c.sum}</span></span>${pill(c.r)}</button>`:'').join('');return l?`<section class="card lane"><header>${hero(g)}<h3>${G[g]}</h3></header>${l}</section>`:''}).join('')}</div>
+<p class="sec">หน้าต่างรายละเอียดเคส</p><div class="win" id="win">${pt(c)}<div class="bhead">${hero(c.g)}<div><div class="big">${R[c.r][0]}</div><p>${c.why}</p></div></div>
+${c.sc?`<div class="scale">${[-1,0,1,2,3,4,5].map(n=>`<div class="cell ${n<2?'no':n<3?'mb':'yes'} ${n>=c.sc[0]&&n<=c.sc[1]?'on':''}">${n<0?'−1':n}</div>`).join('')}</div><div class="zones"><span class="no">ไม่เข้าเกณฑ์</span><span class="mb">ก้ำกึ่ง</span><span class="yes">เข้าเกณฑ์</span></div>`:`<p class="rule">${c.rule}</p>`}
+<div class="gates">${c.it.map(x=>`<div class="gate ${x[1]==='y'?'yes':x[1]==='q'?'un':''}"><div class="t"><i class="${cls[x[1]]}">${ic(x[1])}</i><span>${x[0]}</span><span class="pts">${x[2]}</span></div>${ev(x)}</div>`).join('')}</div>${flags(c)}<p style="margin-top:12px"><span class="draft">เกณฑ์ฉบับร่าง</span></p>${verd()}</div>`,
+c:c=>`${filt()}<div class="split"><div class="card queue">${C.map((c,i)=>ok(c)?`<button ${cur(i)}>${hero(c.g)}<span><span class="l">${c.hn} · ${c.dx}</span>${pill(c.r)}</span></button>`:'').join('')}</div>
+<div class="card pane" id="win"><div class="ctop">${hero(c.g)}<div>${pill(c.r)}<p class="h3" style="margin-top:6px">${G[c.g]}${c.sc?' · Centor '+c.sc.join('–'):''}</p></div></div><p>${c.why}</p>
+${c.it.map((x,i)=>`<button class="pick ${x[3]?'':'x'}" data-k="${i+1}" aria-pressed="${k===i+1}"><span class="num">${i+1}</span><span class="${cls[x[1]]}">${ic(x[1])}</span><span><b>${x[0]}</b>${x[3]?'':'<em>ไม่ได้บันทึก</em>'}</span><span class="pts">${x[2]}</span></button>`).join('')}<p class="rule">${c.rule}</p>${flags(c)}<p style="margin-top:12px"><span class="draft">เกณฑ์ฉบับร่าง</span></p></div>
+<div class="card pane"><p class="h3">บันทึกใน visit นี้</p><p class="sm">${c.who} · HN ${c.hn} · ${c.d}</p><dl class="note" style="margin:0">${c.note.map(n=>`<dt>${n[0]}</dt><dd>${n[1].replace(/\{\{(\d)\|(.+?)\}\}/g,(m,a,b)=>`<mark class="${k==a?'on':''}"><sup>${a}</sup>${b}</mark>`)}</dd>`).join('')}<dt>ยาปฏิชีวนะที่ได้รับ</dt><dd>${c.drug}</dd></dl>${verd()}</div></div>`};
+const draw=()=>{$('tabs').innerHTML=Object.keys(T).map(x=>`<button data-t="${x}" aria-pressed="${x===v}">แบบ ${x.toUpperCase()}</button>`).join('');$('ttl').textContent=T[v][0];$('sub').textContent=T[v][1];$('app').innerHTML=V[v](C[s])};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t){v=d.t;history.replaceState(null,'','#'+v)}else if(d.s){s=+d.s;k=0}else if(d.f){f=f===d.f?'':d.f;if(f&&C[s].r!==f)s=C.findIndex(c=>c.r===f);k=0}else if(d.k)k=k==d.k?0:+d.k;else if(d.v)ver[s]=ver[s]===d.v?'':d.v;
+ const sel=Object.entries(d)[0];draw();document.querySelector(`[data-${sel[0]}="${sel[1]}"]`)?.focus({preventScroll:true});
+ if(d.s&&v!=='c')$('win').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(T[h]){v=h;draw()}});
+draw();
+}</script></body></html>

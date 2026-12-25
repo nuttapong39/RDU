@@ -49,6 +49,7 @@ class CaseDetailTest extends TestCase
             $mock->shouldReceive('getNumerator')->andReturn(1);
             $mock->shouldReceive('getDenominator')->andReturn(2);
             $mock->shouldReceive('getVisitDetail')->andReturnUsing(fn () => $this->visit);
+            $mock->shouldReceive('getVisitNotes')->andReturn([]);   // the criteria have their own test (CaseCriteriaTest)
         });
 
         $sets = app(DrugCodeSetService::class);

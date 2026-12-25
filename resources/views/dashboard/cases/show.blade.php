@@ -36,12 +36,16 @@
         <span class="ov-pill na">ยังไม่ทบทวน {{ $total - (int) $tally->sum() }}</span>
     </div>
 
+    @if($criteria)
+        @include('dashboard.cases.criteria-filters')
+    @endif
+
     <div class="ov-card" style="padding:0">
         <div class="ov-hscroll">
             <table class="w-full text-sm" data-case-table>
                 <thead>
                     <tr class="text-left text-xs text-slate-500 border-b border-slate-200">
-                        <th class="px-3 py-2">HN</th><th class="px-3 py-2">วันที่</th><th class="px-3 py-2">โรค</th><th class="px-3 py-2">ยา</th><th class="px-3 py-2">แพทย์</th>
+                        <th class="px-3 py-2">HN</th><th class="px-3 py-2">วันที่</th>@if($criteria)<th class="px-3 py-2">ผลประเมินตามเกณฑ์</th>@endif<th class="px-3 py-2">โรค</th><th class="px-3 py-2">ยา</th><th class="px-3 py-2">แพทย์</th>
                         <th class="px-3 py-2">ผลการทบทวน</th>
                     </tr>
                 </thead>
@@ -61,6 +65,12 @@
                             @endif
                         </td>
                         <td class="px-3 py-2 whitespace-nowrap">{{ $case['date'] }}@if($case['inpatient']) <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600" title="ผู้ป่วยในยังไม่มีหน้ารายละเอียด">ผู้ป่วยใน</span>@endif</td>
+                        @if($criteria)
+                            <td class="px-3 py-2 min-w-[11rem]">
+                                @include('dashboard.cases.criteria-pill', ['a' => $criteria['results'][$case['key']]])
+                                <div class="mt-1 text-xs text-slate-600">{{ $criteria['results'][$case['key']]->summary }}</div>
+                            </td>
+                        @endif
                         <td class="px-3 py-2 font-mono text-xs">{{ implode(', ', $case['dx']) }}</td>
                         <td class="px-3 py-2">{{ implode(', ', $case['drugs']) ?: '—' }}</td>
                         <td class="px-3 py-2">
@@ -89,7 +99,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-3 py-8 text-center text-slate-500">ไม่มีเคสในช่วงนี้</td></tr>
+                    <tr><td colspan="{{ $criteria ? 7 : 6 }}" class="px-3 py-8 text-center text-slate-500">{{ $total > 0 ? 'ไม่มีเคสตามตัวกรองนี้' : 'ไม่มีเคสในช่วงนี้' }}</td></tr>
                 @endforelse
                 </tbody>
             </table>

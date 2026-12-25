@@ -87,6 +87,10 @@
         <div class="mt-3">{!! $unreadable('ประวัติแพ้ยา') !!}</div>
     @endif
 
+    @if($assessment)
+        @include('dashboard.cases.criteria', ['a' => $assessment, 'approvedOn' => $approvedOn])
+    @endif
+
     {{-- diagnoses --}}
     <section aria-label="โรค" class="cd-card">
         {!! $head('diagnosis', 'โรค (ICD-10)') !!}

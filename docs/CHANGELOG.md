@@ -10,6 +10,7 @@
 - Sidebar แสดงชื่อย่อของตัวชี้วัด (`config/rdu.php` → `kpi_short_names`) ขึ้นบรรทัดใหม่ได้ 2 บรรทัด แทนชื่อเต็มที่ถูกตัดเป็น "…"
 
 ### Added
+- KPI04 ในหน้า "เคสที่ต้องทบทวน": ผลประเมินตามเกณฑ์ (ฉบับร่าง) ของทุกเคส กรองตามผลและกลุ่มโรคได้ พร้อมข้อความที่ใช้ตัดสินในหน้าต่างรายละเอียด (ADR 0010)
 - `RduCalculationService::getOverviewTrends()` — ผลรายเดือนของทุก KPI ทั้งปีงบในหนึ่ง query (ไม่นับเดือนที่ยังมาไม่ถึง)
 - Initial project specification
 - Database security requirements (Read-Only enforcement)

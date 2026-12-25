@@ -247,6 +247,7 @@ Read-Only Tests ที่ต้องผ่านก่อน Production:
 | Testing Strategy | `docs/TESTING-STRATEGY.md` |
 | Phase Roadmap | `docs/DEVELOPMENT-PHASES.md` |
 | แพ็กเกจติดตั้ง Windows + ตัวช่วยติดตั้ง + ผู้ดูแลระบบในฐานข้อมูล (แผน/ADR) | `docs/plans/installable-package.md`, `docs/adr/0005-*.md`, `docs/adr/0006-*.md` |
+| ผลประเมินตามเกณฑ์ของ KPI04 ในหน้าเคสที่ต้องทบทวน (แผน/ADR) | `docs/plans/kpi04-criteria-assessment.md`, `docs/adr/0010-*.md` |
 | ชุดรหัสยา + ข้อมูลสถานบริการ (แผน/ADR) | `docs/plans/drug-code-sets-and-facility-profile.md`, `docs/adr/0004-*.md` |
 | Dev → Production deploy, ปัญหาที่เคยเจอ | `DEPLOYMENT.md` |
 | ติดตั้ง production server (AlmaLinux) | `docs/SERVER-SETUP-ALMALINUX.md` |

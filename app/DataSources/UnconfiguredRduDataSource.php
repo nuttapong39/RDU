@@ -34,4 +34,6 @@ class UnconfiguredRduDataSource implements RduDataSourceInterface
     public function labItemExists(string $code): bool { return false; }
 
     public function getVisitDetail(string $vn): array { return []; }
+
+    public function getVisitNotes(array $vns): array { return []; }
 }

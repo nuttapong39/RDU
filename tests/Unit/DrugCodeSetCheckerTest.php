@@ -121,4 +121,26 @@ class DrugCodeSetCheckerTest extends TestCase
             fn (array $d) => ['antibiotic' => true] + $d, $this->catalog
         ), $this->setCodes), 'code'));
     }
+
+    // ---- an antibiotic that acts on the whole body (the KPI04 criteria assess nothing else) ----
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('systemic')]
+    public function test_it_tells_an_oral_or_injected_antibiotic_from_the_rest_of_the_set(array $drug, bool $expected): void
+    {
+        $this->assertSame($expected, (new DrugCodeSetChecker)->isSystemicAntibiotic($drug));
+    }
+
+    public static function systemic(): array
+    {
+        return [
+            'capsule'                => [['name' => 'AMOXICILLIN', 'dosageform' => 'CAPSULE'], true],
+            'injection'              => [['name' => 'CEFTRIAXONE(CEF-3)', 'units' => 'Vial'], true],
+            'ear drop'               => [['name' => '(หู) CHLORAMPHENICOL ear drop'], false],
+            'eye ointment'           => [['name' => 'TETRACYCLINE', 'dosageform' => 'EYE OINTMENT'], false],
+            'skin cream'             => [['name' => 'FUSIDIC ACID CREAM'], false],
+            'antifungal'             => [['name' => 'KETOCONAZOLE', 'drugcategory' => 'antibiotic'], false],
+            'steroid inhaler'        => [['name' => 'BUDESONIDE NASAL SPRAY'], false],
+            'a name the rules do not know: the pharmacist put it in the set' => [['name' => 'IBIAMOX'], true],
+        ];
+    }
 }

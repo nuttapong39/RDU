@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\SanitizesDateParams;
 use App\Models\AuditLog;
 use App\Models\CaseReview;
 use App\Models\RduIndicator;
+use App\Services\CaseAssessmentService;
 use App\Services\CaseDetailService;
 use App\Services\CaseReviewService;
 use App\Services\DrugCodeSetService;
@@ -29,6 +30,7 @@ class CaseController extends Controller
     public function __construct(
         private CaseReviewService $cases,
         private CaseDetailService $details,
+        private CaseAssessmentService $assessments,
         private RduCalculationService $calc,
         private DrugCodeSetService $drugSets,
     ) {}
@@ -60,9 +62,14 @@ class CaseController extends Controller
         $available = $this->drugSets->isKpiConfigured($indicator->code) && $indicator->hasHosxpQuery();
         $cases     = $available ? $this->cases->cases($indicator, $year, $month, $quarter) : collect();
 
+        $criteria = $available && $this->assessments->hasCriteria($indicator)
+            ? $this->assessments->sorted($indicator, $cases, $request->input('criteria'), $request->input('group'))
+            : null;
+        $listed   = $criteria['cases'] ?? $cases;
+
         $page      = max(1, (int) $request->input('page', 1));
         $paginator = new LengthAwarePaginator(
-            $cases->forPage($page, self::PER_PAGE)->values(), $cases->count(), self::PER_PAGE, $page,
+            $listed->forPage($page, self::PER_PAGE)->values(), $listed->count(), self::PER_PAGE, $page,
             ['path' => $request->url(), 'query' => $request->except('page')]
         );
         // Every verdict of the KPI, read once: a year's list can be thousands of cases, too many to bind into one IN (...) on SQLite.
@@ -82,6 +89,7 @@ class CaseController extends Controller
             'reviews'   => $reviews, 'year' => $year, 'month' => $month, 'quarter' => $quarter,
             'wantsDrug' => ! $indicator->receivingDrugIsGood(),
             'tally'     => $verdicts->only($cases->pluck('key')->all())->countBy('result'),
+            'criteria'  => $criteria,
         ]);
     }
 
@@ -108,6 +116,8 @@ class CaseController extends Controller
             'review'    => CaseReview::with('user')->where(['kpi_code' => $indicator->code, 'case_key' => $case['key']])->first(),
             'wantsDrug' => ! $indicator->receivingDrugIsGood(),
             'canReview' => Gate::allows('review-cases'),
+            'assessment' => $this->assessments->hasCriteria($indicator) ? $this->assessments->assess($indicator, collect([$case]))['results'][$case['key']] : null,
+            'approvedOn' => $this->assessments->approvedOn($indicator),
         ]);
     }
 

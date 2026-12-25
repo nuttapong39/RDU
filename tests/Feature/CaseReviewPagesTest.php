@@ -38,6 +38,7 @@ class CaseReviewPagesTest extends TestCase
             $mock->shouldReceive('getDetailsForQuarter')->andReturn(collect($rows));
             $mock->shouldReceive('getNumerator')->andReturn(1);
             $mock->shouldReceive('getDenominator')->andReturn(2);
+            $mock->shouldReceive('getVisitNotes')->andReturn([]);   // the criteria have their own test (CaseCriteriaTest)
         });
     }
 
@@ -348,6 +349,7 @@ class CaseReviewPagesTest extends TestCase
             $mock->shouldReceive('getDetails')->andReturn(collect($rows));
             $mock->shouldReceive('getNumerator')->andReturn(1500);
             $mock->shouldReceive('getDenominator')->andReturn(3000);
+            $mock->shouldReceive('getVisitNotes')->andReturn([]);
         });
         CaseReview::create(['kpi_code' => 'KPI04', 'case_key' => 'V01499', 'result' => 'miscoded']);
 

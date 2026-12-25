@@ -51,4 +51,12 @@ interface RduDataSourceInterface
      * A part that cannot be read is null; a visit HOSxP does not know is []. See App\Queries\VisitDetailQuery.
      */
     public function getVisitDetail(string $vn): array;
+
+    /**
+     * What was recorded at many visits, for judging cases against a KPI's criteria. [] when the visits cannot be read;
+     * otherwise ['visits' => [vn => …], 'unreadable' => [parts]]. See App\Queries\VisitNotesQuery.
+     *
+     * @param  list<string>  $vns
+     */
+    public function getVisitNotes(array $vns): array;
 }

@@ -97,34 +97,67 @@ class DrugCodeSetChecker
         return $out;
     }
 
+    /**
+     * Whether a drug of the antibiotic set is an antibiotic taken or injected, not a drop, an ointment or something that is
+     * no antibiotic at all. A name these rules do not know counts as one: a pharmacist put it in the set.
+     *
+     * @param  array<string, mixed>  $drug  a drug of the catalogue
+     */
+    public function isSystemicAntibiotic(array $drug): bool
+    {
+        return ! $this->isNotAntibacterial($drug) && ! $this->isTopical($drug);
+    }
+
     private function kind(array $drug, bool $inSet): ?string
     {
         $names    = $this->names($drug);
-        $category = trim(($drug['drugcategory'] ?? '').' '.($drug['therapeuticgroup'] ?? ''));
+        $category = $this->category($drug);
 
-        // An ingredient that is plainly not antibacterial wins over HOSxP's category (amphotericin B is filed as an antibiotic),
-        // unless the name also holds an antibacterial (neomycin with dexamethasone is still an antibiotic).
-        $namedAntibacterial = preg_match(self::ANTIBACTERIAL, $names) === 1;
-        $notAntibacterial   = ! $namedAntibacterial
-            && (preg_match(self::NOT_ANTIBACTERIAL, $names) === 1 || preg_match(self::NOT_ANTIBACTERIAL_CATEGORY, $category) === 1);
-        $antibacterial      = ! $notAntibacterial && ($namedAntibacterial || preg_match(self::ANTIBACTERIAL_CATEGORY, $category) === 1);
-        $where   = $this->title($drug).' '.$category.' '.($drug['dosageform'] ?? '');
-        $topical = preg_match(self::EYE_EAR, $where) === 1 || preg_match(self::TOPICAL_NAME, $where) === 1;
+        $notAntibacterial = $this->isNotAntibacterial($drug);
+        $antibacterial    = ! $notAntibacterial && (preg_match(self::ANTIBACTERIAL, $names) === 1 || preg_match(self::ANTIBACTERIAL_CATEGORY, $category) === 1);
 
         if ($inSet) {
             if ($notAntibacterial) {
                 return self::NOT_ANTIBIOTIC;
             }
 
-            return $antibacterial && preg_match(self::EYE_EAR, $where) === 1 ? self::TOPICAL : null;
+            return $antibacterial && preg_match(self::EYE_EAR, $this->where($drug)) === 1 ? self::TOPICAL : null;
         }
 
         // Offered to add only when it is in use, works on the whole body, and is not a tuberculosis drug.
-        if ($antibacterial && ($drug['active'] ?? true) && ! $topical && preg_match(self::TUBERCULOSIS, $names.' '.$category) !== 1) {
+        if ($antibacterial && ($drug['active'] ?? true) && ! $this->isTopical($drug) && preg_match(self::TUBERCULOSIS, $names.' '.$category) !== 1) {
             return self::MISSING;
         }
 
         return null;
+    }
+
+    /**
+     * An ingredient that is plainly not antibacterial wins over HOSxP's category (amphotericin B is filed as an antibiotic),
+     * unless the name also holds an antibacterial (neomycin with dexamethasone is still an antibiotic).
+     */
+    private function isNotAntibacterial(array $drug): bool
+    {
+        $names = $this->names($drug);
+
+        return preg_match(self::ANTIBACTERIAL, $names) !== 1
+            && (preg_match(self::NOT_ANTIBACTERIAL, $names) === 1 || preg_match(self::NOT_ANTIBACTERIAL_CATEGORY, $this->category($drug)) === 1);
+    }
+
+    private function isTopical(array $drug): bool
+    {
+        return preg_match(self::EYE_EAR, $this->where($drug)) === 1 || preg_match(self::TOPICAL_NAME, $this->where($drug)) === 1;
+    }
+
+    private function category(array $drug): string
+    {
+        return trim(($drug['drugcategory'] ?? '').' '.($drug['therapeuticgroup'] ?? ''));
+    }
+
+    /** The words that say where the drug is used: its name, category and form. */
+    private function where(array $drug): string
+    {
+        return $this->title($drug).' '.$this->category($drug).' '.($drug['dosageform'] ?? '');
     }
 
     /** Names that say what the drug is: its trade name and generic name (a generic name of "ยกเลิก…" only marks a cancelled code). */
