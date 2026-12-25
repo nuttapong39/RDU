@@ -83,6 +83,8 @@ class VisitOutcomeTest extends RespiratoryCriteriaTestCase
     {
         $this->assertSame(Assessment::BORDERLINE, $this->assess(['dx' => ['J00'], 'pmh' => 'เป็น DM และ HT รับยาประจำ'])->result);
         $this->assertSame(Assessment::NOT_MET, $this->assess(['dx' => ['J00'], 'pmh' => 'ปฏิเสธเบาหวาน'])->result);
+        $this->assertSame(Assessment::BORDERLINE, $this->assess(['dx' => ['J00'], 'hpi' => 'case DM รับยาประจำ เป็นหวัด'])->result);
+        $this->assertSame(Assessment::NOT_MET, $this->assess(['dx' => ['J00'], 'hpi' => 'แม่เป็นเบาหวาน'])->result);
         $this->assertSame(Assessment::NOT_MET, $this->assess(['dx' => ['J00'], 'pmh' => 'admit 2560'])->result);   // "DM" inside another word
     }
 

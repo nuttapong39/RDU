@@ -15,9 +15,9 @@ final class BronchitisCriteria implements DiseaseCriteria
     public const PERTUSSIS = '/(?<!วัคซีน)(?<!วัคซีน )ไอกรน|\bpertus\w*|\bwhoop\w*/iu';
 
     /** Serious illness of the heart, lungs, kidneys, liver, nerves and muscles, or a weakened immune system. */
-    private const CHRONIC_DX = ['I20', 'I21', 'I22', 'I23', 'I24', 'I25', 'I42', 'I50', 'J41', 'J42', 'J43', 'J44', 'J45', 'J46', 'J47',
+    private const CHRONIC_DX = ['I05', 'I06', 'I07', 'I08', 'I09', 'I34', 'I35', 'I36', 'I37', 'Z952', 'Z953', 'Z954', 'I20', 'I21', 'I22', 'I23', 'I24', 'I25', 'I42', 'I50', 'J41', 'J42', 'J43', 'J44', 'J45', 'J46', 'J47',
         'N183', 'N184', 'N185', 'N19', 'K703', 'K74', 'G12', 'G70', 'G71', 'B20', 'B21', 'B22', 'B23', 'B24', 'D8'];
-    private const CHRONIC_WORDS = '/\bCOPD\b|\basthma\b|หอบหืด|\bCKD\b|\bCHF\b|\bIHD\b|\bCAD\b|\bheart\s+failure|โรคหัวใจ|ไตวาย|ไตเรื้อรัง|\bcirrhosis\b|ตับแข็ง|\bHIV\b/iu';
+    private const CHRONIC_WORDS = '/\bCOPD\b|\basthma\b|หอบหืด|\bCKD\b|\bCHF\b|\bIHD\b|\bCAD\b|\bheart\s+failure|โรคหัวใจ|ลิ้นหัวใจ|\bRHD\b|\b[MAT]VR\b|\bvalve\b|\bsevere\s+[MAT][SR]\b|ไตวาย|ไตเรื้อรัง|\bcirrhosis\b|ตับแข็ง|\bHIV\b|\bchemo\w*|เคมีบำบัด|ยากดภูมิ/iu';
 
     public function assess(VisitNote $note): Assessment
     {
@@ -52,7 +52,7 @@ final class BronchitisCriteria implements DiseaseCriteria
     private function chronic(VisitNote $note): Finding
     {
         $codes = $note->pastDxLike(...self::CHRONIC_DX);
-        $typed = NoteReader::look([$note->pmh], self::CHRONIC_WORDS);
+        $typed = NoteReader::look($note->underlying(), self::CHRONIC_WORDS);
         $label = 'โรคร่วมที่สำคัญ (หัวใจ ปอด ไต ตับ ภูมิคุ้มกัน)';
 
         return match (true) {
